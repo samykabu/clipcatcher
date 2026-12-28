@@ -124,3 +124,23 @@ header:has(.brand+nav){height:auto;flex-wrap:wrap;padding:15px 0;gap:12px}
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+#compare{border-bottom:1px solid var(--line)}
+#compare h2+p{max-width:790px;font-size:20px}
+#compare table{width:100%;border-collapse:collapse;table-layout:fixed;margin:40px 0 20px;font-size:17px;text-align:left}
+#compare :is(th,td){padding:22px 26px;vertical-align:top;border-bottom:1px solid var(--line)}
+#compare tr>:first-child{width:19%;padding-left:0}
+#compare tr>:nth-child(2){background:#eaf0e4}
+#compare thead th{font-size:21px;border-radius:14px 14px 0 0}
+#compare thead th:nth-child(2){color:white;background:var(--pine)}
+#compare .sources{font-size:15px;line-height:2}
+@media(max-width:1050px){#links{gap:16px}}
+@media(max-width:850px){
+#compare table,#compare tbody,#compare tr,#compare :is(th,td){display:block}
+#compare thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#compare tr>:first-child{width:100%;font-size:22px;padding:22px 0 12px;border:none}
+#compare td{padding:16px;border:none}
+#compare td:nth-child(2){border-radius:12px}
+#compare td:before{content:"ClipCatcher";display:block;font-weight:750;margin-bottom:4px}
+#compare td:last-child:before{content:"Obsidian"}
+#compare h2+p{font-size:18px}
+}
