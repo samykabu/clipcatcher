@@ -16,3 +16,10 @@ license = "MIT"
 
 [workspace.dependencies]
 rusqlite = { version = "=0.44.0", features = ["bundled-sqlcipher"] }
+
+# Run passphrase-dependent integration tests at realistic speed without changing
+# the work factor, test assertions or production builds.
+[profile.test.package.scrypt]
+opt-level = 3
+[profile.test.package.salsa20]
+opt-level = 3

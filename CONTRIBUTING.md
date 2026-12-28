@@ -54,3 +54,11 @@ Run `npm run tauri -w apps/desktop -- build` for a local Windows installer and `
 Keep the change focused, explain what a user can do after it lands and include the checks you ran. Use invented data in fixtures, screenshots and issue reports. For permission changes, include a test for a denied action as well as an allowed one.
 
 The public site is served directly from `docs/` on the main branch. Keep assets relative and preserve the privacy page and the Windows section. Only place public material in that directory.
+
+## Continuous integration
+
+The [Build workflow](https://github.com/samykabu/clipcatcher/actions/workflows/build.yml) runs on GitHub-hosted Windows x64 machines for pull requests to main, pushes to main and manual runs. Three required checks cover the desktop frontend and unit tests, browser packages and SDK, Rust and contract tests, and the Windows installer. For the plugin scaffold test, run `rustup target add wasm32-unknown-unknown` before testing locally.
+
+Use a passing main run to download the **ClipCatcher-extensions** and **ClipCatcher-Windows-x64-unsigned** artifacts. GitHub retains these for 14 days. Treat them as test builds. Release signing and browser store submission are separate.
+
+Submit changes through a pull request against main. Resolve review threads and bring the branch up to date before merging.

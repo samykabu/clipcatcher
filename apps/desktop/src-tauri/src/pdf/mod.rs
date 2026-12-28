@@ -777,7 +777,7 @@ impl PdfJobs {
                 if self.1 { self.0.replacing(None); }
             }
         }
-        let _over = Over(self, plan.replace.is_some());
+        let replacement = Over(self, plan.replace.is_some());
         // The last moment to cancel. From here on the file stays.
         let mut record = lock(&self.0.record);
         let Some(record_now) = record.as_mut().filter(|record| record.job.id == id && record.job.running()) else {
@@ -822,6 +822,8 @@ impl PdfJobs {
         }
         let saved = ours.as_ref().and_then(FileIdentity::of);
         drop(ours);
+        // Clear the recovery marker before status readers or listeners can see Done.
+        drop(replacement);
         let job = &mut record_now.job;
         job.phase = PdfPhase::Done;
         job.file_name = target.file_name().unwrap_or_default().to_string_lossy().into_owned();
