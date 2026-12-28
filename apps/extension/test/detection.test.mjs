@@ -163,3 +163,27 @@ test("F06 skips injection for the pinned URL classes and checks the document URL
   document.body.innerHTML = '<embed type="application/x-google-chrome-pdf">';
   assert.deepEqual(await detect(), { ok: false });
 });
+
+test("a publication RSS button replaces the article comments feed in the popup", async (t) => {
+  const page = "https://devblogs.microsoft.com/dotnet/build-a-decisionpowered-dotnet-agent-with-microsoft-agent-framework-and-microsoft-foundry/";
+  const { detect } = openDetectionTab(t, `
+    <link rel="alternate" type="application/rss+xml" title=".NET Blog Article Comments Feed" href="feed/">
+    <a title="RSS Feed" href="https://other.example/feed/"></a>
+    <a title="RSS Feed" aria-label="Subscribe to Our RSS Feed" href="/dotnet/feed/"></a>
+  `, page);
+  assert.deepEqual(await detect(), { ok: true, feeds: [
+    { url: "https://devblogs.microsoft.com/dotnet/feed/", format: "rss" },
+  ] });
+});
+
+test("keep the only declared feed until a publication feed is available", async (t) => {
+  const { window, detect } = openDetectionTab(t, `
+    <link rel="alternate" type="application/rss+xml" title="Comments Feed" href="feed/">
+    <a title="RSS Feed" href="javascript:void(0)">RSS</a>
+    <a title="RSS Feed" href="https://other.example/feed/">RSS</a>
+  `, site + "article/");
+  assert.deepEqual((await detect()).feeds, [{ url: site + "article/feed/", format: "rss", title: "Comments Feed" }]);
+  window.document.head.insertAdjacentHTML("beforeend",
+    '<link rel="alternate" type="application/atom+xml" href="/news.xml">');
+  assert.deepEqual((await detect()).feeds, [{ url: site + "news.xml", format: "atom" }]);
+});

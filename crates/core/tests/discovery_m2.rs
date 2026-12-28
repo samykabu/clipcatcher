@@ -699,3 +699,18 @@ fn redirect_bound_constant_matches_fetcher_pattern() {
     // should not hop far. Both re-check scheme per hop (code above).
     assert!(MAX_DISCOVERY_REDIRECTS < clipperfeed_core::fetcher::MAX_REDIRECTS);
 }
+#[tokio::test]
+async fn publication_rss_button_takes_priority_over_article_comments() {
+    let page = "https://devblogs.microsoft.com/dotnet/article/";
+    let body = br#"<link rel="alternate" type="application/rss+xml" title=".NET Blog Article Comments Feed" href="feed/">
+        <a title="RSS Feed" href="https://other.example/feed/"></a>
+        <a aria-label="Subscribe to Our RSS Feed" href="../feed/"></a>"#;
+    let (fetcher, asked) = map_fetcher(HashMap::from([(
+        page.to_string(), Canned::new(200, body.to_vec(), Some("text/html".into()))
+    )]));
+    let feeds = DiscoveryService::with_fetcher(fetcher).discover(page).await.unwrap();
+    assert_eq!(feeds.len(), 1);
+    assert_eq!(feeds[0].url, "https://devblogs.microsoft.com/dotnet/feed/");
+    assert!(!feeds[0].validated);
+    assert_eq!(asked.lock().unwrap().len(), 1);
+}
