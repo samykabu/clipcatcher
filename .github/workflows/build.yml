@@ -1,0 +1,94 @@
+name: Build
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Desktop UI, extensions and SDK
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w apps/desktop
+      - run: npm run build -w packages/plugin-sdk && npm test -w packages/plugin-sdk
+      - run: npm run package -w apps/extension && npm test -w apps/extension
+      - name: Desktop unit tests
+        working-directory: apps/desktop
+        run: |
+          $tests = Get-ChildItem test/*.test.mjs | Where-Object {
+            $_.Name -ne 'hub-pipe.test.mjs' -and !(Select-String -Path $_.FullName -Pattern 'playwright|msedge' -Quiet)
+          } | ForEach-Object FullName
+          if (!$tests) { throw 'No unit tests discovered' }
+          node --experimental-strip-types --test $tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ClipCatcher-extensions
+          path: apps/extension/dist-store/clipcatcher-*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  native:
+    name: ${{ matrix.check }}
+    runs-on: windows-2025
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [Rust and contracts, Windows x64 installer]
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          cache: npm
+      - run: npm ci
+      - run: ./scripts/hosted-openssl.ps1
+      - run: rustup toolchain install 1.100.1 --profile minimal && rustup default 1.100.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/debug
+            target/release
+            target/x86_64-pc-windows-msvc/release
+          key: win-2025-1.100.1-${{ matrix.check == 'Rust and contracts' && 'test' || 'build' }}-${{ hashFiles('Cargo.lock', 'scripts/hosted-openssl.ps1') }}
+      - name: Validate schemas and Rust bindings
+        if: matrix.check == 'Rust and contracts'
+        run: npm run contracts:validate
+      - name: Test the workspace
+        if: matrix.check == 'Rust and contracts'
+        run: cargo test --locked --workspace
+      - name: Build unsigned NSIS installer
+        if: matrix.check == 'Windows x64 installer'
+        run: npm run tauri -w apps/desktop -- build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.check == 'Windows x64 installer'
+        with:
+          name: ClipCatcher-Windows-x64-unsigned
+          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 14
