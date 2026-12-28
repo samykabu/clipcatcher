@@ -1,6 +1,6 @@
 {
   "name": "@clipperfeed/extension",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "ClipCatcher Chrome MV3 extension: popup, service worker, native bridge client.",
   "type": "module",
