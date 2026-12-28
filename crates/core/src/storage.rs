@@ -507,7 +507,8 @@ mod tests {
     }
     // The lists are shared by every test of the crate: each test has a root of its own.
     fn root(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("storage-{name}-{}", uuid::Uuid::new_v4()))
+        // Hosted Windows can return an 8.3 alias for the runner profile.
+        std::env::temp_dir().canonicalize().unwrap().join(format!("storage-{name}-{}", uuid::Uuid::new_v4()))
     }
 
     #[test]
