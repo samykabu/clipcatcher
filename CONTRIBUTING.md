@@ -61,4 +61,6 @@ The [Build workflow](https://github.com/samykabu/clipcatcher/actions/workflows/b
 
 Use a passing main run to download the **ClipCatcher-extensions** and **ClipCatcher-Windows-x64-unsigned** artifacts. GitHub retains these for 14 days. Treat them as test builds. Release signing and browser store submission are separate.
 
+To prepare a Windows release, run `gh workflow run build.yml --ref main -f windows_draft=true`. After all three checks pass, the workflow creates a private draft under GitHub Releases with the unsigned installer and its SHA-256 checksum. Review the draft before publishing. Use a new desktop version for each release.
+
 Submit changes through a pull request against main. Resolve review threads and bring the branch up to date before merging.
