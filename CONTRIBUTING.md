@@ -61,6 +61,10 @@ The [Build workflow](https://github.com/samykabu/clipcatcher/actions/workflows/b
 
 Use a passing main run to download the **ClipCatcher-extensions** and **ClipCatcher-Windows-x64-unsigned** artifacts. GitHub retains these for 14 days. Treat them as test builds. Release signing and browser store submission are separate.
 
-To prepare a Windows release, run `gh workflow run build.yml --ref main -f windows_draft=true`. After all three checks pass, the workflow creates a private draft under GitHub Releases with the unsigned installer and its SHA-256 checksum. Review the draft before publishing. Use a new desktop version for each release.
+### Windows release
+
+After Foundation approval, connect [SignPath to GitHub Actions](https://docs.signpath.io/trusted-build-systems/github) for this repository. Restrict the signing policy to the protected main branch, require manual approval and configure the default ZIP artifact to sign the single ClipCatcher NSIS installer. Set Actions variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG` from SignPath. Store a submitter-only token as the Actions secret `SIGNPATH_API_TOKEN`.
+
+Run `gh workflow run build.yml --ref main -f windows_draft=true`. After all checks pass, approve the matching request in SignPath within one hour. The release job verifies the installer version, Windows trust, publisher and timestamp, then creates a draft with the signed installer and its SHA-256 checksum. Review the draft before publishing. Use a new desktop version for each release.
 
 Submit changes through a pull request against main. Resolve review threads and bring the branch up to date before merging.
