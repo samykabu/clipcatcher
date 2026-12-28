@@ -132,7 +132,8 @@ header:has(.brand+nav){height:auto;flex-wrap:wrap;padding:15px 0;gap:12px}
 #compare tr>:nth-child(2){background:#eaf0e4}
 #compare thead th{font-size:21px;border-radius:14px 14px 0 0}
 #compare thead th:nth-child(2){color:white;background:var(--pine)}
-#compare .sources{font-size:15px;line-height:2}
+#compare td strong{display:block;margin-bottom:6px}
+#compare .button{margin-top:14px}
 @media(max-width:1050px){#links{gap:16px}}
 @media(max-width:850px){
 #compare table,#compare tbody,#compare tr,#compare :is(th,td){display:block}

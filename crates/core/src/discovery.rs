@@ -249,6 +249,32 @@ impl DiscoveryService {
                 validated: false, // caller validates before adding (F04)
             });
         }
+        // Match the extension when a blog advertises only article comments
+        // in its head. Use an explicit same-origin RSS button, never a guessed URL.
+        let comments = |feed: &FeedCandidate| {
+            let title = feed.title.as_deref().unwrap_or_default().to_ascii_lowercase();
+            let mut words = title.split_whitespace().rev();
+            words.next() == Some("feed") && matches!(words.next(), Some("comments" | "comment"))
+        };
+        if candidates.iter().any(|feed| !comments(feed)) {
+            candidates.retain(|feed| !comments(feed));
+        } else if !candidates.is_empty() {
+            for (name, raw) in html_start_tags(&text) {
+                if !name.eq_ignore_ascii_case("a") { continue; }
+                let attrs = parse_attributes(raw);
+                if !attrs.iter().any(|a| matches!(a.name.as_ref(), "title" | "aria-label")
+                    && matches!(a.value.trim().to_ascii_lowercase().as_str(),
+                        "rss" | "rss feed" | "subscribe to rss" | "subscribe to rss feed"
+                        | "subscribe to our rss" | "subscribe to our rss feed")) { continue; }
+                let Some(href) = attrs.iter().find(|a| a.name == "href" && !a.value.trim().is_empty()) else { continue };
+                let Ok(link) = base.join(&decode_entities(&href.value)) else { continue };
+                if link.origin() != final_url.origin() || !link.username().is_empty() || link.password().is_some() { continue; }
+                let Ok(url) = normalize_feed_url(link.as_str()) else { continue };
+                if !seen.contains(&url) {
+                    return Ok(vec![FeedCandidate { url, title: None, format: "rss".into(), validated: false }]);
+                }
+            }
+        }
         Ok(candidates)
     }
 

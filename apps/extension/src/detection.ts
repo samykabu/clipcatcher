@@ -76,5 +76,20 @@ export function scanFeedDocument(expectedUrl: string, page: Document = document)
     const title = link.getAttribute("title")?.trim();
     alternates.set(url, { url, format, ...(title ? { title } : {}) });
   }
-  return { ok: true, feeds: Array.from(alternates.values()) };
+  const feeds = Array.from(alternates.values());
+  // Some blogs advertise only article comments in the head and put the
+  // publication RSS link in a follow button. Never guess a parent URL.
+  const publications = feeds.filter(feed => !/\bcomments? feed$/i.test(feed.title ?? ""));
+  if (publications.length || !feeds.length) return { ok: true, feeds: publications };
+
+  const origin = new URL(page.URL).origin;
+  for (const a of Array.from(page.querySelectorAll("a[href][title], a[href][aria-label]"))) {
+    const labels = [a.getAttribute("title"), a.getAttribute("aria-label")];
+    if (!labels.some(label => /^(?:subscribe to (?:our )?)?rss(?: feed)?$/i.test(label?.trim() ?? ""))) continue;
+    const link = resolveHttp(a.getAttribute("href"), base);
+    if (!link || link.origin !== origin || link.username || link.password) continue;
+    const url = link.origin + link.pathname + link.search;
+    if (!alternates.has(url)) return { ok: true, feeds: [{ url, format: "rss" }] };
+  }
+  return { ok: true, feeds };
 }
