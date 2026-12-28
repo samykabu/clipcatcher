@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations.result",
+  "payload": {
+    "requestId": "r18-list-single-char",
+    "destinations": [
+      "A",
+      "A/B",
+      "AI/B",
+      "📚"
+    ]
+  }
+}

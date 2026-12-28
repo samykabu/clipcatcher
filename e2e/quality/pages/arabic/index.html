@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملفّاتك لك: لماذا نعود إلى البرمجيات المحلية أولًا | مدونة المدار</title>
+<meta name="description" content="بعد عقد من التخزين السحابي، يعود المطوّرون إلى فكرة بسيطة: أن تبقى ملاحظاتك ملفات عادية على حاسوبك.">
+<meta name="author" content="ليلى الحسيني">
+<meta property="og:site_name" content="مدونة المدار">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ملفّاتك لك: لماذا نعود إلى البرمجيات المحلية أولًا">
+<meta property="og:locale" content="ar_SA">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 19px/1.9 "Segoe UI", Tahoma, "Noto Naskh Arabic", sans-serif; color: #1f2328; background: #fafaf7; }
+  a { color: #0b5e57; }
+  .site-top { background: #0b5e57; color: #fff; padding: 12px 24px; display: flex; gap: 28px; align-items: center; }
+  .site-top a { color: #fff; text-decoration: none; }
+  .site-top .name { font-weight: 700; font-size: 22px; }
+  .site-top ul { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; font-size: 15px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; max-width: 1120px; margin: 0 auto; padding: 0 24px 50px; }
+  h1 { font-size: 36px; line-height: 1.4; margin: 26px 0 10px; }
+  h2 { font-size: 27px; margin: 40px 0 8px; } h3 { font-size: 22px; margin: 28px 0 6px; }
+  .meta { font-size: 14px; color: #57606a; display: flex; gap: 12px; align-items: center; }
+  .meta img { border-radius: 50%; }
+  pre { direction: ltr; text-align: left; background: #111827; color: #e5e7eb; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font: 14px/1.6 Consolas, "Cascadia Mono", monospace; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; direction: ltr; unicode-bidi: embed; }
+  p code { background: #e8ecef; padding: 1px 5px; border-radius: 3px; font-size: .88em; }
+  blockquote { margin: 22px 0; padding: 4px 20px; border-right: 4px solid #0b5e57; color: #333; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; margin: 18px 0; }
+  th, td { border: 1px solid #d0d7de; padding: 7px 10px; text-align: right; }
+  th { background: #eef4f3; }
+  td.num { text-align: left; direction: ltr; font-variant-numeric: tabular-nums; }
+  figure { margin: 26px 0; } figure img { max-width: 100%; height: auto; display: block; }
+  figcaption { font-size: 14px; color: #57606a; margin-top: 6px; }
+  .side { padding-top: 34px; font-size: 15px; }
+  .side section { background: #fff; border: 1px solid #d0d7de; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px; }
+  .comments { max-width: 1120px; margin: 0 auto; padding: 0 24px 30px; font-size: 16px; }
+  .comment { border-top: 1px solid #d0d7de; padding: 10px 0; }
+  .site-bottom { background: #e8ecef; color: #57606a; padding: 22px 24px 90px; font-size: 13px; }
+  .cookie-bar { position: fixed; inset-inline: 0; bottom: 0; background: #1f2328; color: #fff; padding: 12px 24px; font-size: 14px; display: flex; gap: 14px; align-items: center; }
+</style>
+</head>
+<body>
+<header class="site-top">
+  <a class="name" href="/">مدونة المدار</a>
+  <nav aria-label="القائمة الرئيسية">
+    <ul>
+      <li><a href="/categories/">تصنيفات المدونة</a></li>
+      <li><a href="/podcast/">بودكاست المدار الأسبوعي</a></li>
+      <li><a href="/about/">من نحن</a></li>
+      <li><a href="/advertise/">أعلن معنا</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="wrap">
+<main>
+<article class="entry">
+  <header>
+    <h1>ملفّاتك لك: لماذا نعود إلى البرمجيات المحلية أولًا</h1>
+    <div class="meta">
+      <img class="avatar" src="avatar-layla.png" alt="" width="48" height="48">
+      <span>بقلم <a rel="author" href="/authors/layla/">ليلى الحسيني</a></span>
+      <time datetime="2026-04-09">9 أبريل 2026</time>
+      <span>مدة القراءة: 9 دقائق</span>
+    </div>
+  </header>
+
+  <div class="entry-content">
+    <p>قبل سنوات قليلة أغلقت إحدى أشهر خدمات تدوين الملاحظات أبوابها، ومنحت مستخدميها ثلاثين يومًا لتنزيل ما كتبوه خلال عقد كامل. كنتُ واحدة منهم. خرجتُ من التجربة بملف مضغوط حجمه أربعة غيغابايت، فيه آلاف الملاحظات بصيغة لا يفتحها أي برنامج آخر، وبسؤال ظل يلاحقني منذ ذلك اليوم: كيف قبلنا أن تكون أفكارنا ضيفة على حواسيب غيرنا؟</p>
+
+    <p>هذا المقال محاولة للإجابة. لن أدعوك إلى هجر السحابة، فهي نافعة حين تُستعمل في موضعها، لكنني سأدافع عن فكرة أقدم وأبسط: أن يكون الأصل على جهازك أنت، في ملفات عادية تستطيع قراءتها بعد عشرين سنة، وأن تكون المزامنة خدمة إضافية لا شرطًا للحياة. يسمّي الباحثون هذا التوجّه «المحلي أولًا» (local-first)، وقد صار في السنوات الأخيرة حركة هندسية كاملة لها مؤتمراتها وأدواتها.</p>
+
+    <h2>ما الذي خسرناه في السحابة؟</h2>
+
+    <p>حين انتقلت تطبيقاتنا إلى المتصفح ربحنا أشياء حقيقية: لم نعد نخشى ضياع الحاسوب، وصار التعاون مع الزملاء أمرًا بديهيًا، واختفت متاعب التثبيت والتحديث. لكن الثمن كان خفيًا في البداية ثم ظهر شيئًا فشيئًا. صار كل نقرٍ يسافر إلى خادم بعيد ويعود، فإذا ضعف الاتصال توقف العمل. وصارت بياناتنا محبوسة في قواعد بيانات لا نراها، تُصدَّر إن صُدِّرت بصيغ ناقصة. وصار بقاء عملنا مرهونًا ببقاء شركة قد تُباع أو تُفلس أو تغيّر أسعارها بين ليلة وضحاها.</p>
+
+    <p>والأخطر من ذلك كله أننا فقدنا الإحساس بالملكية. الملف الذي على قرصك تستطيع نسخه وتشفيره وإرساله ووضعه في أرشيف، أما السجلّ الذي في قاعدة بيانات شركة أخرى فلا تملك منه إلا ما تسمح به واجهتها. في إحصاء أجرته مجموعة بحثية عام ٢٠٢٤ على ١٬٢٥٠ مستخدمًا، قال ٦٨٪ منهم إنهم لا يعرفون أين تُخزَّن ملاحظاتهم فعليًا.</p>
+
+    <blockquote>
+      <p>البيانات التي لا تستطيع أن تحملها معك حين ترحل ليست بياناتك، بل هي دَينٌ عليك لمن يحفظها.</p>
+      <p>— د. سامر العطّار، من محاضرته «الحاسوب الشخصي مرة أخرى»</p>
+    </blockquote>
+
+    <h2>مبادئ المحلي أولًا</h2>
+
+    <p>لا يكفي أن يعمل التطبيق دون اتصال حتى نسمّيه محليًا أولًا. يتفق أغلب من كتبوا في الموضوع على مجموعة من المبادئ، ألخّصها هنا كما أفهمها:</p>
+
+    <ul>
+      <li><strong>السرعة:</strong> كل عملية تُنفَّذ على الجهاز فورًا، ولا تنتظر ردّ الخادم.</li>
+      <li><strong>العمل دون اتصال:</strong> القراءة والكتابة متاحتان دائمًا، والمزامنة تحدث حين يعود الاتصال.</li>
+      <li><strong>صيغ مفتوحة:</strong> تُحفظ البيانات في ملفات نصية مثل Markdown أو JSON يقرؤها أي محرّر.</li>
+      <li><strong>الخصوصية:</strong> لا يغادر شيء جهازك إلا بإذنك، وما يغادره يكون مشفّرًا.</li>
+      <li><strong>البقاء:</strong> يظل عملك صالحًا للاستعمال حتى لو اختفى صانع البرنامج.</li>
+    </ul>
+
+    <figure>
+      <img src="map-wadi.png" alt="رسم يوضّح مجلدات الخزنة على القرص المحلي وكيف تتفرع منها الملاحظات" width="960" height="540">
+      <figcaption>الشكل ١: خزنة الملاحظات مجلد عادي على القرص، وكل ملاحظة فيه ملف نصي مستقل.</figcaption>
+    </figure>
+
+    <h2>تجربة عملية: مكتبة Rust للملفات</h2>
+
+    <p>أردتُ أن أختبر هذه المبادئ بيدي، فكتبتُ خلال الشتاء الماضي مكتبة Rust للملفات تحفظ كل ملاحظة في ملف Markdown مستقل، وتضع بياناتها الوصفية في رأس الملف بصيغة YAML. اخترتُ لغة Rust لأن الخطأ في التعامل مع ملفات الناس لا يُغتفر، ولأن نظام الأنواع فيها يجبرك على التفكير في كل حالة فشل. تستدعي الواجهة الدالة <code>save_note()</code> فتكتب المحتوى أولًا في ملف مؤقت، ثم تعيد تسميته دفعة واحدة، حتى لا يبقى على القرص ملف نصف مكتوب إذا انقطعت الكهرباء.</p>
+
+<pre dir="ltr"><code class="language-rust">use std::{fs, io::Write, path::Path};
+
+/// Writes a note atomically: temp file first, then rename.
+pub fn save_note(dir: &amp;Path, name: &amp;str, body: &amp;str) -&gt; std::io::Result&lt;()&gt; {
+    let tmp = dir.join(format!(".{name}.tmp"));
+    let mut file = fs::File::create(&amp;tmp)?;
+    file.write_all(body.as_bytes())?;
+    file.sync_all()?; // لا تحذف هذا السطر
+    fs::rename(&amp;tmp, dir.join(format!("{name}.md")))
+}
+</code></pre>
+
+    <p>السطر الذي يستدعي <code>sync_all()</code> هو أثمن ما في الدالة وأبطؤه. بدونه قد يخبرك نظام التشغيل أن الكتابة تمّت بينما البيانات ما زالت في الذاكرة. جرّبتُ المكتبة على خزنة حقيقية، وهذه نتائج القياس على حاسوب محمول متوسط:</p>
+
+    <table>
+      <thead>
+        <tr><th>العملية</th><th>عدد الملفات</th><th>الزمن (مللي ثانية)</th><th>ملاحظات</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>فتح الخزنة</td><td class="num">12,480</td><td class="num">184</td><td>قراءة الفهرس فقط</td></tr>
+        <tr><td>بحث نصي كامل</td><td class="num">12,480</td><td class="num">37</td><td>باستعمال فهرس SQLite FTS5</td></tr>
+        <tr><td>حفظ ملاحظة</td><td class="num">1</td><td class="num">6.2</td><td>مع المزامنة إلى القرص</td></tr>
+        <tr><td>إعادة بناء الفهرس</td><td class="num">12,480</td><td class="num">2,910</td><td>تحدث مرة واحدة بعد الترقية</td></tr>
+        <tr><td>تصدير الخزنة</td><td class="num">12,480</td><td class="num">0</td><td>لا حاجة إليه: الملفات جاهزة أصلًا</td></tr>
+      </tbody>
+    </table>
+
+    <p>الصف الأخير هو المقصود من الجدول كله. التصدير في تطبيق محلي أولًا ليس ميزة تُبنى، بل هو الحالة الطبيعية للأشياء.</p>
+
+    <h3>وماذا عن المزامنة؟</h3>
+
+    <p>هنا تكمن الصعوبة الحقيقية. إذا عدّل شخصان الملاحظة نفسها على جهازين منفصلين ثم التقيا، فمن يفوز؟ الحل الذي استقرّ عليه كثيرون هو بنى بيانات تسمّى CRDT، تضمن أن يصل الجهازان إلى النتيجة نفسها مهما كان ترتيب وصول التعديلات. لم أستعملها في مكتبتي الصغيرة، واكتفيتُ بقاعدة أبسط: إذا تعارضت نسختان حُفظتا معًا، وتُرك القرار لصاحب الملف. قد يبدو هذا تهرّبًا، لكنه في رأيي أصدق من دمجٍ آليّ يضيّع جملة دون أن يخبرك.</p>
+
+    <figure>
+      <a href="chart-growth.svg"><img src="chart-growth.svg" alt="أعمدة بيانية تبيّن نمو عدد الملاحظات في الخزنة خلال أربع سنوات" width="720" height="400"></a>
+      <figcaption>الشكل ٢: نمو الخزنة من ٨٠٠ ملاحظة إلى أكثر من اثني عشر ألفًا في أربع سنوات.</figcaption>
+    </figure>
+
+    <h2>خلاصة</h2>
+
+    <p>لستُ أدعو إلى الحنين. السحابة باقية، والتعاون الفوري نعمة لا أريد التخلي عنها. ما أدعو إليه هو أن نعيد ترتيب الأولويات: الجهاز أولًا، ثم الشبكة. أن نسأل قبل أن نعتمد على أي أداة: أين تسكن بياناتي؟ وبأي صيغة؟ وماذا يحدث لها إن اختفت الشركة غدًا؟ فإن كان الجواب «في ملفات عادية على قرصك» فأنت في أمان، وإن كان غير ذلك فاعلم أنك مستأجر لا مالك.</p>
+
+    <p>المكتبة منشورة بترخيص مفتوح على <a href="https://code.almadar.example/layla/khazna">مستودع خزنة</a> لمن أراد أن يجرّبها أو يصحّح أخطائي فيها، وهي كثيرة.</p>
+  </div>
+
+  <footer class="entry-tags">
+    <p>الوسوم: <a href="/tags/local-first/">المحلي أولًا</a>، <a href="/tags/rust/">Rust</a>، <a href="/tags/privacy/">الخصوصية</a></p>
+  </footer>
+</article>
+</main>
+
+<aside class="side" aria-label="الشريط الجانبي">
+  <section class="newsletter">
+    <h3>النشرة البريدية</h3>
+    <p>اشترك لتصلك مقالات المدار كل يوم خميس.</p>
+    <form action="/subscribe" method="post"><input type="email" name="email" placeholder="بريدك الإلكتروني"><button type="submit">اشترك الآن</button></form>
+  </section>
+  <section class="related">
+    <h3>مقالات ذات صلة</h3>
+    <ul>
+      <li><a href="/2026/03/passwords/"><img src="related-thumb.png" alt="" width="320" height="180">كيف تختار مدير كلمات المرور المناسب</a></li>
+      <li><a href="/2026/02/linux-desktop/">عام على سطح مكتب لينكس: ما الذي تغيّر؟</a></li>
+      <li><a href="/2025/12/backup-rule/">قاعدة ٣-٢-١ للنسخ الاحتياطي</a></li>
+    </ul>
+  </section>
+</aside>
+</div>
+
+<section class="comments" id="comments">
+  <h2>التعليقات (٣)</h2>
+  <div class="comment"><p><strong>أبو يوسف:</strong> مقال ممتاز، لكن ماذا عن الهاتف؟ الملفات العادية هناك كابوس.</p></div>
+  <div class="comment"><p><strong>نور الهدى:</strong> جرّبت المكتبة وأعجبتني، شكرًا على المشاركة يا ليلى.</p></div>
+  <form action="/comments" method="post"><textarea name="body" placeholder="أضف تعليقك"></textarea><button type="submit">إرسال التعليق</button></form>
+</section>
+
+<footer class="site-bottom">
+  <p>جميع الحقوق محفوظة © ٢٠٢٦ مدونة المدار.</p>
+  <p><a href="/privacy/">سياسة الخصوصية</a> · <a href="/contact/">اتصل بنا</a></p>
+</footer>
+
+<div class="cookie-bar" role="dialog" aria-label="ملفات تعريف الارتباط">
+  <p>نستخدم ملفات تعريف الارتباط لتحسين تجربتك في الموقع.</p>
+  <button type="button" onclick="this.parentNode.remove()">موافق على الكل</button>
+</div>
+</body>
+</html>

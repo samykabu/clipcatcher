@@ -1,0 +1,34 @@
+// The Cutting mat client: the contract's types, the caller and one module per area.
+//   import { clips, vaults, type ClipCard } from "../api/index";
+export type * from "./contract/common";
+export type * from "./contract/vaults";
+export type * from "./contract/clips";
+export type * from "./contract/feeds";
+export type * from "./contract/settings";
+export type * from "./contract/plugins";
+export type * from "./contract/commands";
+export type * from "./contract/events";
+export { COMMANDS, COMMON_ERRORS, LEGACY_COMMANDS, VAULT_ERRORS } from "./contract/commands.ts";
+export { EVENTS, LEGACY_EVENTS } from "./contract/events.ts";
+export { call, errorText, isCommandError, listen, pages, toCommandError } from "./client.ts";
+export type { Pager } from "./client.ts";
+
+export * as app from "./app.ts";
+export * as vaults from "./vaults.ts";
+export * as lock from "./lock.ts";
+export * as encryption from "./encryption.ts";
+export * as folders from "./folders.ts";
+export * as clips from "./clips.ts";
+export * as links from "./links.ts";
+export * as views from "./views.ts";
+export * as canvas from "./canvas.ts";
+export * as categories from "./categories.ts";
+export * as feeds from "./feeds.ts";
+export * as articles from "./articles.ts";
+export * as home from "./home.ts";
+export * as search from "./search.ts";
+export * as settings from "./settings.ts";
+export * as plugins from "./plugins.ts";
+export * as catalog from "./catalog.ts";
+export * as pdf from "./pdf.ts";
+export * as agents from "./agents.ts";

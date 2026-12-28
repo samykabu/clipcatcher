@@ -1,0 +1,8 @@
+{
+  "type": "clip.result",
+  "requestId": "req-01JZ0014",
+  "ok": true,
+  "filePath": "Clips/Programming/a.md",
+  "itemId": "clip-01JZ0014",
+  "error": { "code": "internal", "message": "should not be here on success" }
+}

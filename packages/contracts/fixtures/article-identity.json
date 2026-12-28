@@ -1,0 +1,96 @@
+{
+  "body": "<article><span class=\"byline\">By Visible</span><time datetime=\"2021-02-03\">Today</time><p>Current story</p></article>",
+  "cases": [
+    {
+      "name": "hash route",
+      "url": "https://example.com/#/b",
+      "head": "<meta property=\"og:url\" content=\"/#/a\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "bang route",
+      "url": "https://example.com/#!/b",
+      "head": "<meta property=\"og:url\" content=\"/#!/a\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "relative route",
+      "url": "https://example.com/#/b",
+      "head": "<meta property=\"og:url\" content=\"#/a\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "anchor",
+      "url": "https://example.com/news#intro",
+      "head": "<meta property=\"og:url\" content=\"/news#article\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Head",
+      "date": "2020-01-02"
+    },
+    {
+      "name": "tracking",
+      "url": "https://example.com/news?id=1&utm_source=site&fbclid=x",
+      "head": "<meta property=\"og:url\" content=\"/news?id=1\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Head",
+      "date": "2020-01-02"
+    },
+    {
+      "name": "identity query",
+      "url": "https://example.com/news?id=2",
+      "head": "<meta property=\"og:url\" content=\"/news?id=1\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "other origin",
+      "url": "https://example.com/news",
+      "head": "<meta property=\"og:url\" content=\"https://other.test/news\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "canonical",
+      "url": "https://example.com/news",
+      "head": "<link rel=\"canonical\" href=\"/old\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "canonical tracking",
+      "url": "https://example.com/news?UTM_medium=email",
+      "head": "<link rel=\"canonical\" href=\"/news\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Head",
+      "date": "2020-01-02"
+    },
+    {
+      "name": "no identifiers",
+      "url": "https://example.com/news",
+      "head": "<meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Head",
+      "date": "2020-01-02"
+    },
+    {
+      "name": "canonical conflicts",
+      "url": "https://example.com/news",
+      "head": "<link rel=\"canonical\" href=\"/old\"><meta property=\"og:url\" content=\"/news\"><meta name=\"author\" content=\"Head\"><meta property=\"article:published_time\" content=\"2020-01-02\">",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "structured route",
+      "url": "https://example.com/#/b",
+      "head": "<script type=\"application/ld+json\">{\"@type\":\"Article\",\"url\":\"#/a\",\"author\":\"Head\",\"datePublished\":\"2020-01-02\"}</script>",
+      "author": "Visible",
+      "date": "2021-02-03"
+    },
+    {
+      "name": "structured tracking",
+      "url": "https://example.com/news?gclid=x",
+      "head": "<script type=\"application/ld+json\">{\"@type\":\"Article\",\"url\":\"/news\",\"author\":\"Head\",\"datePublished\":\"2020-01-02\"}</script>",
+      "author": "Head",
+      "date": "2020-01-02"
+    }
+  ]
+}

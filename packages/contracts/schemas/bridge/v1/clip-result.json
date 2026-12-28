@@ -1,0 +1,53 @@
+{
+  "title": "clip.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/clip-result.json",
+  "$comment": "Hub -> extension (reply to clip.save). Sent only after the file is durably written. 'ok: false' with 'error' set when the save failed. Round-3 decision: standalone result payloads do NOT require an inner 'type' — the envelope already discriminates on type; requiring it broke previous v1 messages without a version change. The 'type' property is OPTIONAL here: nested results inside operationStatus.result MAY carry it (and the TS mirror keeps it required there), but a standalone clip.result without it stays valid v1. Success/failure are mutually exclusive: ok:true forbids 'error', ok:false forbids result ids.",
+  "type": "object",
+  "required": ["requestId", "ok"],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault that answered. An older hub never sends it; an older extension never receives it, because the hub only adds it for an extension that sent a vaultId or asked vault.list."
+    },
+    "waitingIn": { "const": "folder" },
+    "waiting": {
+      "const": true,
+      "$comment": "Additive (vaults): the clip was saved into the encrypted inbox of a vault that is locked or not open ('Saved. You can read it after unlocking.'). Then filePath is the path inside that inbox and itemId is the request id. Only ever true, and only with ok: true; left out for a clip filed directly."
+    },
+    "type": { "const": "clip.result", "$comment": "OPTIONAL envelope discriminator for nested results; not required on standalone payloads (round-3 fix)." },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "ok": { "type": "boolean" },
+    "filePath": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "Vault-relative path of the saved Markdown file. Present when ok is true."
+    },
+    "itemId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Stable logical clip id assigned by the hub; echoed in clip.saved domain events. Present when ok is true."
+    },
+    "error": {
+      "$ref": "error.json#/$defs/bridgeError",
+      "$comment": "Present when ok is false."
+    }
+  },
+  "allOf": [
+    { "if": { "required": ["waitingIn"] }, "then": { "required": ["waiting"] } },
+    {
+      "$comment": "filePath and itemId required on success; error required on failure. Round-3: success/failure mutually exclusive — ok:true forbids 'error', ok:false forbids the result ids.",
+      "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+      "then": {
+        "required": ["filePath", "itemId"],
+        "not": { "required": ["error"] }
+      },
+      "else": {
+        "required": ["error"],
+        "not": { "anyOf": [{ "required": ["filePath"] }, { "required": ["itemId"] }, { "required": ["waiting"] }] }
+      }
+    }
+  ]
+}

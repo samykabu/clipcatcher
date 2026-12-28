@@ -1,0 +1,14 @@
+{
+  "eventId": "evt-01JZ0041",
+  "type": "clip.classified",
+  "occurredAt": "2026-12-11T14:32:00Z",
+  "payload": {
+    "vaultId": "vault-default",
+    "itemId": "clip-01JZ0041",
+    "classification": {
+      "source": "user",
+      "categoryId": "cat-programming",
+      "categoryName": "Programming"
+    }
+  }
+}

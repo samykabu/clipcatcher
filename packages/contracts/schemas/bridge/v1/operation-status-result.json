@@ -1,0 +1,52 @@
+{
+  "title": "operationStatus.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/operation-status-result.json",
+  "$comment": "Hub -> extension (reply to operationStatus), correlated by requestId; echoes opId. RETRIEVAL CONTRACT (issue 11 r2): the final result is DELIVERED IN THIS REPLY — when 'state' is 'done', the 'result' property carries the stored final outcome (the payload of the original result type, whose requestId equals opId). A caller receives the outcome by re-sending operationStatus with the same opId; there is NO separate retrieval request type. 'pending' carries no result; 'unknown' means no operation with this opId is known.",
+  "type": "object",
+  "required": ["requestId", "opId", "state"],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Echo of the operationStatus request's requestId."
+    },
+    "opId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Echo of the queried opId."
+    },
+    "state": {
+      "enum": ["pending", "done", "unknown"],
+      "$comment": "'done' means the operation's final result exists and is carried inline in 'result'; 'pending' = not finished yet (no 'result'); 'unknown' = no operation with this opId."
+    },
+    "result": {
+      "$comment": "Stored final outcome, present ONLY when state is 'done'. It is the payload of the original result type (clip.result or feed.result), discriminated on 'ok' like those types; its requestId equals opId. Frozen convention: nested results REQUIRE the envelope discriminator — result.type == 'clip.result' | 'feed.result' (the standalone schemas keep 'type' optional; nesting is where it identifies the payload).",
+      "oneOf": [
+        {
+          "allOf": [
+            { "$ref": "clip-result.json" },
+            { "required": ["type"], "properties": { "type": { "const": "clip.result" } } }
+          ]
+        },
+        {
+          "allOf": [
+            { "$ref": "feed-result.json" },
+            { "required": ["type"], "properties": { "type": { "const": "feed.result" } } }
+          ]
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Issue 11 r2: 'done' MUST carry the stored result; 'pending'/'unknown' MUST NOT.",
+      "if":   { "properties": { "state": { "const": "done" } }, "required": ["state"] },
+      "then": { "required": ["result"] },
+      "else": { "not": { "required": ["result"] } }
+    }
+  ]
+}

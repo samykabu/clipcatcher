@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "requestId": "r18-valid-single-char-a-targetfolder",
+    "mode": "page",
+    "title": "Destination parity",
+    "url": "https://example.com/",
+    "capturedAt": "2026-12-11T00:00:00Z",
+    "markdown": "# hi",
+    "targetFolder": "A"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "page-basic.html": {
+    "url": "https://site.example/",
+    "expected": [
+      ["https://site.example/feed.xml", "rss", "Site RSS"],
+      ["https://other.example.org/atom.xml", "atom", "Site Atom"]
+    ]
+  },
+  "page-attr-order.html": {
+    "url": "https://site.example/",
+    "expected": [
+      ["https://site.example/feeds/all", "atom", null],
+      ["https://site.example/rss", "rss", "Upper case tag"],
+      ["https://site.example/wrapped.xml", "rss", "Wrapped over lines"]
+    ]
+  },
+  "page-base-entity.html": {
+    "url": "https://site.example/",
+    "expected": [
+      ["https://site.example/blog/arts&crafts/feed.xml?t=1&u=2", "rss", "Entity Base RSS"]
+    ]
+  },
+  "page-duplicates.html": {
+    "url": "https://site.example/",
+    "expected": [
+      ["https://site.example/feed.xml", "rss", "First"],
+      ["https://example.com/feed.xml", "rss", "Same, different casing host"],
+      ["https://example.com/feed.xml/", "rss", "Trailing slash twin"]
+    ]
+  },
+  "page-no-feeds.html": {
+    "url": "https://site.example/",
+    "expected": []
+  },
+  "page-relative.html": {
+    "url": "https://site.example/blog/post/",
+    "expected": [
+      ["https://site.example/feed", "rss", null],
+      ["https://cdn.example.net/rss?t=1&u=2", "rss", null]
+    ]
+  },
+  "page-commented-alternate.html": {
+    "url": "https://site.example/",
+    "expected": {
+      "cause": "comment",
+      "f04": [
+        ["https://site.example/old.xml", "rss", null],
+        ["https://site.example/fresh.xml", "rss", null]
+      ],
+      "f06": [["https://site.example/fresh.xml", "rss", null]]
+    }
+  },
+  "page-commented-duplicate.html": {
+    "url": "https://site.example/",
+    "expected": {
+      "cause": "comment",
+      "f04": [["https://site.example/fresh.xml", "atom", "Archived"]],
+      "f06": [["https://site.example/fresh.xml", "rss", null]]
+    }
+  },
+  "page-commented-base.html": {
+    "url": "https://site.example/",
+    "expected": {
+      "cause": "comment",
+      "f04": [["https://site.example/archive/relative.xml", "rss", null]],
+      "f06": [["https://site.example/current/relative.xml", "rss", null]]
+    }
+  },
+  "page-escaped-title.html": {
+    "url": "https://site.example/",
+    "expected": {
+      "cause": "title-entity",
+      "f04": [["https://site.example/news.xml", "rss", "Arts &amp; Culture"]],
+      "f06": [["https://site.example/news.xml", "rss", "Arts & Culture"]]
+    }
+  },
+  "page-numeric-title.html": {
+    "url": "https://site.example/",
+    "expected": {
+      "cause": "title-entity",
+      "f04": [["https://site.example/news.xml", "rss", "Arts &#38; Culture"]],
+      "f06": [["https://site.example/news.xml", "rss", "Arts & Culture"]]
+    }
+  },
+  "page-literal-title.html": {
+    "url": "https://site.example/",
+    "expected": [["https://site.example/news.xml", "rss", "Arts & Culture"]]
+  },
+  "page-self-only.html": {
+    "url": "https://site.example/",
+    "expected": []
+  },
+  "page-mixed-alternates.html": {
+    "url": "https://site.example/",
+    "expected": [["https://site.example/fresh.xml", "rss", null]]
+  },
+  "page-base-custom-element.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-script-data-link.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/live.xml", "rss", null]]
+  },
+  "page-style-text.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-quoted-meta-base.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-quoted-meta-link.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-quoted-non-meta-attributes.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", "Example: <base href='/archive/'> <link rel='alternate' type='application/rss+xml' href='/phantom.xml'>"]]
+  },
+  "page-title-text.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-textarea-text.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-html-cdata-looking-text.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-svg-cdata-text.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-pi-looking-text.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-svg-unquoted-terminal-slash.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-mathml-unquoted-terminal-slash.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  },
+  "page-svg-genuine-self-close.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/phantom.xml", "rss", null], ["https://site.example/archive/feed.xml", "rss", null]]
+  },
+  "page-tag-unquoted-quote-boundary.html": {
+    "url": "https://site.example/stories/item.html",
+    "expected": [["https://site.example/stories/feed.xml", "rss", null]]
+  }
+}

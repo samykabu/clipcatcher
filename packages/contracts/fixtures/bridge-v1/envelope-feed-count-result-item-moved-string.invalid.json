@@ -1,0 +1,19 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.count.result",
+  "payload": {
+    "requestId": "r",
+    "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c",
+    "locked": false,
+    "feeds": 2,
+    "unread": 7,
+    "items": [
+      {
+        "subscriptionId": "sub-1",
+        "title": "Feed 1",
+        "unread": 1,
+        "moved": "yes"
+      }
+    ]
+  }
+}

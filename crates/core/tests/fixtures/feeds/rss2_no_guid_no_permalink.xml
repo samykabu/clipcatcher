@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Feed with entry lacking both GUID and link</title>
+    <link>http://example.com/</link>
+    <item>
+      <title>Orphan Entry</title>
+      <description>No GUID, no link - should be rejected or have documented fallback</description>
+      <pubDate>Sat, 11 Sep 2026 09:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

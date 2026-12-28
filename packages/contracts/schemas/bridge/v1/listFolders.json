@@ -1,0 +1,23 @@
+{
+  "title": "listFolders message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/listFolders.json",
+  "$comment": "Extension -> hub: ask for the whole folder tree under clips/ with clip counts. Additive to protocol v1: an older host or hub answers invalid_request, and the extension then carries on without the feature.",
+  "type": "object",
+  "required": [
+    "requestId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "protectedFolders": { "const": true },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. A locked vault answers with locked: true: folder names without counts."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

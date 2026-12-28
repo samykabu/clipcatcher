@@ -1,0 +1,32 @@
+{
+  "title": "feed topic assignment",
+  "$comment": "Reader-assigned topic on a subscribed feed. Derived evidence source with capped weight. Idempotent per (subscriptionId, categoryId).",
+  "type": "object",
+  "required": [
+    "id",
+    "subscriptionId",
+    "categoryId",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "subscriptionId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "categoryId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "createdAt": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/classifier/v1/feed-topic.json"
+}

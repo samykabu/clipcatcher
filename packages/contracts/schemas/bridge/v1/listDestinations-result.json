@@ -1,0 +1,54 @@
+{
+  "title": "listDestinations.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/listDestinations-result.json",
+  "$comment": "Hub -> extension (reply to listDestinations), correlated by requestId (issue 11). FROZEN CONVENTION (round 3): every path in 'destinations' is CLIPS-RELATIVE — relative to the vault's clips/ folder, matching the core write API (crates/core vault writes under clips/). A destination 'D' maps to '<vault>/clips/D' on disk; the default destination (omitted targetFolder on clip.save) is '<vault>/clips' itself and is expressed by OMITTING the entry here. Paths use forward slashes, no leading/trailing slash, no '.' or '..' segments, no drive letters, no backslashes or control characters, no whitespace. The hub maps clips-relative to disk; the bridge never exposes absolute paths or the 'clips/' prefix (a hub that listed 'Clips/AI' as a literal vault-relative path would double-prefix it to clips/Clips/AI — that is exactly what this convention forbids).",
+  "type": "object",
+  "required": [
+    "requestId",
+    "destinations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Echo of the listDestinations request's requestId."
+    },
+    "destinations": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "x-maxUtf8Bytes": 256,
+            "x-clipsRelativePath": true,
+            "pattern": "^(?![ \\t]*(?i:c[l][i][p][s])(?:/|$))(?!.*[\\u0000-\\u001F\\u007F])(?![ \\t]*[.])[^/\\\\:\\u0000-\\u001F\\u007F \\t](?:[^/\\\\:\\u0000-\\u001F\\u007F]*[^/\\\\:\\u0000-\\u001F\\u007F \\t])?(?:/(?![ \\t]*[.])[^/\\\\:\\u0000-\\u001F\\u007F \\t](?:[^/\\\\:\\u0000-\\u001F\\u007F]*[^/\\\\:\\u0000-\\u001F\\u007F \\t])?)*$",
+            "$comment": "Clips-relative folder path: '/'-separated segments. Round-17 D2/D3 mirrors clip-save.json targetFolder: a leading clips segment in any ASCII case even with leading blanks (' clips/AI', ' CLiPS', ' clips ') is rejected; whitespace-only segments ('AI/   /notes') and dot segments on the TRIMMED form (' .drafts', 'AI/ .drafts', 'AI/notes. ') are rejected; '/' is the only separator so a leading '/' (absolute path) fails; ':' is excluded so drive letters ('C:/x') fail; backslashes and control characters fail. Spaces and other printables are allowed inside segments (but not as a segment's first or last character). Round-18 #11: a segment is 1..N characters — the endpoint pair is an OPTIONAL group (?:X*B)?, so single-character segments ('A', 'A/B', 'AI/B', a lone emoji) are accepted; the middle X* is GREEDY (lazy X*? backtracks catastrophically). The 1..256 UTF-8 byte bound is measured on the COMPLETE supplied string before any trim/normalization/splitting (x-maxUtf8Bytes)."
+          },
+          {
+            "type": "object",
+            "required": [
+              "path",
+              "protected"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "protected": {
+                "const": true
+              },
+              "path": {
+                "$ref": "listFolders-result.json#/properties/folders/items/properties/path"
+              }
+            }
+          }
+        ]
+      },
+      "$comment": "Selectable destination folders for the popup dropdown, sorted. The default destination is the vault clips/ root and is expressed by OMITTING targetFolder on clip.save, never as an entry here."
+    }
+  }
+}

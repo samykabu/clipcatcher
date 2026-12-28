@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-mutation-status.json",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mutationId"
+      ],
+      "properties": {
+        "mutationId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        }
+      }
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mutationId",
+            "state"
+          ],
+          "properties": {
+            "mutationId": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            },
+            "state": {
+              "enum": [
+                "pending",
+                "unavailable"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mutationId",
+            "state",
+            "outcome"
+          ],
+          "properties": {
+            "mutationId": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            },
+            "outcome": {
+              "enum": [
+                "committed",
+                "rolled_back"
+              ]
+            },
+            "openReceipt": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            },
+            "document": {
+              "$ref": "clip-document.json"
+            },
+            "state": {
+              "const": "terminal"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "home-mutation-outcome.json#/$defs/terminalFields"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

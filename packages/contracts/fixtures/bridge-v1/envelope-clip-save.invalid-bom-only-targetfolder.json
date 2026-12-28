@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "requestId": "r19-ws-bom-only",
+    "mode": "page",
+    "title": "Round-19 whitespace parity",
+    "url": "https://example.com/",
+    "capturedAt": "2026-12-11T00:00:00Z",
+    "markdown": "# hi",
+    "targetFolder": "﻿"
+  }
+}

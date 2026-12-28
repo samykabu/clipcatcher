@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations.result",
+  "payload": {
+    "requestId": "r19-ws-nel-segment",
+    "destinations": [
+      "A//B"
+    ]
+  }
+}

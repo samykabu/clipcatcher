@@ -1,0 +1,197 @@
+{
+  "title": "What fsync really costs: write-ahead logging in a small embedded store",
+  "published": "2026-03-14",
+  "site": "Tidewater Engineering",
+  "byline": "Mara Lindqvist",
+  "lang": "en",
+  "dir": "ltr",
+  "headingCounts": {
+    "h2": 7,
+    "h3": 3,
+    "h4": 1
+  },
+  "headings": [
+    { "level": 2, "text": "Why a log at all" },
+    { "level": 2, "text": "The record format" },
+    { "level": 3, "text": "Checksums" },
+    { "level": 3, "text": "Torn writes" },
+    { "level": 2, "text": "Group commit" },
+    { "level": 3, "text": "Choosing the batch window" },
+    { "level": 4, "text": "A note on timers" },
+    { "level": 2, "text": "Measurements" },
+    { "level": 2, "text": "Recovery" },
+    { "level": 2, "text": "What we would do differently" },
+    { "level": 2, "text": "Notes" }
+  ],
+  "codeBlocks": [
+    {
+      "language": "rust",
+      "text": "/// One entry of the write-ahead log. `len` counts payload bytes only.\n#[derive(Debug, Clone, PartialEq)]\npub struct Record<'a> {\n    pub lsn: u64,\n    pub txn: u64,\n    pub kind: RecordKind,\n    pub payload: &'a [u8],\n}\n\nimpl<'a> Record<'a> {\n    pub fn encode(&self, out: &mut Vec<u8>) -> Result<usize, WalError> {\n        let len = u32::try_from(self.payload.len()).map_err(|_| WalError::TooLarge)?;\n        out.extend_from_slice(&self.lsn.to_le_bytes());\n        out.extend_from_slice(&self.txn.to_le_bytes());\n        out.extend_from_slice(&[self.kind as u8, 0, 0, 0]);\n        out.extend_from_slice(&len.to_le_bytes());\n        out.extend_from_slice(self.payload);\n        let crc = crc32c::crc32c(&out[out.len() - (HEADER_LEN + len as usize)..]);\n        out.extend_from_slice(&crc.to_le_bytes());\n        Ok(HEADER_LEN + len as usize + 4)\n    }\n}"
+    },
+    {
+      "language": "toml",
+      "text": "# tidewater.toml\n[wal]\nsegment_bytes = 16_777_216      # 16 MiB\nsync_mode = \"group\"             # \"always\" | \"group\" | \"interval\" | \"never\"\ngroup_window_us = 800\nmax_group_bytes = 1_048_576\n\n[wal.recycle]\nkeep_segments = 4\npreallocate = true"
+    },
+    {
+      "language": "bash",
+      "text": "#!/usr/bin/env bash\nset -euo pipefail\n\nfor mode in always group interval never; do\n  ./target/release/walbench --mode \"$mode\" --threads 16 --record-bytes 200 --duration 60s --runs 10 --segment-bytes $((16 * 1024 * 1024)) --group-window-us 800 --fsync-probe /sys/block/nvme0n1/queue/write_cache --output \"results/$(date +%Y%m%d)-${mode}.jsonl\" 2>&1 | tee -a \"logs/walbench-${mode}.log\"\ndone\n\njq -s 'map(select(.phase == \"steady\")) | group_by(.mode)[] | {mode: .[0].mode, ops: (map(.ops_per_s) | add / length), p99_ms: (map(.p99_us) | max / 1000)}' results/*.jsonl"
+    },
+    {
+      "language": "html",
+      "text": "<template id=\"recovery-row\">\n  <tr class=\"seg\" data-state=\"replaying\">\n    <td><a href=\"/debug/wal?segment=7&amp;verbose=1\">segment 7</a></td>\n    <td title=\"lsn < 4096 && lsn >= 1024\">1,024 – 4,095</td>\n    <td><progress max=\"100\" value=\"62\">62 %</progress></td>\n  </tr>\n</template>\n<script>if (a < b && c > d) console.log(\"R&D says: \\\"done\\\"\");</script>"
+    },
+    {
+      "language": "",
+      "text": "wal: checkpoint lsn=88213 oldest_segment=5\nwal: scan segment=5 records=41872 ok\nwal: scan segment=6 records=40119 ok\nwal: scan segment=7 records=1210 torn_tail=1 (*expected* after power loss)\nwal: replay winners=3184 losers=2 pages_touched=911\nwal: ready in 142 ms"
+    },
+    {
+      "language": "markdown",
+      "text": "## Reproducing a crash test\n\nRun the seed that failed, with tracing:\n\n```sh\ncargo test -p wal --test crash -- --seed 0x5EED_CAFE --nocapture\n```\n\n*Never* edit `tests/crash/corpus/` by hand; add seeds with `just add_seed`."
+    }
+  ],
+  "lists": [
+    { "ordered": true, "depth": 1, "text": "Read the checkpoint record from the superblock to find the oldest segment that is still needed." },
+    { "ordered": true, "depth": 1, "text": "Scan forward, verifying every checksum, and build the table of transactions:" },
+    { "ordered": false, "depth": 2, "text": "a transaction with a Commit record is a winner;" },
+    { "ordered": false, "depth": 2, "text": "one without is a loser, and its records are skipped:" },
+    { "ordered": false, "depth": 3, "text": "losers never touched the pages, so there is nothing to undo;" },
+    { "ordered": false, "depth": 3, "text": "their space is reclaimed at the next checkpoint." },
+    { "ordered": true, "depth": 1, "text": "Replay the winners in log order. Replaying is idempotent because each page stores the LSN of the last record applied to it." },
+    { "ordered": true, "depth": 1, "text": "Truncate the log after the last valid record and flush the directory entry." },
+    { "ordered": true, "depth": 1, "text": "Write a fresh checkpoint, then accept connections." },
+    { "ordered": true, "depth": 1, "text": "C. Mohan et al., ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking, ACM TODS 17(1), 1992. ↩" },
+    { "ordered": true, "depth": 1, "text": "The SQLite documentation on write-ahead logging is still the best short introduction. ↩" }
+  ],
+  "tables": [
+    {
+      "rows": 7,
+      "columns": 5,
+      "caption": "Table 1. Median of ten runs, 16 writer threads.",
+      "header": [
+        "Sync mode",
+        "Batch window",
+        "Commits/s",
+        "p99 latency (ms)",
+        "Survives power loss"
+      ],
+      "rightAligned": [
+        2,
+        3
+      ],
+      "cells": [
+        { "row": 3, "column": 2, "text": "11,480" },
+        { "row": 5, "column": 4, "text": "last 100 ms lost" }
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "file": "badge-wal.png",
+      "alt": "WAL segment badge",
+      "inlineAfter": "We keep the log in a ring of fixed-size segments"
+    },
+    {
+      "file": "ring-diagram.svg",
+      "alt": "Ring of eight log segments with the write head at segment three",
+      "linkTo": "ring-large.png"
+    },
+    {
+      "file": "fig-latency.png",
+      "alt": "Bar chart of p99 commit latency for the four sync modes",
+      "caption": "Figure 1. p99 commit latency by sync mode; shorter bars are better. Group commit sits between “always” and “interval”."
+    }
+  ],
+  "quotes": [
+    {
+      "depth": 1,
+      "text": "The log is the database. Everything else is a cache of the log that happens to be convenient to query.",
+      "attribution": "— Idris Okonkwo-Bauer, in the design review for segment recycling"
+    }
+  ],
+  "strikethrough": [
+    "twice as fast"
+  ],
+  "bold": [
+    "write-ahead log",
+    "atomically",
+    "one shared flush"
+  ],
+  "italic": [
+    "in place",
+    "how many commits share one flush",
+    "first"
+  ],
+  "inlineCode": [
+    "fsync()",
+    "wal_append(&record)",
+    "WalError::Corrupt { segment, offset }",
+    "CREATE_WAITABLE_TIMER_HIGH_RESOLUTION",
+    "sync_mode = \"never\""
+  ],
+  "links": [
+    {
+      "text": "wal directory of the store repository",
+      "href": "https://code.tidewater.example/store/tree/main/wal"
+    },
+    {
+      "text": "RESULTS.md",
+      "href": "https://code.tidewater.example/store/blob/main/bench/RESULTS.md"
+    },
+    {
+      "text": "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking",
+      "href": "https://papers.example/aries-1992.pdf"
+    },
+    {
+      "text": "write-ahead logging",
+      "href": "https://sqlite.example/wal.html"
+    }
+  ],
+  "footnoteRefs": [
+    {
+      "text": "[1]",
+      "target": "#fn-1"
+    },
+    {
+      "text": "[2]",
+      "target": "#fn-2"
+    }
+  ],
+  "horizontalRules": 1,
+  "mustContain": [
+    "Last autumn a customer sent us a database file that would not open.",
+    "Everything else in this article is detail in service of that sentence.",
+    "The checksum covers the header and the payload.",
+    "A bad checksum anywhere else is a real error and stops recovery with WalError::Corrupt { segment, offset }.",
+    "On Windows the default timer resolution is 15.6 ms, which turns an 800 µs window into a 16 ms one.",
+    "First, widening the window from 800 µs to 5 ms bought only 23% more throughput while more than doubling tail latency.",
+    "Replaying is idempotent because each page stores the LSN of the last record applied to it.",
+    "We would write the recovery test harness before the log, not after.",
+    "It stays in the code for tests, and the documentation now says so in the first sentence.",
+    "Corrections are welcome."
+  ],
+  "mustNotContain": [
+    "Postmortems archive",
+    "We are hiring SREs",
+    "Home › Storage internals › Durability",
+    "Share on Fediverse",
+    "The Tidewater Dispatch",
+    "Sign me up",
+    "B-tree page splits without tears",
+    "Why we removed mmap from the read path",
+    "StorageCon 2026",
+    "Did you try O_DSYNC",
+    "almost certainly lies about flushes",
+    "All rights reserved",
+    "We use cookies to remember your theme",
+    "Accept all cookies",
+    "About the author",
+    "Skip to main content",
+    "14 min read"
+  ],
+  "junkPictures": [
+    "avatar-mara.png",
+    "promo-conference.png",
+    "related-thumb.png",
+    "logo.svg"
+  ]
+}

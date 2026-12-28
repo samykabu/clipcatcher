@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations.result",
+  "payload": {
+    "requestId": "r17-list-accepts",
+    "destinations": [
+      "AI",
+      "Reading List/AI",
+      "AI/clips"
+    ]
+  }
+}

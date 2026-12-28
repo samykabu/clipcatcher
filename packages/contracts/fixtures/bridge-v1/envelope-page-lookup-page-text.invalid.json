@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup",
+  "payload": {
+    "requestId": "r",
+    "url": "https://example.org/notes/a-page",
+    "markdown": "page text is never sent here"
+  }
+}

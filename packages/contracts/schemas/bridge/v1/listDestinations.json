@@ -1,0 +1,17 @@
+{
+  "title": "listDestinations message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/listDestinations.json",
+  "$comment": "Extension -> hub: ask for the vault destination folders shown in the popup dropdown. No parameters beyond the envelope requestId.",
+  "type": "object",
+  "required": ["requestId"],
+  "additionalProperties": false,
+  "properties": {
+    "protectedFolders": { "const": true },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. Folder names may be listed while the vault is locked."
+    },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 }
+  }
+}

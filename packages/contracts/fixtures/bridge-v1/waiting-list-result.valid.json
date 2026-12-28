@@ -1,0 +1,27 @@
+{
+  "requestId": "r",
+  "vaultId": "9a7c5e31-2b4d-4f60-8e12-a1b2c3d4e5f6",
+  "waiting": 3,
+  "items": [
+    {
+      "opId": "op-1",
+      "savedAt": "2026-12-25T10:00:00+03:00",
+      "state": "waiting"
+    },
+    {
+      "opId": "op-2",
+      "savedAt": "2026-12-25T10:00:00+03:00",
+      "state": "filed"
+    },
+    {
+      "opId": "op-3",
+      "savedAt": "2026-12-25T10:00:00+03:00",
+      "state": "unknown_origin"
+    },
+    {
+      "opId": "op-4",
+      "savedAt": "2026-12-25T10:00:00+03:00",
+      "state": "failed"
+    }
+  ]
+}

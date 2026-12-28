@@ -1,0 +1,167 @@
+/* The frame: ribbon, sidebars, tree, panes with tabs, the side page and the status bar. */
+.app{display:grid;height:100vh;grid-template-columns:var(--ribbon) auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) 26px;background:var(--bg3)}
+.ribbon{grid-row:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;background:var(--bg3);border-right:1px solid var(--line);min-height:0;overflow:hidden}
+.ribbon .mark{width:28px;height:28px;margin-bottom:8px;color:var(--accent);flex:none;border-radius:var(--r)}
+.ribbon .sp{flex:1}
+.ribbon .gap{height:8px;flex:none}
+.ribbon .ib{width:32px;height:32px}
+
+.side{grid-row:1;background:var(--bg2);display:flex;flex-direction:column;min-height:0;position:relative}
+.side.left{width:var(--lw);border-right:1px solid var(--line)}
+.side.right{width:var(--rw);border-left:1px solid var(--line)}
+.side.closed{width:0;border:0;overflow:hidden}
+.side-tabs{display:flex;align-items:center;gap:2px;height:38px;padding:0 8px;border-bottom:1px solid var(--line);flex:none;overflow:hidden}
+.side-body{flex:1;overflow:auto;padding:6px 6px 16px;min-height:0}
+.rz{position:absolute;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5;touch-action:none}
+.left > .rz{right:-4px}.right > .rz{left:-4px}
+.rz:hover,.rz.drag,.rz:focus-visible{background:linear-gradient(90deg,transparent 2px,var(--accent) 2px,var(--accent) 5px,transparent 5px);outline:0}
+.sec{display:flex;align-items:center;gap:4px;height:26px;padding:0 6px 0 4px;margin-top:10px;color:var(--text3);font-weight:600;font-size:12px}
+.sec:first-child{margin-top:2px}
+.sec .ib{width:22px;height:22px}
+.sec button.sec-t{display:flex;align-items:center;gap:4px;flex:1;min-width:0;height:100%;color:inherit;font-weight:600}
+.sec button.sec-t:hover{color:var(--text)}
+.sec .tw{display:grid;place-items:center;width:14px;transition:transform .12s}
+.sec .tw.open{transform:rotate(90deg)}
+
+/* tree rows */
+.tr{display:flex;align-items:center;gap:6px;height:27px;padding:0 6px 0 calc(6px + var(--d,0)*14px);border-radius:var(--r);color:var(--text2);width:100%;cursor:pointer;position:relative;user-select:none}
+.tr:hover{background:var(--hover);color:var(--text)}
+.tr.sel{background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.tr:focus-visible{outline-offset:-2px}
+.tr .tw{width:14px;height:14px;display:grid;place-items:center;flex:none;color:var(--text3);border-radius:3px;transition:transform .12s}
+.tr .tw.open{transform:rotate(90deg)}
+.tr .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.tr .n{font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums}
+.tr.sel .n{color:inherit}
+.tr.unread .lbl,.tr.strong .lbl{color:var(--text);font-weight:600}
+.tr.sel .lbl{color:inherit}
+.tr.drop{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.tr.dragging{opacity:.45}
+.tr .flag{color:var(--warn)}
+.tr .def{font-size:12px;color:var(--accent-text);border:1px solid currentColor;border-radius:4px;padding:0 4px;line-height:15px;white-space:nowrap}
+.tr input.rename{flex:1;min-width:0;height:22px;border:1px solid var(--accent);border-radius:4px;background:var(--bg);padding:0 5px;color:var(--text);font-weight:400}
+.tr.filerow{height:25px}
+.tr.filerow > svg{color:var(--text3);width:14px;height:14px}
+.tr.showall .lbl{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
+.tree-drop.drop{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r)}
+.fav{width:14px;height:14px;border-radius:3px;flex:none;display:grid;place-items:center;font:700 9px/1 var(--ui);color:#fff;background:var(--c-none)}
+
+/* ---------- panes and tabs ---------- */
+.work{grid-row:1;display:flex;min-width:0;min-height:0;background:var(--bg)}
+.work.col{flex-direction:column}
+.pane{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.pane + .split-rz + .pane{border-left:1px solid var(--line)}
+.work.col .pane + .split-rz + .pane{border-left:0;border-top:1px solid var(--line)}
+.split-rz{flex:none;width:0;position:relative;z-index:6;touch-action:none}
+.split-rz::after{content:"";position:absolute;top:0;bottom:0;left:-4px;width:8px;cursor:col-resize}
+.work.col .split-rz{height:0;width:auto}
+.work.col .split-rz::after{left:0;right:0;top:-4px;height:8px;width:auto;cursor:row-resize}
+.split-rz:hover::after,.split-rz.drag::after,.split-rz:focus-visible::after{background:var(--accent);opacity:.5}
+.split-rz:focus-visible{outline:0}
+.tabbar{display:flex;align-items:flex-end;height:38px;background:var(--bg3);padding:0 6px;gap:2px;flex:none;border-bottom:1px solid var(--line)}
+.tabbar > .ib{align-self:center}
+/* The strip hangs one pixel over the bar's line, so the active tab joins the page below it. */
+.tabs{display:flex;align-items:flex-end;gap:1px;min-width:0;flex:0 1 auto;height:calc(100% + 1px);padding-top:6px;margin-bottom:-1px;overflow:hidden}
+.tabbar .end{margin-left:auto;display:flex;align-items:center;align-self:center;gap:2px;padding-left:6px}
+.tab{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 10px;min-width:44px;max-width:190px;width:150px;flex:0 1 auto;border-radius:7px 7px 0 0;color:var(--text3);cursor:pointer;position:relative;user-select:none;border:1px solid transparent;border-bottom:0}
+.tab:hover{background:var(--hover);color:var(--text)}
+.tab.active{background:var(--bg);color:var(--text);border-color:var(--line);font-weight:600}
+.tab:focus-visible{outline-offset:-2px}
+.pane.unfocused .tab.active{color:var(--text2);font-weight:400}
+.tab .t{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tab .x{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;color:var(--text3);flex:none;opacity:0}
+.tab:hover .x,.tab.active .x,.tab .x:focus-visible,.tab.pinned .x{opacity:1}
+.tab .x:hover{background:var(--press);color:var(--text)}
+.tab.pinned{flex:0 0 auto;width:auto;min-width:0}
+.tab.pinned .t{max-width:96px}
+.tab.dropbefore::before{content:"";position:absolute;left:-2px;top:6px;bottom:4px;width:2px;background:var(--accent)}
+.tabs.dropend::after{content:"";align-self:center;width:2px;height:20px;background:var(--accent);flex:none}
+.tab.dragging{opacity:.45}
+/* too many tabs: they keep 44 pixels each, the strip scrolls and a button lists them all */
+.tabs.over .tab:not(.pinned){flex:0 0 44px;padding:0;justify-content:center}
+.tabs.over .tab:not(.pinned):not(.active) .t{display:none}
+.tabs.over .tab:not(.pinned):not(.active) .x{display:none}
+.tabs.over .tab.active:not(.pinned){flex:0 0 150px;padding:0 6px 0 10px}
+/* stacked tabs */
+.pane.stacked .tabbar .tabs{visibility:hidden;flex:0 0 0;width:0;padding:0}
+.stack{flex:1;display:flex;min-height:0;min-width:0}
+.spine{flex:none;width:34px;border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;color:var(--text2);cursor:pointer}
+.stack-main + .spine,.stack-main ~ .spine{border-right:0;border-left:1px solid var(--line)}
+.spine:hover{background:var(--hover);color:var(--text)}
+.spine:focus-visible{outline-offset:-2px}
+.spine .t{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:70%;font-weight:600}
+.stack .stack-main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+/* Not stacked: the same elements, without a box of their own, so stacking never moves the page to another parent. */
+.stack.flat,.stack.flat > .stack-main{display:contents}
+/* Where the pane shows the body of the tab in front. The body belongs to the tab and moves with it. */
+.pane-host{flex:1;display:flex;min-height:0;min-width:0}
+
+.vh{display:flex;align-items:center;gap:4px;height:38px;padding:0 10px 0 8px;flex:none;border-bottom:1px solid var(--line);min-width:0}
+.vh .crumb{display:flex;align-items:center;gap:4px;min-width:0;margin-left:4px;color:var(--text3);flex:1}
+.vh .crumb b{color:var(--text);font-weight:600}
+.vh .crumb button:hover{color:var(--text);text-decoration:underline}
+.vh .crumb > *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vh .crumb svg{flex:none;opacity:.6}
+.vh .crumb:empty{display:none}
+.vh .crumb:not(:empty) + .crumb-fb{display:none}
+.rp-slot:not(:empty) + .rp-empty{display:none}
+.vh .acts{display:flex;align-items:center;gap:4px;flex:none}
+.pane-body{flex:1;display:flex;min-height:0;min-width:0;position:relative;container:pane/inline-size}
+.content{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:0;position:relative;container:content/inline-size}
+
+/* the wide side page */
+.peek{flex:none;width:var(--pw,58%);min-width:400px;max-width:calc(100% - 250px);border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);position:relative;box-shadow:-10px 0 24px -18px rgba(0,0,0,.35);container:peek/inline-size}
+.peek > .rz{left:-4px}
+.peek-h,.doc-h{display:flex;align-items:center;gap:2px;height:40px;padding:0 10px;border-bottom:1px solid var(--line);flex:none;min-width:0}
+.peek-h .pos{color:var(--text3);font-size:12px;margin:0 6px;white-space:nowrap}
+.peek-h .vr,.doc-h .vr{width:1px;height:18px;background:var(--line);margin:0 5px;flex:none}
+.peek-h .acts{display:flex;align-items:center;gap:2px}
+.peek-body{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+@container pane (max-width:740px){.has-peek > .content{display:none}.peek{width:100%!important;max-width:none;min-width:0;border-left:0}.peek > .rz{display:none}}
+.pane-body.has-peek .totop{display:none}
+
+/* right sidebar panels */
+.rp{padding:6px 8px}
+.rp h3{font:600 12px var(--ui);color:var(--text3);margin:12px 4px 6px}
+.rp h3:first-child{margin-top:4px}
+.rprop{display:flex;gap:8px;padding:4px 8px;min-height:26px;align-items:baseline}
+.rprop .k{width:78px;flex:none;color:var(--text3)}
+.rprop .v{flex:1;min-width:0;overflow-wrap:anywhere}
+.ol button{display:block;width:100%;padding:4px 8px;border-radius:5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.ol button:hover{background:var(--hover);color:var(--text)}
+.ol .l2{padding-inline-start:20px}
+.linkrow{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:6px;width:100%}
+.linkrow:hover{background:var(--hover)}
+.linkrow small{color:var(--text3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* vault switcher, at the foot of the left sidebar */
+.vaultsw{display:flex;align-items:center;gap:8px;margin:0;padding:7px 10px;border-top:1px solid var(--line);flex:none;text-align:left;color:var(--text2);min-height:44px;width:100%}
+.vaultsw:hover{background:var(--hover)}
+.vaultsw:focus-visible{outline-offset:-2px}
+.vaultsw .grow{min-width:0;display:flex;flex-direction:column}
+.vaultsw b{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vaultsw small{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- status bar ---------- */
+.status{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:2px;padding:0 6px;background:var(--bg3);border-top:1px solid var(--line);color:var(--text3);font-size:12px;min-width:0;overflow:hidden}
+.status .si{display:flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;white-space:nowrap;color:inherit;min-width:0;flex:0 1 auto;overflow:hidden}
+/* In a narrow window the entries shrink instead of lying on each other; what can be read elsewhere gives way first. */
+.status .si.nextclip{flex-shrink:6}
+.status .si svg{flex:none}
+.status .si > span{overflow:hidden;text-overflow:ellipsis}
+.status button.si:hover{background:var(--hover);color:var(--text)}
+.status .si.warn{color:var(--warn)}
+.status .si b{font-weight:600;color:var(--text)}
+.status .bar{width:90px;height:4px;border-radius:2px;background:var(--line2);overflow:hidden;flex:none}
+.status .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.status .slot{display:contents}
+
+/* new tab */
+.lrow{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:var(--r);color:var(--text);width:100%}
+.lrow:hover{background:var(--hover)}
+.lrow > svg{color:var(--text3)}
+.lrow .tt{flex:1;min-width:0;text-align:left}
+.keys-list{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center}
+.keys-list h3{grid-column:1/-1;font:600 12px var(--ui);color:var(--text3);margin:12px 0 4px}
+.keys-list h3:first-child{margin-top:0}
+.keys-list .kk{display:flex;gap:4px;justify-content:flex-end;min-height:26px;align-items:center}

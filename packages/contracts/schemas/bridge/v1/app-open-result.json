@@ -1,0 +1,25 @@
+{
+  "title": "app.open.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/app-open-result.json",
+  "$comment": "shown: the running app was brought to the front. starting: the native host started the app and the hub will answer shortly.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "state"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "state": {
+      "enum": [
+        "shown",
+        "starting"
+      ]
+    }
+  }
+}

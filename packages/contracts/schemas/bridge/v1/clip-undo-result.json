@@ -1,0 +1,34 @@
+{
+  "title": "clip.undo.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/clip-undo-result.json",
+  "$comment": "Hub -> extension. removed: the file went to the recycle bin. changed: the file is no longer byte-for-byte what was saved, so it was kept. missing: no file is there. expired: the save is too old to undo. unknown: no successful clip.save with that opId in this vault.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "opId",
+    "state"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "opId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "state": {
+      "enum": [
+        "removed",
+        "changed",
+        "missing",
+        "expired",
+        "unknown"
+      ]
+    }
+  }
+}

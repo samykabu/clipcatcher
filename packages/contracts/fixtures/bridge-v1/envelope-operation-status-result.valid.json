@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "operationStatus.result",
+  "payload": {
+    "requestId": "req-01JZ0003",
+    "opId": "8f1f4f6a-2f4d-4c1e-9a3b-7d5e6c0b1a2f",
+    "state": "pending"
+  }
+}

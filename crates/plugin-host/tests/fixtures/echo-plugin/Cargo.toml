@@ -1,0 +1,18 @@
+[package]
+name = "echo-plugin"
+version = "0.1.0"
+edition = "2021"
+description = "F11 test fixture plugin (echoes clip.saved). NOT a workspace member; built separately to wasm32-unknown-unknown."
+
+# Standalone: keep this fixture out of the root Cargo workspace so it can be
+# built independently to wasm32-unknown-unknown without polluting the workspace.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+# No dependencies — keep the fixture minimal so it compiles fast to WASM.
+
+[profile.release]
+opt-level = "z"
+lto = true

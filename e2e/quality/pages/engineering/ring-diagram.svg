@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="Segoe UI, Arial, sans-serif"><rect width="640" height="360" fill="#3d348b"/>
+  <circle cx="320" cy="160" r="110" fill="none" stroke="#f7b801" stroke-width="36"/>
+  <path d="M320 50 l24 -34 l-48 0 z" fill="#f18701"/>
+  <rect y="290" width="640" height="70" fill="#fff"/>
+  <text x="20" y="338" font-size="38" font-weight="700" fill="#14141e">ENG-3 RING (SVG)</text></svg>

@@ -1,0 +1,28 @@
+{
+  "title": "clip.undo message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/clip-undo.json",
+  "$comment": "Extension -> hub: remove the clip that one recent clip.save created. The only input is the opId of that save; there is no path and no item id, so nothing the bridge did not create can be named. Additive to protocol v1: an older host or hub answers invalid_request, and the extension then carries on without the feature.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "opId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. Undoing a clip that is already filed in a locked vault answers vault_locked; a clip still waiting in the inbox can be removed."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "opId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    }
+  }
+}

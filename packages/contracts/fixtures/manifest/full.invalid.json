@@ -1,0 +1,9 @@
+{
+  "pluginId": "dev.example.bad",
+  "publisher": "Example Org",
+  "version": "2.1.0",
+  "apiRange": ">=1.2.0 <2.0.0",
+  "entryPoint": "dist/plugin.wasm",
+  "capabilities": ["events.clip.saved"],
+  "unexpectedField": "not allowed"
+}

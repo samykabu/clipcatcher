@@ -1,0 +1,16 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup.result",
+  "payload": {
+    "requestId": "r",
+    "clipCount": 0,
+    "complete": true,
+    "following": [
+      {
+        "feedUrl": "https://example.org/feed.xml"
+      }
+    ],
+    "categories": [],
+    "locked": true
+  }
+}

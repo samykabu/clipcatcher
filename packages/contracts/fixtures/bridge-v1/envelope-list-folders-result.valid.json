@@ -1,0 +1,23 @@
+{
+  "protocolVersion": 1,
+  "type": "listFolders.result",
+  "payload": {
+    "requestId": "r",
+    "folders": [
+      {
+        "path": "AI",
+        "clips": 3
+      },
+      {
+        "path": "AI/Papers",
+        "clips": 2
+      },
+      {
+        "path": "قراءات",
+        "clips": 0
+      }
+    ],
+    "clips": 5,
+    "truncated": false
+  }
+}

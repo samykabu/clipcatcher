@@ -1,0 +1,20 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations.result",
+  "payload": {
+    "requestId": "r17-list-d2",
+    "destinations": [
+      ".drafts",
+      "my-backup-notes/.drafts",
+      "clips/AI",
+      "AI//notes",
+      " .drafts",
+      "AI/ .drafts",
+      "AI/   /notes",
+      "AI/notes. ",
+      " clips/AI",
+      " CLiPS",
+      " clips "
+    ]
+  }
+}

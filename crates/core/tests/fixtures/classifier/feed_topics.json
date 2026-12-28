@@ -1,0 +1,14 @@
+{
+  "feedTopics": [
+    {
+      "subscriptionId": "aa000000-0000-4000-8000-00000000000a",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "AI research digest feed"
+    },
+    {
+      "subscriptionId": "bb000000-0000-4000-8000-00000000000b",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Programming newsletter feed"
+    }
+  ]
+}

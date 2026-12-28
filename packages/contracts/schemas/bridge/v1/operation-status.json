@@ -1,0 +1,28 @@
+{
+  "title": "operationStatus request and result",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/operation-status.json",
+  "$comment": "Issue 11: a correlated way to (re)fetch the outcome of a previously sent operation (clip.save, feed.subscribe). opId is the OPAQUE id the sender generated with the original operation (extension: crypto.randomUUID, stable across retries of the same operation); the sender also passes it as the operation's requestId. The hub answers with the durable outcome when it has one, or 'pending' otherwise. In M3 the hub's durable receipt is the source for lookups and retry responses; in M1 (no hub) lookups fail with hub_unavailable like any other request.",
+  "type": "object",
+  "required": ["requestId", "opId"],
+  "additionalProperties": false,
+  "properties": {
+    "protectedFolders": { "const": true },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. The vault the original operation was sent to."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Fresh requestId for THIS status query (each request/response pair gets its own id)."
+    },
+    "opId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Opaque id of the original operation; the extension reuses the same id across retries (it is also the original requestId)."
+    }
+  }
+}

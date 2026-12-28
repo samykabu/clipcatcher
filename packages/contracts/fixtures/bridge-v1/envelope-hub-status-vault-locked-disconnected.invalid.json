@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "hub.status",
+  "payload": {
+    "connected": false,
+    "locked": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "feed.count message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/feed-count.json",
+  "$comment": "Extension -> hub: feed numbers and rows for the popup's Feeds tab. vaultId left out = the open vault. Additive to protocol v1: an older host or hub answers invalid_request, and the extension then carries on without the feature. Sent only to a hub whose hub.status lists the feature 'feedCount'.",
+  "type": "object",
+  "required": [
+    "requestId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId"
+    }
+  }
+}

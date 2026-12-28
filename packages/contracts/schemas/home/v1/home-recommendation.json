@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-recommendation.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "itemId",
+    "title",
+    "reason",
+    "estimatedMinutes",
+    "estimatedMinutesKnown"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "feed_entry",
+        "clip"
+      ]
+    },
+    "itemId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 4096
+    },
+    "title": {
+      "type": "string",
+      "x-maxUtf8Bytes": 512
+    },
+    "reason": {
+      "type": "string",
+      "x-maxUtf8Bytes": 1024
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "estimatedMinutesKnown": {
+      "type": "boolean"
+    }
+  }
+}

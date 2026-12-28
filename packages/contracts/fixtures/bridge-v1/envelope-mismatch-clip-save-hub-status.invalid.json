@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "version": "0.1.0",
+    "vaultPath": "C:\\Users\\example\\Documents\\ClipperFeedVault",
+    "connected": true
+  }
+}

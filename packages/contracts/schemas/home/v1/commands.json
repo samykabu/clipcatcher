@@ -1,0 +1,743 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/commands.json",
+  "title": "Home v1 command and event contracts",
+  "$defs": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "category_unavailable",
+            "invalid_window",
+            "storage_failure",
+            "vault_unavailable",
+            "timeout",
+            "contract_error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+        },
+        "outcome": {
+          "enum": [
+            "not_applied",
+            "unknown"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "code": {
+            "const": "timeout"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "outcome"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "outcome"
+          ]
+        }
+      }
+    },
+    "emptyInput": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "interestMutation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categoryId",
+        "mutationId"
+      ],
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "mutationId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        }
+      }
+    },
+    "home_get_snapshot_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nowUnix"
+          ],
+          "properties": {
+            "nowUnix": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 253402300799
+            }
+          }
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_get_snapshot_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-snapshot.json"
+        }
+      }
+    },
+    "home_list_interests_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "#/$defs/emptyInput"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_list_interests_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "array",
+          "items": {
+            "$ref": "home-interest.json"
+          }
+        }
+      }
+    },
+    "home_add_interest_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "#/$defs/interestMutation"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_add_interest_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-interest.json"
+        }
+      }
+    },
+    "home_remove_interest_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "#/$defs/interestMutation"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_remove_interest_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    },
+    "home_get_window_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "#/$defs/emptyInput"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_get_window_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-window.json"
+        }
+      }
+    },
+    "home_set_window_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "startMinute",
+            "endMinute",
+            "mutationId"
+          ],
+          "properties": {
+            "startMinute": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1439
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "endMinute": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1439
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "mutationId": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            }
+          },
+          "oneOf": [
+            {
+              "properties": {
+                "startMinute": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1439
+                },
+                "endMinute": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1439
+                }
+              }
+            },
+            {
+              "properties": {
+                "startMinute": {
+                  "type": "null"
+                },
+                "endMinute": {
+                  "type": "null"
+                }
+              }
+            }
+          ],
+          "$comment": "The boundary also rejects equal integer endpoints."
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_set_window_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-window.json"
+        }
+      }
+    },
+    "home_activate_feed_entry_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-feed-activation.json#/$defs/request"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_activate_feed_entry_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-feed-activation.json#/$defs/result"
+        }
+      }
+    },
+    "clip_read_home_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-open-receipt.json#/$defs/request"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "clip_read_home_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-open-receipt.json#/$defs/result"
+        }
+      }
+    },
+    "home_batch_rendered_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-batch-rendered.json"
+        }
+      }
+    },
+    "home_mutation_status_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-mutation-status.json#/$defs/request"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_mutation_status_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "$ref": "home-mutation-status.json#/$defs/result"
+        }
+      }
+    },
+    "home_feed_opened_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-feed-opened.json"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_feed_opened_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    },
+    "home_clip_rendered_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-clip-rendered.json"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_clip_rendered_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    },
+    "home_dismiss_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "itemId",
+            "batchToken",
+            "mutationId"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "feed_entry",
+                "clip"
+              ]
+            },
+            "itemId": {
+              "type": "string",
+              "x-maxUtf8Bytes": 4096
+            },
+            "batchToken": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            },
+            "mutationId": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_dismiss_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    },
+    "home_dismiss_all_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "batchToken",
+            "mutationId"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "home-dismissal.json"
+              },
+              "maxItems": 200,
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "batchToken": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            },
+            "mutationId": {
+              "type": "string",
+              "x-maxUtf8Bytes": 64,
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_dismiss_all_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    },
+    "home_record_opened_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-open-receipt.json#/$defs/redeem"
+        }
+      },
+      "$comment": "Command deadline: 10000 ms."
+    },
+    "home_record_opened_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "result": {
+          "type": "null"
+        }
+      }
+    },
+    "home_mutation_outcome_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-mutation-outcome.json"
+        }
+      }
+    },
+    "home_open_entry_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-open-entry.json"
+        }
+      }
+    },
+    "home_open_clip_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "input": {
+          "$ref": "home-open-clip.json"
+        }
+      }
+    }
+  }
+}

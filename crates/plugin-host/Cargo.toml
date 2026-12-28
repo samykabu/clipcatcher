@@ -1,0 +1,58 @@
+[package]
+name = "clipperfeed-plugin-host"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ClipCatcher plugin runtime host: manifest validation, Wasmtime sandbox, event bus, credential broker, plugin state."
+
+[dependencies]
+tokio = { version = "=1.54.2", features = ["rt", "macros", "time", "net"] }
+clipperfeed-pdf-output = { path = "../pdf-output" }
+quick-xml = "=0.42.0"
+chrono = "=0.4.46"
+base64 = "=0.22.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+semver = "1"
+anyhow = "1"
+rusqlite.workspace = true
+uuid = { version = "1", features = ["v4", "serde"] }
+url = "2"
+# The rule for which network addresses the app may reach (net.rs). The core does
+# not know about plugins; this crate may know about the core.
+clipperfeed-core = { path = "../core" }
+
+# --- PLUGIN SANDBOX (F11) block: owned by the plugin-platform lane. Keep additions here. ---
+# wasmtime 36: wasmtime 21's fuel/epoch interrupt delivery crashes the host on
+# Windows (STATUS_STACK_BUFFER_OVERRUN) when interrupting a running loop
+# (review R1). 36 traps cleanly with Trap::OutOfFuel.
+wasmtime = "36"
+# --- end PLUGIN SANDBOX block ---
+
+# --- PLUGIN ECOSYSTEM (RS-8 / F12+F13) block: catalog trust + signature verification.
+# ring 0.17 + sha2 0.10 are already in Cargo.lock transitively (via rustls/webpki);
+# promoted to direct deps here so trust.rs can verify publisher signatures
+# (Ed25519 over sha256(package_bytes)) without a new crypto download (analyze R2).
+ring = "0.17"
+sha2 = "0.10"# reqwest 0.12: the production broker transport (T047). Same major line as
+# crates/core's feed-engine reqwest (rustls-tls), promoted to a direct dep here
+# so the broker ships its own constrained transport (no redirects, 30s timeout,
+# streaming abort past 1 MB).
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "blocking"] }
+# zip: published catalog packages are ZIP archives (T014 staged install
+# extracts them into the staging dir; the publish side writes them).
+zip = { version = "2", default-features = false, features = ["deflate"] }# --- end PLUGIN ECOSYSTEM block ---
+
+tempfile = "3"
+[dev-dependencies]
+wat = "1"
+# --- PLUGIN ECOSYSTEM (RS-8) dev-deps: the SIGNING side only. The hub VERIFIES
+# signatures (ring, above); it never signs. ed25519 + rand exist solely for the
+# test/CLI signing helper that produces fixture/test publisher keys (analyze R2).
+ed25519-dalek = "2"
+rand = "0.8"
+# --- end PLUGIN ECOSYSTEM dev-deps ---
+
+[features]
+catalog-test-server = []

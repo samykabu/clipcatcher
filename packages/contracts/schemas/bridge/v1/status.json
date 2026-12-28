@@ -1,0 +1,16 @@
+{
+  "title": "status message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/status.json",
+  "$comment": "Extension -> host -> hub. Liveness ping; also sent by each peer on connect. Reply is hub.status, correlated by echoing the requestId when present (issue 8); hub.status with connected:false is the explicit hub-unavailable state.",
+  "type": "object",
+  "required": ["requestId"],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "client": {
+      "enum": ["extension", "native-host", "hub"],
+      "$comment": "Who is asking. Optional; defaults to 'extension'."
+    }
+  }
+}

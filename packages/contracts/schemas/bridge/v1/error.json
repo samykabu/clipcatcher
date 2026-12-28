@@ -1,0 +1,54 @@
+{
+  "title": "error message and error shape",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/error.json",
+  "$defs": {
+    "bridgeError": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": {
+          "$ref": "common.json#/$defs/vaultId",
+          "$comment": "Additive (vaults): id of the vault the hub has open, so the extension can show which vault that is. Optional on every code."
+        },
+        "code": {
+          "enum": [
+            "invalid_request",
+            "version_mismatch",
+            "hub_unavailable",
+            "vault_unavailable",
+            "vault_read_only",
+            "feed_invalid",
+            "feed_unreachable",
+            "unsupported_content",
+            "duplicate_request",
+            "vault_locked",
+            "vault_changed",
+            "vault_unknown", "folder_not_ready",
+            "internal"
+          ],
+          "$comment": "Stable machine-readable error codes. Extension maps these to distinct user-facing messages. Codes may be extended in minor protocol versions; unknown codes must be treated as 'internal'. Additive (vaults), sent only by a hub that lists the feature 'vaults': vault_locked = the operation needs an unlocked vault (undoing a filed clip, opening a clip); vault_changed = the request named a vault that is listed but is not the one the hub has open, for an operation that only works on the open vault (page.lookup, app.open with a clip) — the extension then asks vault.list again; vault_unknown = the vault id is not in the hub's list. An older extension shows all three as 'internal'."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "$comment": "Human-readable detail. Must not contain article text or sensitive URL components."
+        }
+      }
+    }
+  },
+  "type": "object",
+  "required": ["requestId", "error"],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "requestId of the failed request when one could be correlated (issue 8): present and non-empty whenever the inbound frame carried a valid id, including version mismatches and payload validation failures. null ONLY when the failure happened before any request id existed (unparseable JSON, missing/invalid envelope id). Empty string is never allowed. Receivers must treat a missing/null id as uncorrelated."
+    },
+    "error": { "$ref": "#/$defs/bridgeError" }
+  }
+}

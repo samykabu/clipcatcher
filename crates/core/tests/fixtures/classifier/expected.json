@@ -1,0 +1,5 @@
+{
+  "precisionFloor": 0.8,
+  "coverageMinHeldOut": 5,
+  "notes": "Sample-weighted top-1 precision over covered categories (>=5 held-out samples). Sparse/ambiguous/unsupported rows must abstain; learning rows must suggest the expected category."
+}

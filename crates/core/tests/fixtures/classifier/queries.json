@@ -1,0 +1,68 @@
+{
+  "queries": [
+    {
+      "clipPath": "clips/q/r1.md",
+      "text": "Rust ownership borrowing and memory safe code with cargo build",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000001"
+    },
+    {
+      "clipPath": "clips/q/r2.md",
+      "text": "Neural network model training with gradient descent for accuracy",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000002"
+    },
+    {
+      "clipPath": "clips/q/r3.md",
+      "text": "Aerobic exercise and cardiovascular health for heart disease prevention",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000003"
+    },
+    {
+      "clipPath": "clips/q/r4.md",
+      "text": "Portfolio investing diversification and compound returns risk management",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000004"
+    },
+    {
+      "clipPath": "clips/q/r5.md",
+      "text": "تعلم البرمجة وبناء تطبيقات الويب والخوارزميات وهياكل البيانات",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000005"
+    },
+    {
+      "clipPath": "clips/q/r6.md",
+      "text": "نماذج الذكاء الاصطناعي ومعالجة اللغة وتدريب النماذج",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000006"
+    },
+    {
+      "clipPath": "clips/q/s1.md",
+      "text": "A random clip about gardening flowers and weather",
+      "expect": "abstain",
+      "expectReason": "insufficient_evidence"
+    },
+    {
+      "clipPath": "clips/q/a1.md",
+      "text": "A clip about cooking recipes and kitchen ingredients unrelated to any category",
+      "expect": "abstain",
+      "expectReason": "insufficient_evidence"
+    },
+    {
+      "clipPath": "clips/q/u1.md",
+      "text": "你好世界 这是一个中文测试文本 不支持的语言",
+      "expect": "abstain",
+      "expectReason": "insufficient_evidence"
+    },
+    {
+      "clipPath": "clips/q/c1.md",
+      "text": "Rust borrow checker and ownership transfer semantics code",
+      "expect": "suggest",
+      "expectCategory": "c0000000-0000-4000-8000-000000000001",
+      "correction": {
+        "newCategory": "c0000000-0000-4000-8000-000000000002",
+        "newText": "neural network training and gradient optimization for models code"
+      }
+    }
+  ]
+}

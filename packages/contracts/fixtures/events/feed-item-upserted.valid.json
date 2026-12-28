@@ -1,0 +1,15 @@
+{
+  "eventId": "evt-01JZ0043",
+  "type": "feed.item.upserted",
+  "occurredAt": "2026-12-11T14:33:00Z",
+  "payload": {
+    "vaultId": "vault-default",
+    "feedId": "feed-01JZ0043",
+    "subscriptionId": "sub-01JZ0043",
+    "itemId": "entry-abc123",
+    "title": "New post",
+    "permalink": "https://example.com/blog/new-post",
+    "publishedAt": "2026-12-11T10:00:00Z",
+    "isNew": true
+  }
+}

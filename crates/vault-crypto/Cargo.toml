@@ -1,0 +1,32 @@
+[package]
+name = "vault-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+age = { version = "=0.13.0", default-features = false }
+age-core = "=0.13.0"
+hmac = "=0.13.0"
+sha2 = "=0.11.3"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+thiserror = "=2.0.24"
+uuid = { version = "=1.29.3", features = ["v4", "serde"] }
+zeroize = "=1.9.2"
+
+[features]
+# The scripted Windows Hello of the tests, for the tests of other crates.
+hello-fake = []
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_System_Memory"] }
+
+windows = { version = "=0.62.2", features = ["Security_Credentials", "Security_Cryptography", "Storage_Streams", "Win32_System_Com", "Win32_System_WinRT", "Win32_Security_Cryptography", "Win32_UI_WindowsAndMessaging"] }
+windows-future = "=0.3.2"
+
+[dev-dependencies]
+proptest = "=1.9.0"
+
+[target.'cfg(windows)'.dev-dependencies]
+webview2-com = "=0.39.1"

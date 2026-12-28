@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "requestId": "unicode-129",
+    "mode": "page",
+    "title": "Unicode limit",
+    "url": "https://example.com",
+    "capturedAt": "2026-12-12T12:00:00Z",
+    "markdown": "x",
+    "targetFolder": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+  }
+}

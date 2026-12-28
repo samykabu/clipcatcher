@@ -1,0 +1,148 @@
+{
+  "title": "The Salt Road: A Winter Among the Last Lighthouse Keepers",
+  "published": "2026-02-01",
+  "site": "Meridian Quarterly",
+  "byline": "Élodie Marchetti-Nakamura",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "headingCounts": {
+    "h2": 4,
+    "h3": 2
+  },
+  "headings": [
+    { "level": 2, "text": "The keepers" },
+    { "level": 3, "text": "A day, more or less" },
+    { "level": 2, "text": "What the lamp is for" },
+    { "level": 2, "text": "The letter in the drawer" },
+    { "level": 3, "text": "A short glossary" },
+    { "level": 2, "text": "Leaving" }
+  ],
+  "codeBlocks": [],
+  "lists": [],
+  "tables": [
+    {
+      "rows": 7,
+      "columns": 2,
+      "caption": "Skarvøy station at a glance",
+      "header": null,
+      "cells": [
+        { "row": 2, "column": 0, "text": "Light character" },
+        { "row": 2, "column": 1, "text": "Fl(2) W 20s — two white flashes every twenty seconds" }
+      ]
+    }
+  ],
+  "pictures": [
+    {
+      "file": "hero.png",
+      "alt": "The Skarvøy lighthouse at dusk, its lamp just lit, seen from the supply boat",
+      "caption": "Skarvøy light at four in the afternoon, the last hour of usable daylight in December. Photograph: Tomás Ó Briain"
+    },
+    {
+      "file": "portrait.png",
+      "acceptable": [
+        "portrait.png",
+        "portrait-wide.png"
+      ],
+      "alt": "Ragnhild Sæther in the lamp room, polishing the brass of the lens carriage"
+    },
+    {
+      "file": "gallery-1.png",
+      "acceptable": [
+        "gallery-1.png",
+        "gallery-1-small.png"
+      ],
+      "alt": "The spiral staircase seen from below",
+      "caption": "One hundred and eighty-seven steps, climbed at least four times a day."
+    },
+    {
+      "file": "gallery-2.png",
+      "alt": "The weather log open on the watch-room desk",
+      "caption": "The weather log: an unbroken record since 1871, in eleven different hands."
+    },
+    {
+      "file": "gallery-3-1600.png",
+      "acceptable": [
+        "gallery-3-1600.png",
+        "gallery-3-800.png"
+      ],
+      "alt": "Waves breaking over the landing stage in a February gale",
+      "caption": "The landing stage in a force 10. The supply boat did not come for thirty-three days."
+    },
+    {
+      "file": "gallery-4.png",
+      "alt": "Josefína Þórsdóttir lighting the paraffin vapour lamp",
+      "caption": "Josefína lights the mantle. It takes eight minutes to reach full brightness."
+    }
+  ],
+  "quotes": [
+    {
+      "depth": 1,
+      "kind": "pull quote (blockquote)",
+      "text": "“The sea doesn’t care if you’re automated. It only cares if you’re lit.”"
+    },
+    {
+      "depth": 1,
+      "kind": "pull quote (aside)",
+      "text": "“You don’t maintain a lighthouse. You just slow down how fast it’s dissolving.”"
+    },
+    {
+      "depth": 1,
+      "text": "To whoever has the light after me. You will find the east window leaks in a north-easterly; I have tried everything and recommend a bucket. The previous man left me only this advice, which I pass on because it has proved true:"
+    },
+    {
+      "depth": 2,
+      "text": "Do not count the days. Count the lightings. A day can be wasted, but a lamp lit on time never is."
+    },
+    {
+      "depth": 1,
+      "text": "I did not understand him for two winters. I hope you are quicker than I was."
+    }
+  ],
+  "definitionList": [
+    { "term": "Skerry", "definition": "A small rocky island, too small or too bare to farm; from the Old Norse sker." },
+    { "term": "Mantle", "definition": "The fragile mesh hood that glows white-hot when paraffin vapour burns inside it." },
+    { "term": "Okta", "definition": "One eighth of the sky; cloud cover is logged from 0 (clear) to 8 (overcast)." },
+    { "term": "Relief", "definition": "The changeover of keepers, and by extension the boat that makes it possible." }
+  ],
+  "bold": [
+    "full"
+  ],
+  "italic": [
+    "Havsula",
+    "last",
+    "whump"
+  ],
+  "mustContain": [
+    "On a skerry forty kilometres off the coast, three people still light a lamp by hand. Nobody has told them to stop.",
+    "The boat leaves you on the rock and does not wait.",
+    "and when you turn round the Havsula is already a grey shape going home — and you are, for the next eleven weeks, a resident of the smallest inhabited place in the kingdom.",
+    "“Manual operation of the station,” it said, on page 212 of an annex nobody was meant to read, “continues pending review.”",
+    "The principal keeper is Ragnhild Sæther, sixty-one, who came for one season in 1989 and — her phrase — “forgot to leave.”",
+    "The third, Josefína Þórsdóttir, is the relief keeper and the only one of them who was born on an island;",
+    "The lamp needs trimming at six; that’s not poetry, that’s Tuesday.”",
+    "at a little under €410,000 — “the price,” an official in the capital told me, a touch wearily, “of a roundabout.”",
+    "“Day 29. Oranges gone, coffee critical ☕ but the light’s still turning 🌊💡 — tell Mum I’m fine.”",
+    "a soft whump, and then a light too bright to look at — does not become ordinary.",
+    "The review, I am told, is still pending."
+  ],
+  "mustNotContain": [
+    "You have 2 free articles left this month",
+    "Dispatches from abroad",
+    "Cryptic crossword No. 418",
+    "Get the Sunday Long Read",
+    "One unhurried story in your inbox every weekend",
+    "Slow carriages: the night trains nobody cancelled",
+    "Inside the seed vault that almost flooded",
+    "My grandfather kept the Flannan light",
+    "not the price of a roundabout anywhere I have lived",
+    "printed on recycled paper in Leith",
+    "Your privacy choices",
+    "Agree and continue"
+  ],
+  "junkPictures": [
+    "avatar-elodie.png",
+    "promo-subscribe.png",
+    "related-thumb.png",
+    "placeholder.png"
+  ]
+}

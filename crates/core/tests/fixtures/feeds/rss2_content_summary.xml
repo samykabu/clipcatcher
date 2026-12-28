@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>RSS with content:encoded and summary</title>
+    <link>http://example.com/</link>
+    <item>
+      <title>Post with both content and description</title>
+      <link>http://example.com/posts/both</link>
+      <guid>urn:uuid:44444444-4444-4444-4444-444444444444</guid>
+      <description>Summary text here</description>
+      <content:encoded><![CDATA[<p>Full HTML content here</p>]]></content:encoded>
+      <pubDate>Thu, 09 Sep 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Post with only description</title>
+      <link>http://example.com/posts/summary-only</link>
+      <guid>urn:uuid:55555555-5555-5555-5555-555555555555</guid>
+      <description>Only summary, no content:encoded</description>
+      <pubDate>Fri, 10 Sep 2026 09:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

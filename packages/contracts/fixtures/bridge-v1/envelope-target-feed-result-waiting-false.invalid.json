@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.result",
+  "payload": {
+    "requestId": "r",
+    "ok": true,
+    "subscriptionId": "sub-1",
+    "waiting": false
+  }
+}

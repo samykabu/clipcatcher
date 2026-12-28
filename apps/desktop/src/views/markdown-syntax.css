@@ -1,0 +1,11 @@
+/* Reading view: struck and highlighted text, task lists and callouts. */
+.markdown del{opacity:.7}
+.markdown mark{background:var(--mark,#ffe58a);color:var(--mark-text,var(--markink,inherit));padding:0 2px;border-radius:3px}
+.markdown ul.task-list{list-style:none;padding-inline-start:0}
+.markdown li.task{display:block;position:relative;padding-inline-start:28px}
+.markdown li.task > input{position:absolute;inset-inline-start:2px;top:.3em;width:17px;height:17px;margin:0;opacity:1}
+.markdown li.task[data-done="true"]{text-decoration:line-through;opacity:.75}
+.markdown .callout{margin:1.2em 0;padding:12px 16px;border-radius:10px;background:var(--accent-soft,var(--tint,#dcefe7))}
+.markdown .callout[data-kind="warning"]{background:var(--warn-soft,var(--warm,#fdf1d3))}
+.markdown .callout-title{font:600 14px var(--ui,sans-serif);margin-bottom:4px;unicode-bidi:plaintext}
+.markdown .callout > :last-child{margin-bottom:0}

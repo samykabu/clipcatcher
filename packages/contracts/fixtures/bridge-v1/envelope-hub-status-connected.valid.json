@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 1,
+  "type": "hub.status",
+  "payload": {
+    "requestId": "req-01JZ0001",
+    "connected": true,
+    "version": "0.1.0",
+    "vaultPath": "C:\\Users\\example\\Documents\\ClipperFeedVault"
+  }
+}

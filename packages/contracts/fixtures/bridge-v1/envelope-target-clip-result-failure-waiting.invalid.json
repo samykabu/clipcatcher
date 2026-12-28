@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.result",
+  "payload": {
+    "requestId": "r",
+    "ok": false,
+    "error": {
+      "code": "vault_unavailable",
+      "message": "The vault folder cannot be reached."
+    },
+    "waiting": true
+  }
+}

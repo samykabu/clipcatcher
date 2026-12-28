@@ -1,0 +1,18 @@
+{
+  "pluginId": "dev.clipperfeed.echo",
+  "publisher": "ClipCatcher Test Fixtures",
+  "version": "1.0.0",
+  "apiRange": ">=1.0.0 <2.0.0",
+  "entryPoint": "echo_plugin.wasm",
+  "capabilities": [
+    "events.clip.saved",
+    "events.clip.classified",
+    "events.feed.item.upserted",
+    "commands.item.read"
+  ],
+  "commands": [
+    { "name": "echo", "description": "Echo command (RS-8 T045 test fixture)" }
+  ],
+  "displayName": "Echo Plugin (test fixture)",
+  "description": "Minimal fixture plugin used to validate the F11 plugin platform contract. NOT shipped as a product plugin (FR-012)."
+}

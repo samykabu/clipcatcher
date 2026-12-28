@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "requestId": "req-r4-clips-prefix",
+    "mode": "page",
+    "title": "Repeated leading clips/ targetFolder",
+    "url": "https://example.com/",
+    "capturedAt": "2026-12-11T00:00:00Z",
+    "markdown": "# hi",
+    "targetFolder": "clips/AI"
+  }
+}

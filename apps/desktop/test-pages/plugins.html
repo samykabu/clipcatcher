@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Plugin screens</title>
+    <style>
+      body{margin:0}
+      #root{display:flex;flex-direction:column;height:100vh}
+      header{display:flex;align-items:center;gap:20px;flex:none;height:60px;padding:0 24px;background:var(--bar);color:#fff;font:600 16px var(--ui)}
+      main{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+      .panel{width:100%;max-width:900px;box-sizing:border-box;margin:0 auto;padding:28px 20px}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./plugins.tsx"></script>
+  </body>
+</html>

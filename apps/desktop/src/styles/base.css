@@ -1,0 +1,36 @@
+/* Resets and small helpers. */
+html,body{height:100%;margin:0}
+body{overflow:hidden}
+#root{height:100%}
+:root{font:13px/1.45 var(--ui);color:var(--text);background:var(--bg3);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+h1,h2,h3,h4,p,ul,ol,figure,blockquote{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:var(--accent-text)}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+::selection{background:var(--accent-soft)}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+kbd{font:12px var(--mono);padding:1px 5px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;background:var(--bg);color:var(--text2);white-space:nowrap}
+mark{background:var(--mark);color:var(--mark-text);border-radius:2px;padding:0 1px}
+.mono{font-family:var(--mono);font-size:12px}
+.muted{color:var(--text3)}
+.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:8px}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sp{flex:1}
+/* Arabic and other right-to-left text: the window stays left to right, the words follow their own direction. */
+[dir="rtl"],[lang="ar"]{font-family:"Segoe UI Variable Text","Segoe UI",sans-serif;letter-spacing:0}
+.bidi{unicode-bidi:plaintext;text-align:start}
+.skip{position:fixed;left:8px;top:-60px;z-index:100;background:var(--bg);color:var(--text);border:1px solid var(--line2);border-radius:var(--r);padding:6px 12px}
+.skip:focus{top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* A field for a secret has the kit's own show button; the browser's second one is left out. */
+input::-ms-reveal,input::-ms-clear{display:none}
+
+.prose :is(em:dir(rtl),i:dir(rtl),blockquote:dir(rtl),blockquote p:dir(rtl)){font-style:normal;font-weight:600}

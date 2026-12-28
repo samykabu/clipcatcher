@@ -1,0 +1,37 @@
+{
+  "requestId": "state-r",
+  "vaults": [
+    {
+      "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c",
+      "name": "Personal",
+      "encryption": "none",
+      "open": true,
+      "encrypted": false,
+      "locked": false,
+      "available": true,
+      "waiting": 0
+    },
+    {
+      "vaultId": "9a7c5e31-2b4d-4f60-8e12-a1b2c3d4e5f6",
+      "name": "Company",
+      "encryption": "full",
+      "open": false,
+      "encrypted": true,
+      "locked": true,
+      "available": true,
+      "waiting": 3
+    },
+    {
+      "vaultId": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+      "name": "Old laptop",
+      "encryption": "partial",
+      "encryptedPercent": 46,
+      "open": false,
+      "encrypted": false,
+      "locked": false,
+      "available": false,
+      "waiting": 0
+    }
+  ],
+  "openVaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c"
+}

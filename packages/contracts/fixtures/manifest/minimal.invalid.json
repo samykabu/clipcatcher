@@ -1,0 +1,8 @@
+{
+  "pluginId": "Example Plugin!",
+  "publisher": "",
+  "version": "1.0",
+  "apiRange": "latest",
+  "entryPoint": "../escape.js",
+  "capabilities": ["events.clip.saved", "events.clip.saved", "rm-rf"]
+}

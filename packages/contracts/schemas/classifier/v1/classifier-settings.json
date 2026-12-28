@@ -1,0 +1,16 @@
+{
+  "title": "classifier settings",
+  "$comment": "Activity-retention toggle. Default false (disabled). Persisted DB-side; updated_at is server-side only.",
+  "type": "object",
+  "required": [
+    "activityRetention"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "activityRetention": {
+      "type": "boolean"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/classifier/v1/classifier-settings.json"
+}

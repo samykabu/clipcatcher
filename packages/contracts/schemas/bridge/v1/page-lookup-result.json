@@ -1,0 +1,159 @@
+{
+  "title": "page.lookup.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/page-lookup-result.json",
+  "$comment": "Hub -> extension. clip is the most recent saved clip of the same address, compared without the fragment and known tracking parameters.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "clipCount",
+    "complete",
+    "following",
+    "categories"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault that answered. An older hub never sends it; an older extension never receives it, because the hub only adds it for an extension that sent a vaultId or asked vault.list."
+    },
+    "locked": {
+      "const": true,
+      "$comment": "Additive (vaults): the vault is locked. Nothing about the page is told: no clip, clipCount 0, no following, no categories and no suggested category. Only ever true; left out for an unlocked vault."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "clip": {
+      "type": "object",
+      "required": [
+        "itemId",
+        "title",
+        "filePath"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "filePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "$comment": "Vault-relative, for example clips/AI/Note.md."
+        }
+      }
+    },
+    "clipCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "complete": {
+      "type": "boolean",
+      "$comment": "False when the time limit ended the search before every clip was read."
+    },
+    "following": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "feedUrl"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "feedUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "suggestedCategory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "$comment": "Only from the reader's own confirmed evidence. Absent when there is no confident suggestion."
+    }
+  },
+  "if": {
+    "required": [
+      "clip"
+    ]
+  },
+  "then": {
+    "properties": {
+      "clipCount": {
+        "minimum": 1
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "clipCount": {
+        "maximum": 0
+      }
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Additive (vaults): a locked answer carries no clip, no title, no feed and no category.",
+      "if": {
+        "required": [
+          "locked"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "clip"
+              ]
+            },
+            {
+              "required": [
+                "suggestedCategory"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "clipCount": {
+            "maximum": 0
+          },
+          "following": {
+            "maxItems": 0
+          },
+          "categories": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

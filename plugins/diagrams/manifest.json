@@ -1,0 +1,183 @@
+{
+  "pluginId": "dev.example.diagrams",
+  "publisher": "example-dev",
+  "version": "1.2.0",
+  "apiRange": ">=1.3.0 <2.0.0",
+  "entryPoint": "diagrams.wasm",
+  "homepage": "https://example.dev/diagrams",
+  "displayName": "Diagrams",
+  "category": "editing",
+  "description": "Draw simple diagrams from text.",
+  "capabilities": [
+    "editor.selection.read",
+    "editor.selection.replace",
+    "editor.codeblock.read",
+    "clip.current.read",
+    "jobs.clips.read",
+    "jobs.file.write"
+  ],
+  "commands": [
+    {
+      "name": "make-diagram",
+      "title": "Make a diagram",
+      "description": "Turns the selected lines into a diagram",
+      "input": "selection",
+      "output": "edit",
+      "options": [
+        "direction",
+        "labels"
+      ],
+      "preview": "diagram"
+    },
+    {
+      "name": "outline",
+      "title": "Outline as a diagram",
+      "input": "clip",
+      "output": "none",
+      "preview": "diagram"
+    },
+    {
+      "name": "save-svg",
+      "title": "Save as SVG",
+      "input": "clips",
+      "output": "file",
+      "options": [
+        "direction"
+      ]
+    }
+  ],
+  "contributes": {
+    "editorToolbar": [
+      {
+        "command": "make-diagram",
+        "icon": "diagram"
+      }
+    ],
+    "slashMenu": [
+      {
+        "command": "make-diagram",
+        "keywords": [
+          "chart",
+          "flow",
+          "مخطط"
+        ]
+      }
+    ],
+    "clipToolbar": [
+      {
+        "command": "outline",
+        "icon": "diagram"
+      }
+    ],
+    "folderMenu": [
+      {
+        "command": "save-svg"
+      }
+    ],
+    "commandPalette": [
+      {
+        "command": "make-diagram"
+      },
+      {
+        "command": "outline"
+      }
+    ],
+    "sidebarPanel": [
+      {
+        "id": "outline-panel",
+        "title": "Outline",
+        "preview": "diagram",
+        "input": "clip"
+      }
+    ],
+    "export": [
+      {
+        "command": "save-svg",
+        "format": "svg"
+      }
+    ],
+    "codeBlocks": [
+      {
+        "language": "diagram",
+        "preview": "diagram"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "key": "theme",
+      "type": "choice",
+      "label": "Colours",
+      "default": "app",
+      "scope": "app",
+      "choices": [
+        {
+          "value": "app",
+          "label": "Same as ClipCatcher"
+        },
+        {
+          "value": "plain",
+          "label": "Black and white"
+        }
+      ]
+    },
+    {
+      "key": "maxNodes",
+      "type": "number",
+      "label": "Most boxes",
+      "default": 60,
+      "min": 5,
+      "max": 300,
+      "step": 5,
+      "scope": "vault"
+    }
+  ],
+  "options": [
+    {
+      "key": "direction",
+      "type": "choice",
+      "label": "Direction",
+      "default": "down",
+      "remember": true,
+      "choices": [
+        {
+          "value": "down",
+          "label": "Top to bottom"
+        },
+        {
+          "value": "start",
+          "label": "With the text"
+        }
+      ]
+    },
+    {
+      "key": "labels",
+      "type": "toggle",
+      "label": "Show labels",
+      "default": true
+    },
+    {
+      "key": "note",
+      "type": "text",
+      "label": "Note",
+      "maxLength": 200,
+      "showWhen": {
+        "labels": true
+      }
+    }
+  ],
+  "previews": [
+    {
+      "id": "diagram",
+      "format": "svg",
+      "shape": "wide",
+      "emptyText": "Select some lines to see a diagram."
+    }
+  ],
+  "locales": {
+    "ar": {
+      "displayName": "مخططات",
+      "commands.make-diagram.title": "أنشئ مخططًا"
+    }
+  }
+}

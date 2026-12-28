@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 1,
+  "type": "error",
+  "payload": {
+    "requestId": "r",
+    "error": {
+      "code": "vault_changed",
+      "message": "Another vault is open now.",
+      "vaultPath": "C:\\Vaults\\Personal"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[package]
+name = "memory-hog"
+version = "0.1.0"
+edition = "2021"
+description = "F11 test fixture: allocates past the sandbox memory cap to prove resource-limit enforcement. NOT shipped."
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "z"
+lto = true

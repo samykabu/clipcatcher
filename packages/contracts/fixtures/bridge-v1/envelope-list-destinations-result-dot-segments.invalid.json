@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations.result",
+  "payload": {
+    "requestId": "req-01JZ0007",
+    "destinations": ["../a", "a/./b", "C:/x"]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "protocolVersion": 1,
+  "type": "listFolders.result",
+  "payload": {
+    "requestId": "r",
+    "folders": [
+      {
+        "path": "C:/x",
+        "clips": 0
+      }
+    ],
+    "clips": 0,
+    "truncated": false
+  }
+}

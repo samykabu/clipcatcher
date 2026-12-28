@@ -1,0 +1,60 @@
+{
+  "title": "hub.status message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/hub-status.json",
+  "$comment": "Reply to status (correlated via requestId when the request carried one) and the host's own connect-time state. When the hub is not connected the payload MUST NOT carry version/vaultPath: 'connected: false' alone is the explicit unavailable state (issue 8). The native host answers status itself in M1 with connected = hub pipe probe.",
+  "type": "object",
+  "required": ["connected"],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): id of the vault open in the window. Only with connected: true. An older hub leaves it out; an older extension ignores it."
+    },
+    "vaultName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "$comment": "Additive (vaults): display name of the open vault. Only with connected: true."
+    },
+    "locked": {
+      "type": "boolean",
+      "$comment": "Additive (vaults): true while the open vault is encrypted and locked. Only with connected: true."
+    },
+    "features": {
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": { "enum": ["vaults", "waiting", "feedCount", "pageMetadata", "protectedFolders"] },
+      "$comment": "Additive (vaults): what this hub can do beyond the first protocol v1. 'vaults' = vault.list, vaultId on requests and results, the vault error codes; 'waiting' = waiting.list and waiting: true on results; 'feedCount' = feed.count. A new extension sends none of the new fields or message types to a hub that does not list the matching feature (an older hub leaves 'features' out and answers invalid_request to anything it does not know). Only with connected: true."
+    },
+    "connected": {
+      "type": "boolean",
+      "$comment": "True once the hub has fully opened the vault and store. False is the explicit hub-unavailable state (issue 8)."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Echo of the originating status request's requestId. Present when replying to a request that carried a valid id; omitted for unsolicited connect-time reports."
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "Hub application version, semver, e.g. '0.1.0'. Required when connected."
+    },
+    "vaultPath": {
+      "type": "string",
+      "minLength": 1,
+      "$comment": "Absolute path of the active vault folder. Required when connected; MUST be absent (never an empty string) when not connected."
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "connected: true requires version and vaultPath; connected: false must not carry them, nor the additive vaultId, vaultName, locked and features.",
+      "if": { "properties": { "connected": { "const": true } } },
+      "then": { "required": ["version", "vaultPath"] },
+      "else": { "not": { "anyOf": [{ "required": ["version"] }, { "required": ["vaultPath"] }, { "required": ["vaultId"] }, { "required": ["vaultName"] }, { "required": ["locked"] }, { "required": ["features"] }] } }
+    }
+  ]
+}

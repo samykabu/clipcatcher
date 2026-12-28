@@ -1,0 +1,83 @@
+/* The canvas. Values follow plan/design/obsidian-round-2/fable/src/c-more.css; colours are tokens only.
+   --z, --px, --py, --zc and --zt are set on .cv by CanvasPage as the view changes. */
+.cv{--z:1;--px:0px;--py:0px;--zc:1;--zt:1;flex:1;min-height:0;position:relative;overflow:hidden;background-color:var(--mat);cursor:grab;touch-action:none;outline-offset:-2px;
+  background-image:linear-gradient(var(--mat-line2) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line2) 1px,transparent 1px),linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:calc(120px*var(--z)) calc(120px*var(--z)),calc(120px*var(--z)) calc(120px*var(--z)),calc(24px*var(--z)) calc(24px*var(--z)),calc(24px*var(--z)) calc(24px*var(--z));
+  background-position:var(--px) var(--py)}
+.cv[data-zoom="far"]{background-image:linear-gradient(var(--mat-line2) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line2) 1px,transparent 1px);background-size:calc(120px*var(--z)) calc(120px*var(--z))}
+.cv.panning{cursor:grabbing}
+.cv-wait{cursor:default}
+.cv-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.cv-world svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.cv .edges path{fill:none;stroke:var(--text3);stroke-width:1.5}
+.cv .edges path.arrowhead{stroke-width:1.6}
+.cv .edges path.hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.cv .edges g.sel path:not(.hit){stroke:var(--accent);stroke-width:2.5}
+.cv .edges text{font:12px var(--ui);font-size:calc(12px/var(--zt));fill:var(--text2);paint-order:stroke;stroke:var(--mat);stroke-width:4px}
+
+/* groups */
+.cg{position:absolute;border:1.5px solid var(--c,var(--c-none));background:color-mix(in srgb,var(--cs,var(--c-none-s)) 55%,transparent);border-radius:12px}
+.cg.free{border-style:dashed}
+.cg.sel{box-shadow:0 0 0 2px var(--accent)}
+.cg.drop{background:color-mix(in srgb,var(--accent-soft) 80%,transparent);border-color:var(--accent)}
+.cg-t{position:absolute;left:10px;bottom:100%;margin-bottom:4px;display:flex;align-items:center;gap:6px;font-weight:600;color:var(--text);white-space:nowrap;cursor:grab;
+  transform-origin:0 100%;transform:scale(calc(1/var(--zc)));padding:2px 6px;border-radius:5px}
+.cg-t .n{font-weight:400;color:var(--text3)}
+.cg-t:hover{background:var(--hover)}
+.cg-t svg{color:var(--text3);flex:none}
+.cg-more{position:absolute;left:14px;right:14px;bottom:8px;text-align:start;color:var(--text2);font:12.5px/1.3 var(--ui);font-size:calc(12.5px/var(--zt));border-radius:5px;padding:2px 6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cg-more:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.cv[data-zoom="far"] .cg-more{display:none}
+
+/* cards */
+.cn{position:absolute;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:var(--shadow-s);cursor:grab;user-select:none;overflow:hidden;color:var(--text)}
+.cn:hover{border-color:var(--text3)}
+.cn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cn.sel{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.cn.dragging{box-shadow:var(--shadow);cursor:grabbing;z-index:30;opacity:.95}
+.cn .pic{border-radius:0;aspect-ratio:auto;flex:1;min-height:0;height:auto}
+.cn.clip{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);border-radius:8px 0 8px 8px}
+.cn.clip:focus-visible,.cn.clip.sel{clip-path:none;border-radius:8px}
+.cn .ct{flex:none;margin:7px 9px 8px;font:600 12.5px/1.25 var(--ui);font-size:calc(12.5px/var(--zt));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-align:start}
+.cn .ct svg{display:inline;vertical-align:-1px;margin-inline-end:4px;color:var(--text3)}
+.cn .ct[dir="rtl"]{line-height:1.45}
+.cn.text .ct{-webkit-line-clamp:5;margin-top:10px}
+.cn.gone{background:var(--bg2);border-style:dashed;box-shadow:none}
+.cn.gone .ct{color:var(--text3);font-weight:400}
+.cv[data-zoom="mid"] .cn .pic{display:none}
+.cv[data-zoom="mid"] .cn .ct{-webkit-line-clamp:3;margin-top:9px}
+.cv[data-zoom="far"] .cn .ct{display:none}
+.cv[data-zoom="far"] .cn .pic{height:100%}
+.cn.note{display:block;background:var(--warn-soft);border-color:transparent;padding:10px 12px;font:14px/1.45 var(--read);font-size:calc(14px/var(--zt));color:var(--text);overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;text-align:start}
+.cn.note.sel{border-color:var(--accent)}
+.cn-edit{position:absolute;inset:0;width:100%;height:100%;border:0;resize:none;background:var(--warn-soft);color:var(--text);font:inherit;padding:10px 12px;cursor:text;user-select:text}
+.cn-edit:focus{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* tools */
+.cv-bar{position:absolute;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:14px;display:flex;align-items:center;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);z-index:40;
+  white-space:nowrap;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center;row-gap:2px;cursor:default}
+.cv-bar .vr{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
+.cv-bar .cv-what{padding:0 6px;color:var(--text)}
+.cv-bar .cv-hintline{padding:1px 8px;color:var(--text2);white-space:normal;line-height:1.35;min-width:180px;flex:0 1 auto}
+.cv-bar .cv-in{height:24px;width:150px;flex:none}
+.cv-bar .btn{flex:none}
+.cv-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line2);border-radius:9px;box-shadow:var(--shadow-s);z-index:40;cursor:default}
+.cv-zoom .zv{font-size:12px;text-align:center;color:var(--text3);padding:2px 0;font-variant-numeric:tabular-nums}
+.cv .marquee{position:absolute;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);z-index:35;pointer-events:none}
+.cv-empty{position:absolute;inset:0 0 60px 0;display:flex;pointer-events:none}
+.cv-empty .state-in{pointer-events:auto}
+.cv-tag{font-size:12px;border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--text3);font-weight:400;margin-left:6px;flex:none}
+
+/* the window that finds a clip */
+.cv-pick{margin-top:10px;min-height:120px;max-height:320px;overflow:auto}
+.cv-pick p{padding:10px 4px}
+.cv-pick .lrow{height:auto;min-height:40px;padding:5px 10px;text-align:start}
+.cv-pick .lrow[disabled]{opacity:.6;cursor:default}
+.cv-pick .lrow .tt{display:flex;flex-direction:column;min-width:0}
+.cv-pick .lrow small{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* the small picture of a canvas */
+.cv-mini{display:block;width:100%;height:100%;background:var(--mat)}
+.cv-mini .g{fill:var(--bg3);stroke:var(--line2);stroke-width:3}
+.cv-mini .n{fill:var(--bg);stroke:var(--line2);stroke-width:3}

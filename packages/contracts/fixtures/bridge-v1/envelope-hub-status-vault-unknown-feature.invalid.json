@@ -1,0 +1,14 @@
+{
+  "protocolVersion": 1,
+  "type": "hub.status",
+  "payload": {
+    "requestId": "r",
+    "connected": true,
+    "version": "0.2.0",
+    "vaultPath": "C:\\Users\\example\\Documents\\Personal",
+    "features": [
+      "vaults",
+      "teleport"
+    ]
+  }
+}

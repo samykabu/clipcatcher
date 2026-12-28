@@ -1,0 +1,7 @@
+{
+  "requestId": "req-01JZ0020",
+  "feedUrl": "https://example.com/feed.xml",
+  "title": "Example Blog",
+  "category": "Technology",
+  "pollIntervalMinutes": 1.0
+}

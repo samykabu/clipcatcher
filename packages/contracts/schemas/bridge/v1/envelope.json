@@ -1,0 +1,128 @@
+{
+  "title": "ClipCatcher bridge message envelope v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/envelope.json",
+  "$comment": "Every bridge message is this envelope. Framing on the wire: 4-byte little-endian payload length + UTF-8 JSON of one envelope. The 'type' field is bound to exactly one payload schema by the allOf if/then rules (issue 9): when type==X the payload MUST match X's schema. Binding is by the OUTER DISCRIMINANT ALONE — there are deliberately no else-branches excluding other payload shapes (issue 9 r2): payloads of different types legitimately overlap (a request-ID-only payload is valid for both status and listDestinations), and an else-exclusion would reject a payload that is valid for the SELECTED type. Framing limits (issue 12): inbound (host <- Chrome) max frame = 2 MiB; outbound (host -> Chrome) replies additionally cannot exceed Chrome's 1 MiB host response ceiling, so the clip.save markdown body is limited separately to 1 MiB of UTF-8 bytes (clip-save.json) leaving headroom for envelope overhead.",
+  "type": "object",
+  "required": ["protocolVersion", "type", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "protocolVersion": {
+      "const": 1,
+      "$comment": "Major protocol version. Both peers refuse mismatched majors with an error message of type 'error'."
+    },
+    "type": {
+      "enum": ["status", "listDestinations", "listDestinations.result", "operationStatus", "operationStatus.result", "clip.save", "clip.result", "feed.subscribe", "feed.result", "hub.status", "error",
+               "listFolders", "listFolders.result", "page.lookup", "page.lookup.result", "clip.undo", "clip.undo.result", "app.open", "app.open.result",
+               "vault.list", "vault.list.result", "waiting.list", "waiting.list.result", "feed.count", "feed.count.result"]
+    },
+    "payload": {
+      "type": "object",
+      "$comment": "Each 'type' is bound to exactly one payload schema via the allOf if/then rules below (issue 9), so a payload from a different message type can never validate."
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Issue 9: each 'type' binds the payload to exactly one schema when type matches. No else-branches: binding by the outer discriminant alone (issue 9 r2).",
+      "if":   { "properties": { "type": { "const": "status" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "status.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "listDestinations" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "listDestinations.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "listDestinations.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "listDestinations-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "operationStatus" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "operation-status.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "operationStatus.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "operation-status-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "clip.save" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "clip-save.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "clip.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "clip-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "feed.subscribe" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "feed-subscribe.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "feed.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "feed-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "hub.status" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "hub-status.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "error" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "error.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "listFolders" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "listFolders.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "listFolders.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "listFolders-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "page.lookup" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "page-lookup.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "page.lookup.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "page-lookup-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "clip.undo" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "clip-undo.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "clip.undo.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "clip-undo-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "app.open" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "app-open.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "app.open.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "app-open-result.json" } } }
+    },
+    {
+      "$comment": "Additive (vaults): several vaults, clips waiting in a locked vault's inbox, feed counts. An older peer does not know these types and answers invalid_request.",
+      "if":   { "properties": { "type": { "const": "vault.list" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "vault-list.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "vault.list.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "vault-list-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "waiting.list" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "waiting-list.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "waiting.list.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "waiting-list-result.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "feed.count" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "feed-count.json" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "feed.count.result" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "feed-count-result.json" } } }
+    }
+  ]
+}

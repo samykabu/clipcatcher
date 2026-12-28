@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "requestId": "r17-valid-reading-list-ai-targetfolder",
+    "mode": "page",
+    "title": "Destination parity",
+    "url": "https://example.com/",
+    "capturedAt": "2026-12-11T00:00:00Z",
+    "markdown": "# hi",
+    "targetFolder": "Reading List/AI"
+  }
+}

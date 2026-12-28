@@ -1,0 +1,176 @@
+{
+  "now_unix": 1797552000,
+  "snapshots": {
+    "ranked": {
+      "new_from_feeds": [
+        "feed-00-01",
+        "feed-01-01",
+        "feed-02-01",
+        "feed-03-01"
+      ],
+      "by_category": [
+        {
+          "category_id": "00000004-0000-4000-8000-000000000001",
+          "name": "Science",
+          "clip_count": 100
+        },
+        {
+          "category_id": "00000004-0000-4000-8000-000000000003",
+          "name": "History",
+          "clip_count": 60
+        },
+        {
+          "category_id": "00000004-0000-4000-8000-000000000004",
+          "name": "Literature",
+          "clip_count": 60
+        },
+        {
+          "category_id": "00000004-0000-4000-8000-000000000005",
+          "name": "Technology",
+          "clip_count": 40
+        },
+        {
+          "category_id": "00000004-0000-4000-8000-000000000006",
+          "name": "Travel",
+          "clip_count": 40
+        }
+      ],
+      "recent_clips": [
+        "vault-a/clip-001",
+        "vault-a/clip-002",
+        "vault-a/clip-003"
+      ],
+      "empty_state": "None",
+      "vault_status": "readWrite",
+      "window": {
+        "window_start_minute": 1435,
+        "window_end_minute": 5
+      },
+      "recommended": [
+        {
+          "kind": "feed_entry",
+          "item_id": "feed-00-01",
+          "reason": "Confirmed topic — Science · Opened clips in Science",
+          "estimated_minutes": 1,
+          "estimated_minutes_known": true,
+          "score": 90
+        },
+        {
+          "kind": "clip",
+          "item_id": "vault-a/clip-002",
+          "reason": "Confirmed topic — Science · Opened clips in Science",
+          "estimated_minutes": 1,
+          "estimated_minutes_known": true,
+          "score": 90
+        },
+        {
+          "kind": "clip",
+          "item_id": "vault-a/clip-003",
+          "reason": "Confirmed topic — Science · Opened clips in Science",
+          "estimated_minutes": 1,
+          "estimated_minutes_known": true,
+          "score": 90
+        }
+      ]
+    },
+    "fallback": {
+      "new_from_feeds": [
+        "feed-00-01",
+        "feed-01-01",
+        "feed-02-01",
+        "feed-03-01"
+      ],
+      "by_category": [
+        {
+          "category_id": null,
+          "name": "Unclassified",
+          "clip_count": 303
+        }
+      ],
+      "recent_clips": [
+        "vault-a/clip-001",
+        "vault-a/clip-002",
+        "vault-a/clip-003"
+      ],
+      "empty_state": "None",
+      "vault_status": "readOnly",
+      "window": {
+        "window_start_minute": null,
+        "window_end_minute": null
+      },
+      "recommended": [
+        {
+          "kind": "feed_entry",
+          "item_id": "feed-00-01",
+          "reason": "Recent unread item",
+          "estimated_minutes": 1,
+          "estimated_minutes_known": true
+        },
+        {
+          "kind": "feed_entry",
+          "item_id": "feed-01-01",
+          "reason": "Recent unread item",
+          "estimated_minutes": 1,
+          "estimated_minutes_known": true
+        },
+        {
+          "kind": "feed_entry",
+          "item_id": "feed-02-01",
+          "reason": "Recent unread item",
+          "estimated_minutes": 1,
+          "estimated_minutes_known": true
+        }
+      ]
+    },
+    "add_feed": {
+      "recommended": [],
+      "new_from_feeds": [],
+      "by_category": [],
+      "recent_clips": [],
+      "window": {
+        "window_start_minute": null,
+        "window_end_minute": null
+      },
+      "empty_state": "AddFeed",
+      "vault_status": "readWrite"
+    },
+    "all_caught_up": {
+      "recommended": [],
+      "new_from_feeds": [],
+      "by_category": [],
+      "recent_clips": [],
+      "window": {
+        "window_start_minute": null,
+        "window_end_minute": null
+      },
+      "empty_state": "AllCaughtUp",
+      "vault_status": "unavailable"
+    },
+    "empty_cache": {
+      "recommended": [],
+      "new_from_feeds": [],
+      "by_category": [],
+      "recent_clips": [],
+      "window": {
+        "window_start_minute": null,
+        "window_end_minute": null
+      },
+      "empty_state": "AllCaughtUp",
+      "vault_status": "unavailable"
+    },
+    "nothing_fits_window": {
+      "recommended": [],
+      "new_from_feeds": [
+        "feed-00-02"
+      ],
+      "by_category": [],
+      "recent_clips": [],
+      "window": {
+        "window_start_minute": 1439,
+        "window_end_minute": 0
+      },
+      "empty_state": "NothingFitsWindow",
+      "vault_status": "unavailable"
+    }
+  }
+}

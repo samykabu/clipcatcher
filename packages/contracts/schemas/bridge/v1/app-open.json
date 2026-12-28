@@ -1,0 +1,55 @@
+{
+  "title": "app.open message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/app-open.json",
+  "$comment": "Extension -> host/hub: show the desktop app. When the hub is not running the native host starts the app installed beside it; the message cannot name a program, a path or arguments. Additive to protocol v1: an older host or hub answers invalid_request, and the extension then carries on without the feature.",
+  "type": "object",
+  "required": [
+    "requestId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. Opening a clip works on the open vault only: another listed vault answers vault_changed, a locked one vault_locked."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "view": {
+      "enum": [
+        "clip",
+        "feeds"
+      ]
+    },
+    "itemId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    }
+  },
+  "if": {
+    "properties": {
+      "view": {
+        "const": "clip"
+      }
+    },
+    "required": [
+      "view"
+    ]
+  },
+  "then": {
+    "required": [
+      "itemId"
+    ]
+  },
+  "else": {
+    "not": {
+      "required": [
+        "itemId"
+      ]
+    }
+  }
+}

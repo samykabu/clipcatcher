@@ -1,0 +1,44 @@
+{
+  "name": "@clipperfeed/plugin-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ClipCatcher plugin SDK: types, manifest schema validation, event/command declarations, and a contract test harness for external plugin repositories.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./validate-manifest": {
+      "types": "./dist/validate-manifest.d.ts",
+      "default": "./dist/validate-manifest.js"
+    },
+    "./test-harness": {
+      "types": "./dist/test-harness.d.ts",
+      "default": "./dist/test-harness.js"
+    },
+    "./init": {
+      "types": "./dist/init.d.ts",
+      "default": "./dist/init.js"
+    }
+  },
+  "bin": {
+    "clipperfeed-plugin-init": "./dist/init.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "test": "node --experimental-strip-types --test test/"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.6.0"
+  }
+}

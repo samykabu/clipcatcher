@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations.result",
+  "payload": {
+    "requestId": "clips-prefix",
+    "destinations": ["cLiPs/clips/AI"]
+  }
+}

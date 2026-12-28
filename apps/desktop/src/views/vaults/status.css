@@ -1,0 +1,28 @@
+/* The vault's state in the status bar, the card over it and the message at the end of file work.
+   The symbol itself (.vsym) is in styles/controls.css. */
+.status .si.vs{flex:0 1 auto}
+.status .si.vs bdi{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.status .si.vs .vs-words{font-variant-numeric:tabular-nums}
+.status .si.vs.work,.status .si.vs.work b{color:var(--warn)}
+.status .si.vs[aria-expanded=true]{background:var(--hover);color:var(--text)}
+/* The bar is as high as a line of the status bar allows, so the bar keeps its height when work starts. */
+.vs-bar,.vcard-bar{appearance:none;-webkit-appearance:none;border:0;display:block;flex:none;background:var(--line2);border-radius:9px;overflow:hidden}
+.vs-bar{width:90px;height:4px;margin:0 6px 0 2px}
+.vcard-bar{width:100%;height:7px;background:var(--bg3)}
+.vs-bar::-webkit-progress-bar,.vcard-bar::-webkit-progress-bar{background:transparent}
+.vs-bar::-webkit-progress-value,.vcard-bar::-webkit-progress-value{background:var(--accent);border-radius:9px}
+.vs-bar::-moz-progress-bar,.vcard-bar::-moz-progress-bar{background:var(--accent);border-radius:9px}
+
+.pop{position:fixed;z-index:65;background:var(--bg);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);outline:0}
+.vcard{width:min(420px,calc(100vw - 16px));padding:18px;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.vcard-head{gap:12px;align-items:center}
+.vcard-head b,.endmsg b{font-weight:600}
+.vcard h3{font:600 16px/1.3 var(--display)}
+.vcard-pc{font-variant-numeric:tabular-nums}
+.vcard p[role=status]{font-variant-numeric:tabular-nums}
+.vcard p[role=alert]{color:var(--danger)}
+.vcard-acts,.endmsg-acts{flex-wrap:wrap;gap:8px;margin-top:2px}
+
+.endmsg{position:fixed;right:16px;bottom:38px;z-index:45;width:min(400px,calc(100vw - 32px));padding:16px;display:flex;flex-direction:column;gap:10px;
+  background:var(--bg);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.endmsg>.row:first-child{gap:12px;align-items:flex-start}

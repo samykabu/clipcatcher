@@ -1,0 +1,3615 @@
+[
+  {
+    "name": "ranked-maximum-width-reason",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "ranked-production-maximum-width-reason",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "production-score",
+        "byCategory": [],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [],
+        "recentClips": [],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "books",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "books"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "fallback-without-vault",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [],
+        "emptyState": "None",
+        "generation": 2,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Recent unread item",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "unavailable",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "suggested-window-present",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": {
+          "endMinute": 1260,
+          "evidenceCount": 34,
+          "startMinute": 1200
+        },
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "suggested-window-evidence-too-thin",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": {
+          "endMinute": 1260,
+          "evidenceCount": 19,
+          "startMinute": 1200
+        },
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "suggested-window-missing-end",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": {
+          "evidenceCount": 34,
+          "startMinute": 1200
+        },
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "missing-suggested-window",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "AddFeed",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "next-batch",
+        "byCategory": [],
+        "emptyState": "AddFeed",
+        "generation": 3,
+        "newFromFeeds": [],
+        "recentClips": [],
+        "recommended": [],
+        "suggestedWindow": null,
+        "vaultStatus": "readOnly",
+        "window": {
+          "endMinute": 0,
+          "startMinute": 1439
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "AllCaughtUp",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "next-batch",
+        "byCategory": [],
+        "emptyState": "AllCaughtUp",
+        "generation": 3,
+        "newFromFeeds": [],
+        "recentClips": [],
+        "recommended": [],
+        "suggestedWindow": null,
+        "vaultStatus": "readOnly",
+        "window": {
+          "endMinute": 0,
+          "startMinute": 1439
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "NothingFitsWindow",
+    "definition": "home_get_snapshot_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "batchToken": "next-batch",
+        "byCategory": [],
+        "emptyState": "NothingFitsWindow",
+        "generation": 3,
+        "newFromFeeds": [],
+        "recentClips": [],
+        "recommended": [],
+        "suggestedWindow": null,
+        "vaultStatus": "readOnly",
+        "window": {
+          "endMinute": 0,
+          "startMinute": 1439
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "missing-batchToken",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "missing-generation",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "oversized-batch-token",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "batchToken": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "oversized-title",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "feed-date-too-early",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -62135596801,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "category-clip-array",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "clips": [],
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "capturedAt": null,
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-missing-date",
+    "definition": "home_get_snapshot_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "batchToken": "batch",
+        "byCategory": [
+          {
+            "categoryId": "00000000-0000-0000-0000-000000000001",
+            "clipCount": 1,
+            "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+          },
+          {
+            "categoryId": null,
+            "clipCount": 1,
+            "name": "Unclassified"
+          }
+        ],
+        "emptyState": "None",
+        "generation": 1,
+        "newFromFeeds": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "publishedAt": -5,
+            "subscriptionId": "00000000-0000-0000-0000-000000000002",
+            "title": "Local reading"
+          }
+        ],
+        "recentClips": [
+          {
+            "categoryId": null,
+            "estimatedMinutes": 1,
+            "estimatedMinutesKnown": true,
+            "itemId": "clip",
+            "title": "Saved reading"
+          }
+        ],
+        "recommended": [
+          {
+            "estimatedMinutes": 2,
+            "estimatedMinutesKnown": false,
+            "itemId": "entry",
+            "kind": "feed_entry",
+            "reason": "Confirmed topic — 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚 · Opened clips in 📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+            "title": "Local reading"
+          }
+        ],
+        "suggestedWindow": null,
+        "vaultStatus": "readWrite",
+        "window": {
+          "endMinute": null,
+          "startMinute": null
+        }
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "now-upper-bound",
+    "definition": "home_get_snapshot_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "nowUnix": 253402300799
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "now-first-above-bound",
+    "definition": "home_get_snapshot_request",
+    "valid": false,
+    "value": {
+      "input": {
+        "nowUnix": 253402300800
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "positional-envelope",
+    "definition": "home_get_snapshot_request",
+    "valid": false,
+    "rejectType": true,
+    "value": [
+      1,
+      {
+        "nowUnix": 0
+      }
+    ]
+  },
+  {
+    "name": "positional-input",
+    "definition": "home_get_snapshot_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": [
+        0
+      ],
+      "version": 1
+    }
+  },
+  {
+    "name": "wrong-version",
+    "definition": "home_get_snapshot_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "nowUnix": 0
+      },
+      "version": 2
+    }
+  },
+  {
+    "name": "list-interests",
+    "definition": "home_list_interests_request",
+    "valid": true,
+    "value": {
+      "input": {},
+      "version": 1
+    }
+  },
+  {
+    "name": "listed-interests",
+    "definition": "home_list_interests_result",
+    "valid": true,
+    "value": {
+      "result": [
+        {
+          "categoryId": "00000000-0000-0000-0000-000000000001",
+          "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+        }
+      ],
+      "version": 1
+    }
+  },
+  {
+    "name": "add-interest",
+    "definition": "home_add_interest_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "categoryId": "00000000-0000-0000-0000-000000000001",
+        "mutationId": "mutation"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "added-interest",
+    "definition": "home_add_interest_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "categoryId": "00000000-0000-0000-0000-000000000001",
+        "name": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "remove-interest",
+    "definition": "home_remove_interest_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "categoryId": "00000000-0000-0000-0000-000000000001",
+        "mutationId": "mutation"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "get-window",
+    "definition": "home_get_window_request",
+    "valid": true,
+    "value": {
+      "input": {},
+      "version": 1
+    }
+  },
+  {
+    "name": "unset-window",
+    "definition": "home_get_window_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "endMinute": null,
+        "startMinute": null
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "set-window",
+    "definition": "home_set_window_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "endMinute": 0,
+        "startMinute": 1439
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "window-midnight",
+    "definition": "home_set_window_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "endMinute": 0,
+        "mutationId": "m",
+        "startMinute": 1439
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "window-clear",
+    "definition": "home_set_window_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "endMinute": null,
+        "mutationId": "m",
+        "startMinute": null
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "window-mixed",
+    "definition": "home_set_window_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "endMinute": 1,
+        "mutationId": "m",
+        "startMinute": null
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "window-equal",
+    "definition": "home_set_window_request",
+    "valid": false,
+    "value": {
+      "input": {
+        "endMinute": 1,
+        "mutationId": "m",
+        "startMinute": 1
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "window-minute-over",
+    "definition": "home_set_window_request",
+    "valid": false,
+    "value": {
+      "input": {
+        "endMinute": 1,
+        "mutationId": "m",
+        "startMinute": 1440
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "window-omitted-minute",
+    "definition": "home_set_window_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "endMinute": null,
+        "mutationId": "m"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "activate-feed",
+    "definition": "home_activate_feed_entry_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "itemId": "entry",
+        "mutationId": "feed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "activated-feed",
+    "definition": "home_activate_feed_entry_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "activated": true
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "rendered",
+    "definition": "home_batch_rendered_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "batchToken": "batch"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "rendered-no-token",
+    "definition": "home_batch_rendered_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {},
+      "version": 1
+    }
+  },
+  {
+    "name": "feed-opened",
+    "definition": "home_feed_opened_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "itemId": "entry",
+        "mutationId": "feed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "feed-opened-extra-token",
+    "definition": "home_feed_opened_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "itemId": "entry",
+        "mutationId": "feed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "open-entry",
+    "definition": "home_open_entry_event",
+    "valid": true,
+    "value": {
+      "input": {
+        "itemId": "entry",
+        "mutationId": "feed",
+        "subscriptionId": "00000000-0000-0000-0000-000000000002"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "open-entry-no-subscription",
+    "definition": "home_open_entry_event",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "itemId": "entry",
+        "mutationId": "feed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-read",
+    "definition": "clip_read_home_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "id": "clip",
+        "mutationId": "clip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-opened",
+    "definition": "clip_read_home_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "clip": {
+          "classifier_key": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+          "clipId": "clip",
+          "confirmed_category_id": "00000000-0000-0000-0000-000000000001",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-unknown-frontmatter",
+    "definition": "clip_read_home_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "clip": {
+          "classifier_key": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+          "clipId": "clip",
+          "confirmed_category_id": "00000000-0000-0000-0000-000000000001",
+          "folder": "",
+          "frontmatter": {
+            "custom": {
+              "value": true
+            },
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-flat-revision",
+    "definition": "clip_read_home_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "clip": {
+          "classifier_key": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+          "clipId": "clip",
+          "confirmed_category_id": "00000000-0000-0000-0000-000000000001",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": "revision",
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-key-over-bound",
+    "definition": "clip_read_home_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "clip": {
+          "classifier_key": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚a",
+          "clipId": "clip",
+          "confirmed_category_id": "00000000-0000-0000-0000-000000000001",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-key-nul",
+    "definition": "clip_read_home_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "clip": {
+          "classifier_key": "key\u0000id",
+          "clipId": "clip",
+          "confirmed_category_id": "00000000-0000-0000-0000-000000000001",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-bad-category-id",
+    "definition": "clip_read_home_result",
+    "valid": false,
+    "value": {
+      "result": {
+        "clip": {
+          "classifier_key": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+          "clipId": "clip",
+          "confirmed_category_id": "bad-id",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "open-clip",
+    "definition": "home_open_clip_event",
+    "valid": true,
+    "value": {
+      "input": {
+        "clipId": "clip",
+        "document": {
+          "clipId": "clip",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "mutationId": "clip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "open-clip-no-document",
+    "definition": "home_open_clip_event",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "clipId": "clip",
+        "mutationId": "clip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-rendered",
+    "definition": "home_clip_rendered_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "clipId": "clip",
+        "mutationId": "clip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-rendered-extra-token",
+    "definition": "home_clip_rendered_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "clipId": "clip",
+        "mutationId": "clip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "status-request",
+    "definition": "home_mutation_status_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "mutationId": "clip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-commit",
+    "definition": "home_mutation_outcome_event",
+    "valid": true,
+    "value": {
+      "input": {
+        "document": {
+          "classifier_key": null,
+          "clipId": "clip",
+          "confirmed_category_id": null,
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "mutationId": "clip",
+        "openReceipt": "receipt",
+        "outcome": "committed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "clip-commit",
+    "definition": "home_mutation_status_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "document": {
+          "classifier_key": null,
+          "clipId": "clip",
+          "confirmed_category_id": null,
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "mutationId": "clip",
+        "openReceipt": "receipt",
+        "outcome": "committed",
+        "state": "terminal"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "non-clip-commit",
+    "definition": "home_mutation_outcome_event",
+    "valid": true,
+    "value": {
+      "input": {
+        "mutationId": "feed",
+        "outcome": "committed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "non-clip-commit",
+    "definition": "home_mutation_status_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "mutationId": "feed",
+        "outcome": "committed",
+        "state": "terminal"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "rollback",
+    "definition": "home_mutation_outcome_event",
+    "valid": true,
+    "value": {
+      "input": {
+        "mutationId": "clip",
+        "outcome": "rolled_back"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "rollback",
+    "definition": "home_mutation_status_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "mutationId": "clip",
+        "outcome": "rolled_back",
+        "state": "terminal"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "pending",
+    "definition": "home_mutation_status_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "mutationId": "clip",
+        "state": "pending"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "pending-with-outcome",
+    "definition": "home_mutation_status_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "mutationId": "clip",
+        "outcome": "committed",
+        "state": "pending"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "unavailable",
+    "definition": "home_mutation_status_result",
+    "valid": true,
+    "value": {
+      "result": {
+        "mutationId": "clip",
+        "state": "unavailable"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "unavailable-with-outcome",
+    "definition": "home_mutation_status_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "mutationId": "clip",
+        "outcome": "committed",
+        "state": "unavailable"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "terminal-no-outcome",
+    "definition": "home_mutation_status_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "mutationId": "clip",
+        "state": "terminal"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "commit-receipt-only",
+    "definition": "home_mutation_outcome_event",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "mutationId": "clip",
+        "openReceipt": "receipt",
+        "outcome": "committed"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "terminal-commit-document-only",
+    "definition": "home_mutation_status_result",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "result": {
+        "document": {
+          "classifier_key": null,
+          "clipId": "clip",
+          "confirmed_category_id": null,
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "mutationId": "clip",
+        "outcome": "committed",
+        "state": "terminal"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "rollback-with-document-and-receipt",
+    "definition": "home_mutation_outcome_event",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "document": {
+          "classifier_key": "📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚📚",
+          "clipId": "clip",
+          "confirmed_category_id": "00000000-0000-0000-0000-000000000001",
+          "folder": "",
+          "frontmatter": {
+            "date": "",
+            "tags": [
+              "local"
+            ],
+            "title": "Saved reading",
+            "url": ""
+          },
+          "markdown": "# Saved reading\n",
+          "readOnly": true,
+          "relativePath": "clips/clip.md",
+          "revision": {
+            "content_hash": "hash",
+            "modified_ms": 10,
+            "size_bytes": 24
+          },
+          "summary": "",
+          "title": "Saved reading"
+        },
+        "mutationId": "clip",
+        "openReceipt": "receipt",
+        "outcome": "rolled_back"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "dismiss-one",
+    "definition": "home_dismiss_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "itemId": "clip",
+        "kind": "clip",
+        "mutationId": "skip"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "dismiss-at-limit",
+    "definition": "home_dismiss_all_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "items": [
+          {
+            "itemId": "entry-0",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-1",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-2",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-3",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-4",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-5",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-6",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-7",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-8",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-9",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-10",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-11",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-12",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-13",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-14",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-15",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-16",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-17",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-18",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-19",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-20",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-21",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-22",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-23",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-24",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-25",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-26",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-27",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-28",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-29",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-30",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-31",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-32",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-33",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-34",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-35",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-36",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-37",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-38",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-39",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-40",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-41",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-42",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-43",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-44",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-45",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-46",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-47",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-48",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-49",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-50",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-51",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-52",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-53",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-54",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-55",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-56",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-57",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-58",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-59",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-60",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-61",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-62",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-63",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-64",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-65",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-66",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-67",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-68",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-69",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-70",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-71",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-72",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-73",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-74",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-75",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-76",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-77",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-78",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-79",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-80",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-81",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-82",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-83",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-84",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-85",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-86",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-87",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-88",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-89",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-90",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-91",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-92",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-93",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-94",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-95",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-96",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-97",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-98",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-99",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-100",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-101",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-102",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-103",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-104",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-105",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-106",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-107",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-108",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-109",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-110",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-111",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-112",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-113",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-114",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-115",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-116",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-117",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-118",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-119",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-120",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-121",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-122",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-123",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-124",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-125",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-126",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-127",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-128",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-129",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-130",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-131",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-132",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-133",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-134",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-135",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-136",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-137",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-138",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-139",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-140",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-141",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-142",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-143",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-144",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-145",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-146",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-147",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-148",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-149",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-150",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-151",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-152",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-153",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-154",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-155",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-156",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-157",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-158",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-159",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-160",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-161",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-162",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-163",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-164",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-165",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-166",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-167",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-168",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-169",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-170",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-171",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-172",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-173",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-174",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-175",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-176",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-177",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-178",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-179",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-180",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-181",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-182",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-183",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-184",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-185",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-186",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-187",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-188",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-189",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-190",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-191",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-192",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-193",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-194",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-195",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-196",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-197",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-198",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-199",
+            "kind": "feed_entry"
+          }
+        ],
+        "mutationId": "skip-all"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "dismiss-over-limit",
+    "definition": "home_dismiss_all_request",
+    "valid": false,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "items": [
+          {
+            "itemId": "entry-0",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-1",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-2",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-3",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-4",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-5",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-6",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-7",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-8",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-9",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-10",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-11",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-12",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-13",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-14",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-15",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-16",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-17",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-18",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-19",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-20",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-21",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-22",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-23",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-24",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-25",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-26",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-27",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-28",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-29",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-30",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-31",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-32",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-33",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-34",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-35",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-36",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-37",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-38",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-39",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-40",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-41",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-42",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-43",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-44",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-45",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-46",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-47",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-48",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-49",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-50",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-51",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-52",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-53",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-54",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-55",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-56",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-57",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-58",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-59",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-60",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-61",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-62",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-63",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-64",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-65",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-66",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-67",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-68",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-69",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-70",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-71",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-72",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-73",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-74",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-75",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-76",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-77",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-78",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-79",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-80",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-81",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-82",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-83",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-84",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-85",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-86",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-87",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-88",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-89",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-90",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-91",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-92",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-93",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-94",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-95",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-96",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-97",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-98",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-99",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-100",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-101",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-102",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-103",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-104",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-105",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-106",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-107",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-108",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-109",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-110",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-111",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-112",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-113",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-114",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-115",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-116",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-117",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-118",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-119",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-120",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-121",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-122",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-123",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-124",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-125",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-126",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-127",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-128",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-129",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-130",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-131",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-132",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-133",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-134",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-135",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-136",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-137",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-138",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-139",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-140",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-141",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-142",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-143",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-144",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-145",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-146",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-147",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-148",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-149",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-150",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-151",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-152",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-153",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-154",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-155",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-156",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-157",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-158",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-159",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-160",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-161",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-162",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-163",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-164",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-165",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-166",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-167",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-168",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-169",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-170",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-171",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-172",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-173",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-174",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-175",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-176",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-177",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-178",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-179",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-180",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-181",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-182",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-183",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-184",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-185",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-186",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-187",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-188",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-189",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-190",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-191",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-192",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-193",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-194",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-195",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-196",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-197",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-198",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-199",
+            "kind": "feed_entry"
+          },
+          {
+            "itemId": "entry-200",
+            "kind": "feed_entry"
+          }
+        ],
+        "mutationId": "skip-all"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "dismiss-duplicate",
+    "definition": "home_dismiss_all_request",
+    "valid": false,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "items": [
+          {
+            "itemId": "clip",
+            "kind": "clip"
+          },
+          {
+            "itemId": "clip",
+            "kind": "clip"
+          }
+        ],
+        "mutationId": "skip-all"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "record-opened",
+    "definition": "home_record_opened_request",
+    "valid": true,
+    "value": {
+      "input": {
+        "itemId": "clip",
+        "kind": "clip",
+        "mutationId": "marker",
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "record-opened-extra-token",
+    "definition": "home_record_opened_request",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "input": {
+        "batchToken": "batch",
+        "itemId": "clip",
+        "kind": "clip",
+        "mutationId": "marker",
+        "openReceipt": "receipt"
+      },
+      "version": 1
+    }
+  },
+  {
+    "name": "home_remove_interest",
+    "definition": "home_remove_interest_result",
+    "valid": true,
+    "value": {
+      "result": null,
+      "version": 1
+    }
+  },
+  {
+    "name": "home_feed_opened",
+    "definition": "home_feed_opened_result",
+    "valid": true,
+    "value": {
+      "result": null,
+      "version": 1
+    }
+  },
+  {
+    "name": "home_clip_rendered",
+    "definition": "home_clip_rendered_result",
+    "valid": true,
+    "value": {
+      "result": null,
+      "version": 1
+    }
+  },
+  {
+    "name": "home_dismiss",
+    "definition": "home_dismiss_result",
+    "valid": true,
+    "value": {
+      "result": null,
+      "version": 1
+    }
+  },
+  {
+    "name": "home_dismiss_all",
+    "definition": "home_dismiss_all_result",
+    "valid": true,
+    "value": {
+      "result": null,
+      "version": 1
+    }
+  },
+  {
+    "name": "home_record_opened",
+    "definition": "home_record_opened_result",
+    "valid": true,
+    "value": {
+      "result": null,
+      "version": 1
+    }
+  },
+  {
+    "name": "not_applied",
+    "definition": "error",
+    "valid": true,
+    "value": {
+      "code": "timeout",
+      "message": "Home request timed out",
+      "outcome": "not_applied"
+    }
+  },
+  {
+    "name": "unknown",
+    "definition": "error",
+    "valid": true,
+    "value": {
+      "code": "timeout",
+      "message": "Home request timed out",
+      "outcome": "unknown"
+    }
+  },
+  {
+    "name": "ordinary-error",
+    "definition": "error",
+    "valid": true,
+    "value": {
+      "code": "invalid_window",
+      "message": "Invalid window"
+    }
+  },
+  {
+    "name": "timeout-without-outcome",
+    "definition": "error",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "code": "timeout",
+      "message": "Timeout"
+    }
+  },
+  {
+    "name": "ordinary-error-with-outcome",
+    "definition": "error",
+    "valid": false,
+    "rejectType": true,
+    "value": {
+      "code": "invalid_input",
+      "message": "Invalid input",
+      "outcome": "unknown"
+    }
+  },
+  {
+    "name": "error-control-character",
+    "definition": "error",
+    "valid": false,
+    "value": {
+      "code": "invalid_input",
+      "message": "bad\ninput"
+    }
+  }
+]

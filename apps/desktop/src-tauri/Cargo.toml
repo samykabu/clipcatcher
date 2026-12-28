@@ -1,0 +1,79 @@
+[package]
+name = "clipperfeed-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ClipCatcher desktop hub: Tauri 2 commands wrapping core services."
+
+[lib]
+name = "clipperfeed_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "clipperfeed-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+vault-crypto = { path = "../../../crates/vault-crypto" }
+zeroize = "1"
+sha2 = "=0.10.9"
+zstd = "=0.13.6"
+rusqlite.workspace = true
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = "2"
+tokio = { version = "1", features = ["rt", "macros", "time", "net", "sync"] }
+async-trait = "0.1"
+clipperfeed-core = { path = "../../../crates/core" }
+clipperfeed-plugin-host = { path = "../../../crates/plugin-host" }
+clipperfeed-pdf-output = { path = "../../../crates/pdf-output" }
+base64 = "0.22"
+chrono = "0.4"
+open = "5.4.5"
+uuid = { version = "1", features = ["v4", "serde"] }
+tauri-plugin-autostart = "2"
+
+# --- UPDATES block: the app updates itself. See src/update.rs and docs/release.md. ---
+# Pinned: update.rs hands the plugin its own reqwest client rules (redirects, https, timeouts),
+# and reqwest may change between minor versions of the plugin.
+tauri-plugin-updater = "=2.14.1"
+# The same reqwest and rustls the plugin uses, for the size-limited read of latest.json.
+reqwest = { version = "=0.13.5", default-features = false }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+semver = "1"
+# --- end UPDATES block ---
+
+# --- AGENT ACCESS (MCP) block: the local server for AI agents. ---
+rmcp = { version = "3.17", default-features = false, features = ["server", "transport-streamable-http-server"] }
+bytes = "1"
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tokio-util = "0.7"
+# --- end AGENT ACCESS block ---
+
+[target.'cfg(windows)'.dependencies]
+winapi-util = "=0.1.11" # MIT or Unlicense
+webview2-com = "=0.39.1"
+# Same version as tauri uses. Ends the window's browser with the app and says why a start failed.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Threading","Win32_System_Com","Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+clipperfeed-plugin-host = { path = "../../../crates/plugin-host", features = ["catalog-test-server"] }
+tauri = { version = "2", features = ["test"] }
+tempfile = "3"
+# The scripted Windows Hello: no test asks a real prompt.
+vault-crypto = { path = "../../../crates/vault-crypto", features = ["hello-fake"] }
+# Signs made-up setup files in the update tests, the way `tauri signer sign` does.
+minisign = "0.7"
+# A real MCP client for the agent access tests.
+rmcp = { version = "3.17", default-features = false, features = ["client", "transport-streamable-http-client-reqwest", "reqwest"] }
+tokio = { version = "1", features = ["rt", "macros"] }

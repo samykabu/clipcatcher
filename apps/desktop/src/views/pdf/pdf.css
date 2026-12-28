@@ -1,0 +1,17 @@
+.pdf-layout{padding:0;margin:0;border:0;min-width:0;display:grid;grid-template-columns:minmax(255px,32%) 1fr;height:min(550px,calc(100vh - 200px));gap:16px}
+.pdf-settings,.pdf-preview{overflow:auto;min-width:0;overflow-wrap:anywhere}
+.pdf-settings{padding:6px 10px 16px 3px}
+.pdf-settings h3{font:600 12px var(--ui);margin:16px 0 6px;color:var(--text2)}
+.pdf-settings p{margin:6px 0}
+.pdf-settings input{width:100%}
+.pdf-clips{display:flex;flex-direction:column}
+.pdf-clips .row{padding:3px;gap:4px}
+.pdf-preview{background:var(--bg3);padding:14px}
+.pdf-preview>.pp-line{justify-content:center;margin-bottom:12px;color:var(--text2)}
+.pdf-paper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:16px;max-width:500px;margin:auto}
+.pdf-paper iframe{width:100%;max-width:285px;justify-self:center;border:0;box-shadow:var(--shadow-s);color-scheme:light;background:Canvas}
+.pdf-warning{color:var(--warn)}
+.pdf-job{position:fixed;z-index:40;bottom:36px;right:16px;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r2);padding:14px;width:min(360px,calc(100vw - 32px));box-shadow:var(--shadow);max-height:60vh;overflow:auto;overflow-wrap:anywhere;display:grid;gap:8px}
+.pdf-job p{color:var(--text2)}
+.pdf-job progress{width:100%;accent-color:var(--accent)}
+@media(max-width:590px){.pdf-layout{display:block;height:auto}.pdf-preview{margin-top:12px;max-height:56vh}.pdf-settings{overflow:visible}}

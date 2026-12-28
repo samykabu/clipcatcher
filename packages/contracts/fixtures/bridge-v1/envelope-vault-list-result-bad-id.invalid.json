@@ -1,0 +1,18 @@
+{
+  "protocolVersion": 1,
+  "type": "vault.list.result",
+  "payload": {
+    "requestId": "r",
+    "vaults": [
+      {
+        "vaultId": "personal",
+        "name": "Personal",
+        "open": false,
+        "encrypted": false,
+        "locked": false,
+        "available": true,
+        "waiting": 0
+      }
+    ]
+  }
+}

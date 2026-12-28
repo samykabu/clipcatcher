@@ -1,0 +1,7 @@
+{
+  "requestId": "req-01JZ0030",
+  "error": {
+    "code": "feed_invalid",
+    "message": "The URL did not return a valid RSS or Atom document."
+  }
+}

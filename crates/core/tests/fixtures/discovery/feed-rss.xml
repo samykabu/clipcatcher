@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Direct RSS Feed</title>
+    <link>https://example.com/</link>
+    <description>An RSS feed served directly.</description>
+    <item>
+      <title>First post</title>
+      <link>https://example.com/first</link>
+      <guid>https://example.com/first</guid>
+      <pubDate>Sat, 12 Dec 2026 10:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

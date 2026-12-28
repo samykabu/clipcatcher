@@ -1,0 +1,21 @@
+{
+  "title": "waiting.list message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/waiting-list.json",
+  "$comment": "Extension -> hub: what is waiting in a vault's inbox? vaultId left out = the open vault. Additive to protocol v1: an older host or hub answers invalid_request, and the extension then carries on without the feature. Sent only to a hub whose hub.status lists the feature 'waiting'.",
+  "type": "object",
+  "required": [
+    "requestId"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId"
+    }
+  }
+}

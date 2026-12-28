@@ -1,0 +1,28 @@
+{
+  "title": "classifier category",
+  "$comment": "A reader-defined classification unit. name is trimmed, non-empty, unique per reader.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "createdAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "createdAt": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/classifier/v1/category.json"
+}

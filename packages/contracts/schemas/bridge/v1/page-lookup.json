@@ -1,0 +1,42 @@
+{
+  "title": "page.lookup message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/page-lookup.json",
+  "$comment": "Extension -> hub, sent when the popup opens: is this page already clipped, are these feeds already followed, and which category fits the title. Carries no page text. Additive to protocol v1: an older host or hub answers invalid_request, and the extension then carries on without the feature.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "url"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. Lookup works on the open vault only: another listed vault answers vault_changed, a locked one answers page.lookup.result with locked: true."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "feedUrls": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://"
+      }
+    }
+  }
+}

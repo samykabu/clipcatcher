@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup",
+  "payload": {
+    "requestId": "r",
+    "url": "https://example.org/notes/a-page",
+    "title": "A page",
+    "feedUrls": [
+      "https://example.org/feed.xml"
+    ]
+  }
+}

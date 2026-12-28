@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Minimal Atom</title>
+  <id>urn:uuid:aaaaaaaa-0000-0000-0000-000000000001</id>
+  <updated>2026-09-10T00:00:00Z</updated>
+  <entry>
+    <title>Only Entry</title>
+    <link href="http://example.org/atom/only"/>
+    <id>urn:uuid:bbbbbbbb-0000-0000-0000-000000000001</id>
+    <updated>2026-09-10T00:00:00Z</updated>
+  </entry>
+</feed>

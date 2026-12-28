@@ -1,0 +1,99 @@
+{
+  "title": "classifier suggestion",
+  "$comment": "Proposed category for an unclassified clip with its evidence basis. NEVER auto-confirmed. When abstain is true, category MUST be absent and reason present; when false, category present and reason absent.",
+  "type": "object",
+  "required": [
+    "clipPath",
+    "abstain"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "clipPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "abstain": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "insufficient_evidence",
+        "ambiguous"
+      ]
+    },
+    "category": {
+      "type": "object",
+      "required": [
+        "categoryId",
+        "score",
+        "evidenceBasis"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidenceBasis": {
+          "type": "object",
+          "required": [
+            "clipLabelCount",
+            "feedTopicCount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "clipLabelCount": {
+              "type": "integer",
+              "minimum": 3
+            },
+            "feedTopicCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/classifier/v1/classifier-suggestion.json",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "abstain": {
+            "const": true
+          }
+        },
+        "required": [
+          "abstain"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "not": {
+          "required": [
+            "category"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "category"
+        ],
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    }
+  ]
+}

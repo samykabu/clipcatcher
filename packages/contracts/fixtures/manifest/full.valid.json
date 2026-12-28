@@ -1,0 +1,20 @@
+{
+  "pluginId": "dev.example.pdf-export",
+  "publisher": "Example Org",
+  "version": "2.1.0",
+  "apiRange": ">=1.2.0 <2.0.0",
+  "entryPoint": "dist/plugin.wasm",
+  "capabilities": [
+    "events.clip.saved",
+    "commands.write.propose",
+    "vault.write",
+    "ui.contribution"
+  ],
+  "displayName": "PDF Export",
+  "description": "Exports clipped notes as PDF files.",
+  "homepage": "https://example.com/plugins/pdf-export",
+  "commands": [
+    { "name": "export-pdf", "description": "Export the current clip to PDF" },
+    { "name": "preview" }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "labels": [
+    {
+      "clipPath": "clips/prog/prog-0.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming language ownership and borrowing for memory safety"
+    },
+    {
+      "clipPath": "clips/prog/prog-1.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming cargo build system and memory management"
+    },
+    {
+      "clipPath": "clips/prog/prog-2.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming async code and memory safe concurrency"
+    },
+    {
+      "clipPath": "clips/prog/prog-3.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming type traits and generics for zero cost abstractions"
+    },
+    {
+      "clipPath": "clips/prog/prog-4.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming memory management and smart pointers"
+    },
+    {
+      "clipPath": "clips/prog/prog-5.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming debugging and memory safety guarantees"
+    },
+    {
+      "clipPath": "clips/prog/prog-6.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming CLI tool and code testing"
+    },
+    {
+      "clipPath": "clips/prog/prog-7.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000001",
+      "text": "Rust programming async testing and code mocking"
+    },
+    {
+      "clipPath": "clips/ai/ai-0.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence neural network models and machine learning training"
+    },
+    {
+      "clipPath": "clips/ai/ai-1.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence transformer models and neural network attention"
+    },
+    {
+      "clipPath": "clips/ai/ai-2.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence machine learning model training and gradient descent"
+    },
+    {
+      "clipPath": "clips/ai/ai-3.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence neural network fine tuning and model evaluation"
+    },
+    {
+      "clipPath": "clips/ai/ai-4.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence embedding vectors and machine learning search"
+    },
+    {
+      "clipPath": "clips/ai/ai-5.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence model accuracy and neural network metrics"
+    },
+    {
+      "clipPath": "clips/ai/ai-6.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence retrieval augmented generation and machine learning"
+    },
+    {
+      "clipPath": "clips/ai/ai-7.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000002",
+      "text": "Artificial intelligence diffusion models and neural network generation"
+    },
+    {
+      "clipPath": "clips/health/health-0.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health exercise and cardiovascular fitness for heart health"
+    },
+    {
+      "clipPath": "clips/health/health-1.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health sleep and exercise effects on the immune system"
+    },
+    {
+      "clipPath": "clips/health/health-2.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health strength training and exercise for older adults health"
+    },
+    {
+      "clipPath": "clips/health/health-3.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health mindfulness stress and exercise wellbeing"
+    },
+    {
+      "clipPath": "clips/health/health-4.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health hydration and exercise performance for health"
+    },
+    {
+      "clipPath": "clips/health/health-5.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health preventive screening and early disease detection health"
+    },
+    {
+      "clipPath": "clips/health/health-6.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health nutrition labels and healthy eating habits"
+    },
+    {
+      "clipPath": "clips/health/health-7.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000003",
+      "text": "Health aerobic exercise and heart health benefits"
+    },
+    {
+      "clipPath": "clips/finance/finance-0.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance investing index funds and compound returns"
+    },
+    {
+      "clipPath": "clips/finance/finance-1.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance inflation and investing purchasing power"
+    },
+    {
+      "clipPath": "clips/finance/finance-2.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance budgeting and personal finance investing strategies"
+    },
+    {
+      "clipPath": "clips/finance/finance-3.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance retirement accounts and tax advantaged investing"
+    },
+    {
+      "clipPath": "clips/finance/finance-4.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance diversification and portfolio risk management investing"
+    },
+    {
+      "clipPath": "clips/finance/finance-5.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance cryptocurrency risk and investing regulation"
+    },
+    {
+      "clipPath": "clips/finance/finance-6.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance earnings reports and financial statement investing"
+    },
+    {
+      "clipPath": "clips/finance/finance-7.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000004",
+      "text": "Finance emergency fund and liquidity investing planning"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-0.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة بلغة بايثون أساسيات البرمجة والخوارزميات"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-1.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة الخوارزميات وهياكل البيانات في البرمجة"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-2.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة تطبيقات الويب وإطار العمل في البرمجة"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-3.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة قواعد البيانات واستعلامات البرمجة"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-4.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة أمان البرمجيات وثغرات البرمجة الأمنية"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-5.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة الكائنية ومبادئ تصميم البرمجة"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-6.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة تطبيقات الهاتف المحمول وتطوير البرمجة"
+    },
+    {
+      "clipPath": "clips/arprog/arprog-7.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000005",
+      "text": "البرمجة اختبار البرمجيات ووحدات البرمجة الاختبارية"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-0.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي التعلم الآلي والشبكات العصبونية للذكاء"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-1.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي معالجة اللغة وتحليل النصوص للذكاء"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-2.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي النماذج التوليدي للذكاء الاصطناعي"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-3.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي رؤية الحاسوب والتعرف على الصور للذكاء"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-4.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي تدريب النماذج ومجموعة بيانات الذكاء"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-5.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي الروبوتات وأنظمة القرار للذكاء"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-6.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي تحليل البيانات واستخلاص المعرفة للذكاء"
+    },
+    {
+      "clipPath": "clips/aarai/aarai-7.md",
+      "categoryId": "c0000000-0000-4000-8000-000000000006",
+      "text": "الذكاء الاصطناعي أخلاقيات الذاء الاصطناعي والانحياز"
+    }
+  ]
+}

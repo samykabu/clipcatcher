@@ -1,0 +1,140 @@
+/* The collection: one set of clips or articles seen through saved views. Header with view tabs, the row of
+   tools, the selection bar, and the four layouts (cards, table, board, timeline). Values are the design's
+   (plan/design/obsidian-round-2/fable/src/b-views.css and c2-feed.css). Clips and articles share these. */
+.base-h{display:flex;align-items:flex-end;gap:16px;padding:14px 20px 0;flex:none;min-width:0}
+.base-h h1{font:600 20px/1.2 var(--display);white-space:nowrap;padding-bottom:9px;letter-spacing:-.01em;min-width:3em;max-width:55%;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.base-h h1 small{font:400 13px var(--ui);color:var(--text3);margin-left:calc(6px - .25em);letter-spacing:0}
+.vtabs{display:flex;align-items:flex-end;gap:2px;min-width:min(45%,200px);overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--control) transparent;flex:1}
+.vtab{display:flex;align-items:center;gap:6px;height:32px;padding:0 9px;color:var(--text3);border-bottom:2px solid transparent;white-space:nowrap;border-radius:5px 5px 0 0;flex:none}
+.vtab:hover{color:var(--text);background:var(--hover)}
+.vtab[aria-selected="true"]{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
+.vtab:focus-visible{outline-offset:-2px}
+.base-f{display:flex;align-items:center;gap:8px;padding:8px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:none;min-width:0;flex-wrap:wrap;row-gap:6px}
+.base-f .sp{flex:1}
+.base-f .count{color:var(--text3);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tool{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border-radius:var(--r);color:var(--text2);white-space:nowrap;flex:none}
+.tool:hover{background:var(--hover);color:var(--text)}
+.tool.on{color:var(--accent-text);background:var(--accent-soft)}
+.dirty{display:flex;align-items:center;gap:6px;color:var(--text3);font-size:12px}
+@container content (max-width:640px){.tool .tlb{display:none}.base-h{padding:10px 14px 0;gap:10px}.base-f{padding:6px 14px}.base-h h1 small{display:none}}
+.selbar{display:flex;align-items:center;gap:8px;padding:7px 20px;background:var(--accent-soft);color:var(--accent-text);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.selbar b{margin-right:6px}
+.selbar .btn{background:var(--bg)}
+
+/* cards: the round 2 card with a frame, a foot of actions and the clipped corner */
+.cards{grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px;padding:16px 20px 8px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);gap:0;overflow:hidden;outline-offset:2px;transition:border-color .12s,box-shadow .12s}
+.card:hover{border-color:var(--line2);box-shadow:var(--shadow-s)}
+.card .pic{border-radius:0;aspect-ratio:16/9}
+.card .cb{padding:12px 14px 0;flex:1}
+.card h3{font:650 15px/1.3 var(--display);-webkit-line-clamp:3}
+.card p{margin-top:5px}
+.card.text{background:var(--bg2)}
+.card.text .cb{padding-top:16px}
+.card.text h3{font-size:17px;-webkit-line-clamp:4}
+.card.text p{-webkit-line-clamp:7;font:14.5px/1.5 var(--read);color:var(--text2);margin-top:8px}
+.src{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--text3);font-size:12px;min-width:0}
+.src > span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.src .chip{margin-left:auto}
+.fav{border-radius:4px;flex:none}
+.cf{display:flex;align-items:center;gap:2px;padding:6px 6px 6px 14px;color:var(--text3);font-size:12px;min-height:40px}
+.cf .sp{flex:1}
+.cf .age{white-space:nowrap;margin-right:6px}
+.cf .ib{color:var(--text3)}
+.cf .ib:hover{color:var(--text)}
+.cf .ib.on{color:var(--accent-text)}
+.fa{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px 0 7px;border-radius:var(--r);color:var(--accent-text);font-weight:600;font-size:12.500px;white-space:nowrap}
+.fa:hover{background:var(--accent-soft)}
+.fa.done{color:var(--text3);font-weight:400}
+.card.read h3{font-weight:450}
+.card.read .pic svg{opacity:.6}
+.card:hover h3{text-decoration:none}
+.card.cur{outline:2px solid var(--accent)}
+.card.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.open .pic,.card.picked .pic{box-shadow:none}
+.card.picked{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.clip{clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%);border-top-right-radius:0}
+.card.clip::after{content:"";position:absolute;top:-1px;right:-1px;width:25px;height:25px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--line2) calc(50% - 1px),var(--line2) calc(50% + .500px),var(--bg3) calc(50% + .500px));pointer-events:none}
+.card.clip.picked::after,.card.clip.open::after{background:linear-gradient(to top right,transparent calc(50% - 1.500px),var(--accent) calc(50% - 1.500px),var(--accent) calc(50% + .500px),var(--bg3) calc(50% + .500px))}
+.card[dir="rtl"] h3{font-size:16px;line-height:1.5}
+.card[dir="rtl"] .cf,.card[dir="rtl"] .src{direction:ltr}
+.card .pick{position:absolute;top:10px;left:10px;opacity:0}
+/* a card without a picture has its title where the box would be: there it sits at the start of the foot.
+   The foot's text starts at the card's text edge and makes room only while the box shows. */
+.card.text .pick{top:auto;bottom:10px;left:12px}
+.card.text:hover:has(> .pick) .cf,.card.text.picked:has(> .pick) .cf,.selecting .card.text:has(> .pick) .cf,.card.text:has(> .pick :focus-visible) .cf{padding-left:40px}
+.card:hover .pick,.card.picked .pick,.selecting .card .pick,.card .pick:focus-visible,.card .pick:has(:focus-visible){opacity:1}
+.state-ic{display:inline-flex;align-items:center;gap:3px;color:var(--accent-text)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:600;color:var(--text3);font-size:12px;height:32px;padding:0 10px;border-bottom:1px solid var(--line2);white-space:nowrap;z-index:2}
+.tbl th button{display:inline-flex;align-items:center;gap:4px;color:inherit;font-weight:inherit;height:24px;border-radius:4px;padding:0 4px;margin-left:-4px}
+.tbl th button:hover{color:var(--text);background:var(--hover)}
+.tbl td{height:36px;padding:0 10px;border-bottom:1px solid var(--line);color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.tbl td.t{color:var(--text);font-weight:600}
+.tbl tr.read td.t{font-weight:400;color:var(--text2)}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover td{background:var(--bg2)}
+.tbl tbody tr.cur td{background:var(--accent-soft)}
+.tbl td:first-child,.tbl th:first-child{padding-left:20px}
+.tbl td.c0,.tbl th.c0{width:44px;max-width:44px}
+.tbl td .thumb{width:38px;height:24px;border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:9px}
+.tbl td .thumb svg{width:100%;height:100%}
+.tbl .num{font-variant-numeric:tabular-nums}
+
+/* board */
+.board{display:flex;gap:12px;padding:16px 20px 20px;align-items:flex-start;min-height:100%;width:max-content;min-width:100%}
+.col{width:264px;flex:none;background:var(--bg2);border-radius:9px;display:flex;flex-direction:column;max-height:100%}
+.col.drop{outline:2px solid var(--accent);background:var(--accent-soft)}
+.col-h{display:flex;align-items:center;gap:7px;padding:8px 10px 8px 12px;margin-bottom:8px;font-weight:600;background:var(--cs,var(--bg3));color:var(--text);border-radius:9px 9px 0 0}
+.col-h::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c,var(--c-none));flex:none}
+.col-h .n{color:var(--text2);font-weight:400;font-size:12px}
+.col-b{padding:0 6px 8px;display:flex;flex-direction:column;gap:6px}
+.bcard{display:flex;gap:9px;align-items:flex-start;padding:7px;border-radius:7px;background:var(--bg);border:1px solid var(--line);cursor:pointer;min-width:0}
+.bcard:hover{border-color:var(--line2);box-shadow:var(--shadow-s)}
+.bcard.cur{outline:2px solid var(--accent)}
+.bcard .pic{width:54px;height:40px;aspect-ratio:auto;flex:none;border-radius:4px}
+.bcard h3{font:600 13px/1.3 var(--ui);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bcard.read h3{font-weight:400;color:var(--text2)}
+.bcard .meta{margin-top:2px}
+.bcard.dragging{opacity:.4}
+.col-more{color:var(--text3);font-size:12px;padding:4px 8px;text-align:left;border-radius:5px}
+.col-more:hover{background:var(--hover);color:var(--text)}
+
+/* timeline */
+.tl{padding:8px 20px 8px;max-width:920px}
+.tl-day{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px;padding-top:14px}
+.tl-day > h2{font:600 13px/1.4 var(--ui);color:var(--text);position:sticky;top:8px;align-self:start;text-align:right;padding-top:9px}
+.tl-day > h2 small{display:block;font-weight:400;color:var(--text3);font-size:12px}
+.tl-list{border-left:1px solid var(--line2);padding-left:16px;display:flex;flex-direction:column}
+.tl-item{display:flex;gap:12px;padding:8px;border-radius:8px;cursor:pointer;position:relative;min-width:0}
+.tl-item::before{content:"";position:absolute;left:-21px;top:22px;width:9px;height:1px;background:var(--line2)}
+.tl-item:hover{background:var(--bg2)}
+.tl-item.cur{outline:2px solid var(--accent)}
+.tl-item .pic{width:92px;height:58px;aspect-ratio:auto;flex:none;border-radius:5px}
+.tl-item h3{font:600 14px/1.3 var(--display)}
+.tl-item.read h3{font-weight:400;color:var(--text2)}
+.tl-item p{color:var(--text2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tl-item .time{width:54px;flex:none;color:var(--text3);font-size:12px;padding-top:2px;font-variant-numeric:tabular-nums}
+@container content (max-width:560px){.tl-day{grid-template-columns:1fr}.tl-day > h2{text-align:left;position:static}.tl-item .time{display:none}}
+
+/* pictures served by the app are images; the design drew them */
+.card.read .pic img{opacity:.6}
+.tbl td .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tbl td .thumb{background:var(--bg3)}
+.tbl tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tbl tbody tr.picked td{background:var(--accent-soft)}
+.bcard.picked,.tl-item.picked{outline:2px solid var(--accent)}
+.bcard:focus-visible,.tl-item:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* long lists: a part far from the window is an empty box (.far) until it comes near (views/clips/Layouts.tsx).
+   The page keeps the reader's place by the row at the top (views/clips/place.ts), because heights of parts
+   not yet drawn are a guess. */
+.cardparts > .cards{padding-top:0;padding-bottom:16px}
+.cardparts > .cards:first-child{padding-top:16px}
+.cardparts > .cards:last-child{padding-bottom:8px}
+.tl-part{display:flex;flex-direction:column}
+.tbl{table-layout:fixed}
+.tblhead{position:sticky;top:0;z-index:2;background:var(--bg)}
+/* the corner is cut with a clip path, which would also cut a ring outside the card */
+.card.clip:focus-visible,.card.clip.cur{outline-offset:-2px}

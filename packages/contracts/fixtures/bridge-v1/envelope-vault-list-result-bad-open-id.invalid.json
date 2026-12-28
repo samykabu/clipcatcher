@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "vault.list.result",
+  "payload": {
+    "requestId": "r",
+    "vaults": [],
+    "openVaultId": "3F2B8C1E-6A4D-4E9B-9C57-0D1E2F3A4B5C"
+  }
+}

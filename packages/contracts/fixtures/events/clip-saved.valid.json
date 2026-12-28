@@ -1,0 +1,15 @@
+{
+  "eventId": "evt-01JZ0040",
+  "type": "clip.saved",
+  "occurredAt": "2026-12-11T14:31:00+03:00",
+  "payload": {
+    "vaultId": "vault-default",
+    "itemId": "clip-01JZ0040",
+    "title": "Understanding Rust lifetimes",
+    "url": "https://example.com/blog/rust-lifetimes",
+    "category": "Programming",
+    "feedSource": "https://example.com/feed.xml",
+    "tags": ["rust", "programming"],
+    "captureMode": "article"
+  }
+}

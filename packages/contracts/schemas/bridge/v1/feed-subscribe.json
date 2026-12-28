@@ -1,0 +1,40 @@
+{
+  "title": "feed.subscribe request",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/feed-subscribe.json",
+  "$comment": "Extension -> hub: subscribe to a discovered/validated feed URL. Hub validates before making the subscription active. Re-sending the same requestId returns the prior outcome; subscribing an already-subscribed normalized URL returns the existing subscription id.",
+  "type": "object",
+  "required": ["requestId", "feedUrl"],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. A vault that is locked or not open takes the subscription into its encrypted inbox and answers feed.result with waiting: true."
+    },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "feedUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "$comment": "Absolute RSS/Atom feed URL, resolved against the page base by the extension."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "$comment": "Optional user-supplied display title override."
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "$comment": "Optional initial topic/classification hint for the classifier."
+    },
+    "pollIntervalMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1440,
+      "$comment": "Optional per-feed override of the hub default polling interval. Numeric JSON values with an integral value, including 1.0 and 1e0, are accepted as integer 1."
+    }
+  }
+}

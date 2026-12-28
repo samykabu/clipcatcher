@@ -1,0 +1,18 @@
+{
+  "protocolVersion": 1,
+  "type": "vault.list.result",
+  "payload": {
+    "requestId": "r",
+    "vaults": [
+      {
+        "vaultId": "9a7c5e31-2b4d-4f60-8e12-a1b2c3d4e5f6",
+        "name": "Company",
+        "open": false,
+        "encrypted": true,
+        "locked": true,
+        "available": true,
+        "waiting": 0
+      }
+    ]
+  }
+}

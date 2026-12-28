@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" font-family="Segoe UI, Arial, sans-serif"><rect width="720" height="400" fill="#fdf0d5"/>
+  <rect x="80" y="250" width="90" height="90" fill="#c1121f"/><rect x="230" y="190" width="90" height="150" fill="#c1121f"/>
+  <rect x="380" y="130" width="90" height="210" fill="#780000"/><rect x="530" y="60" width="90" height="280" fill="#003049"/>
+  <line x1="50" y1="340" x2="680" y2="340" stroke="#003049" stroke-width="4"/>
+  <text x="700" y="42" font-size="30" font-weight="700" fill="#003049" text-anchor="end" direction="rtl">AR-2 نمو المكتبة</text></svg>

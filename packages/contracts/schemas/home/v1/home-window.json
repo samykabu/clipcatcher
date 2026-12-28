@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-window.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "startMinute",
+    "endMinute"
+  ],
+  "properties": {
+    "startMinute": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "endMinute": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "startMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        },
+        "endMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        }
+      }
+    },
+    {
+      "properties": {
+        "startMinute": {
+          "type": "null"
+        },
+        "endMinute": {
+          "type": "null"
+        }
+      }
+    }
+  ],
+  "$comment": "The boundary also rejects equal integer endpoints."
+}

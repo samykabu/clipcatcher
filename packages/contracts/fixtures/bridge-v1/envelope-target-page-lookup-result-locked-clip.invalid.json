@@ -1,0 +1,17 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup.result",
+  "payload": {
+    "requestId": "r",
+    "clipCount": 1,
+    "complete": true,
+    "following": [],
+    "categories": [],
+    "locked": true,
+    "clip": {
+      "itemId": "bridge-1",
+      "title": "A page",
+      "filePath": "clips/A page.md"
+    }
+  }
+}

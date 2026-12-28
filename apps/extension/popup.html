@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=380" />
+    <title>ClipCatcher</title>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="popup">
+    <header class="x-h">
+      <div class="brand"><img src="icons/mark-small.svg" width="22" height="22" alt="" /> ClipCatcher</div>
+      <span id="conn" class="chip" hidden></span>
+      <button id="settings" type="button" class="ib" aria-label="Extension settings" title="Extension settings">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6H14M18 6H20M4 12H8M12 12H20M4 18H12M16 18H20 M16 4V8 M10 10V14 M14 16V20" /></svg>
+      </button>
+      <button id="open-app" type="button" class="ib" aria-label="Open ClipCatcher" title="Open ClipCatcher">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H20V11M20 4L10 14M9 5H4V20H19V15" /></svg>
+      </button>
+    </header>
+    <div id="feedline"></div>
+    <nav id="tabs" class="x-tabs" role="tablist" aria-label="Sections"></nav>
+    <main id="screen"></main>
+    <p id="live" class="unseen" role="status" aria-live="polite"></p>
+    <script type="module" src="dist/popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,162 @@
+/* The clip library and the clip page. Values are the design's (b-views.css, c2-feed.css); everything is
+   scoped to .lib, the root of these pages, so nothing here restyles the kit. */
+.lib .doc{flex:1;overflow:auto;min-height:0;container:doc/inline-size}
+.lib .reader{max-width:712px;margin:0 auto;padding:22px 36px 96px}
+@container doc (max-width:520px){.lib .reader{padding:16px 20px 72px}.reader .title{font-size:25px!important}}
+.lib .reader .kicker{display:flex;align-items:center;gap:8px;color:var(--text3);font-size:12px;margin-bottom:8px;flex-wrap:wrap}
+.lib .reader .title{font:600 31px/1.18 var(--read-head);letter-spacing:-.012em;text-wrap:balance;margin-bottom:14px}
+.lib .prose{font:18px/1.66 var(--read);color:var(--text)}
+.lib .prose p{margin:0 0 1.05em;hanging-punctuation:first}
+.lib .prose h2{font:600 22px/1.25 var(--read-head);margin:1.7em 0 .55em}
+.lib .prose blockquote{margin:1.5em 0;padding:16px 26px;background:var(--bg2);border-radius:10px;font-style:italic;font-size:21px;line-height:1.45;text-wrap:balance}
+.lib .prose ul{margin:0 0 1.1em;padding-left:1.25em;list-style:disc}
+.lib .prose ul li{margin:.25em 0;padding-inline-start:.2em}
+.lib .prose ul li::marker{color:var(--text3)}
+.lib .prose figure{margin:1.6em auto;text-align:center}
+.lib .prose figure .pic{border-radius:8px;max-width:560px;margin:0 auto}
+.lib .prose figcaption{font:12px/1.4 var(--ui);color:var(--text3);margin-top:8px}
+.lib .prose a.wl{color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.lib .prose code{font:15px var(--mono);background:var(--bg3);padding:1px 5px;border-radius:4px}
+.lib .reader[dir="rtl"] .title{font:700 29px/1.5 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:0}
+.lib .reader[dir="rtl"] .prose{font:19px/2 "Segoe UI Variable Text","Segoe UI",sans-serif}
+.lib .reader[dir="rtl"] .prose h2{font:700 22px/1.6 "Segoe UI Variable Display","Segoe UI",sans-serif}
+.lib .reader[dir="rtl"] .prose blockquote{font-style:normal;font-weight:600;line-height:1.8}
+.lib .endbar{display:flex;align-items:center;gap:10px;margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font:13px var(--ui);flex-wrap:wrap}
+.lib .endbar .nx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;flex:1;min-width:200px;text-align:start}
+.lib .endbar .nx:hover{background:var(--bg2)}
+.lib .endbar .nx small{color:var(--text3);font-size:12px}
+.lib .endbar .nx b{font:600 14px/1.3 var(--display)}
+.lib .reader .title{font-weight:700;margin-bottom:10px}
+.lib .reader .kicker{margin-bottom:16px;font-size:13px;gap:7px}
+.lib .prose figure{margin:1.500em 0}
+.lib .prose figure .pic{max-width:none;width:100%}
+.lib .prose figcaption{font:italic 13px/1.4 var(--read);text-align:start}
+.lib .reader[dir="rtl"] .prose figcaption{font:12.500px/1.6 "Segoe UI",sans-serif}
+.lib .doclinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 24px;margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font:13px/1.4 var(--ui);text-align:left}
+.lib .doclinks h3{display:flex;align-items:center;gap:6px;font:600 12px var(--ui);color:var(--text3);margin-bottom:4px}
+.lib .doclinks .linkrow{margin-left:-8px}
+.lib .doclinks p{font-size:12px;padding:4px 0}
+.lib .doclinks + .endbar{margin-top:20px}
+.lib .props{margin:0 0 20px;border:1px solid var(--line);border-radius:9px;font:13px/1.4 var(--ui);direction:ltr;text-align:left}
+.lib .props-h{display:flex;align-items:center;gap:6px;height:32px;padding:0 6px 0 8px;color:var(--text3);width:100%}
+.lib .props-h .sum{flex:1;min-width:0;display:flex;gap:8px;align-items:center;overflow:hidden;white-space:nowrap}
+.lib .props-h:hover{color:var(--text)}
+.lib .props-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;padding:2px 10px 8px;border-top:1px solid var(--line)}
+@container peek (max-width:520px){.lib .props-g{grid-template-columns:1fr}}
+@container doc (max-width:520px){.lib .props-g{grid-template-columns:1fr}}
+.lib .prop{display:flex;align-items:center;gap:8px;min-height:30px;min-width:0}
+.lib .prop .k{width:86px;flex:none;color:var(--text3);display:flex;align-items:center;gap:6px}
+.lib .prop .v{flex:1;min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--text)}
+.lib .prop .v button.pv{border-radius:4px;padding:1px 4px;margin-left:-4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib .prop .v button.pv:hover{background:var(--hover)}
+.lib .prop.wide{grid-column:1/-1}
+.lib .suggest{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--bg2);border-radius:0 0 9px 9px;flex-wrap:wrap}
+.lib .suggest .why{color:var(--text3);font-size:12px;flex:1;min-width:140px}
+
+/* ---------- what a clipped page holds beyond the design's sample: so it reads like the original ---------- */
+.lib .doc:focus{outline:0}
+.lib .prose{overflow-wrap:break-word}
+.lib .prose > :first-child{margin-top:0}
+.lib .prose h2,.lib .prose h3,.lib .prose h4,.lib .prose h5,.lib .prose h6{text-wrap:balance;scroll-margin-top:12px}
+.lib .prose h3{font:600 19px/1.3 var(--read-head);margin:1.5em 0 .5em}
+.lib .prose h4{font:600 17px/1.35 var(--read-head);margin:1.4em 0 .45em}
+.lib .prose h5,.lib .prose h6{font:600 15px/1.4 var(--ui);margin:1.3em 0 .4em;color:var(--text2)}
+.lib .prose a{color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lib .prose .wl{color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;font:inherit;text-align:inherit;display:inline;border-radius:3px}
+.lib .prose a:hover,.lib .prose .wl:hover{text-decoration-thickness:2px}
+.lib .prose ol{margin:0 0 1.1em;padding-inline-start:1.5em;list-style:decimal}
+.lib .prose ul{padding-left:0;padding-inline-start:1.6em}
+.lib .prose ol li{margin:.25em 0;padding-inline-start:.2em}
+.lib .prose li > p{margin:0 0 .4em}
+.lib .prose li > ul,.lib .prose li > ol{margin:.2em 0 .3em}
+.lib .prose ul.tasks{list-style:none;padding-inline-start:0}
+.lib .prose li.task{position:relative;padding-inline-start:28px}
+.lib .prose li.task > input{position:absolute;inset-inline-start:2px;top:.42em;width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.lib .prose li.task[data-done="true"]{color:var(--text3);text-decoration:line-through}
+.lib .prose blockquote > :last-child,.lib .prose .callout > :last-child{margin-bottom:0}
+.lib .prose blockquote p{margin-bottom:.6em}
+.lib .prose hr{border:0;border-top:1px solid var(--line2);margin:2em 20%}
+.lib .prose mark{background:var(--mark);color:var(--mark-text);padding:0 2px;border-radius:3px}
+.lib .prose del{color:var(--text3)}
+.lib .prose strong{font-weight:700}
+.lib .prose figure img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:8px;background:var(--bg3);opacity:var(--pic-dim)}
+.lib .prose p > img,.lib .prose li img{max-width:100%;height:auto;border-radius:6px;vertical-align:middle;opacity:var(--pic-dim)}
+.lib .prose figcaption{text-align:center}
+.lib .prose img.webpic{max-width:100%;height:auto;border-radius:6px;vertical-align:middle;opacity:var(--pic-dim)}
+.lib .prose img.webpic[data-alone]{display:block;margin:0 auto;border-radius:8px}
+.lib .prose img.webpic[data-alone][data-state="wait"]{width:100%;min-height:9em;background:var(--bg2)}
+.lib .prose .caption{font:italic 13px/1.4 var(--read);color:var(--text3);text-align:center;margin-top:-.6em}
+.lib .prose .nopic{display:inline-flex;align-items:center;gap:6px;font:13px/1.4 var(--ui);color:var(--text3);background:var(--bg2);border:1px dashed var(--line2);border-radius:6px;padding:3px 9px}
+.lib .prose p.nopic{display:flex;width:max-content;max-width:100%;margin-bottom:1.05em}
+.lib .codeblock{margin:1.4em 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--bg2);direction:ltr}
+.lib .code-h{display:flex;align-items:center;justify-content:space-between;height:30px;padding:0 6px 0 12px;font:12px var(--ui);color:var(--text3);border-bottom:1px solid var(--line)}
+.lib .code-h button{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:5px;color:var(--text2)}
+.lib .code-h button:hover{background:var(--hover);color:var(--text)}
+.lib .codeblock pre{margin:0;padding:12px 14px;overflow:auto;font:14px/1.55 var(--mono);color:var(--text);tab-size:2;white-space:pre;text-align:left}
+.lib .codeblock pre code{font:inherit;background:none;padding:0;border-radius:0}
+.lib .codeblock pre:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lib .tablewrap{margin:1.4em 0;overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+.lib .tablewrap:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lib .tablewrap table{border-collapse:collapse;width:100%;font:14.5px/1.45 var(--ui)}
+.lib .tablewrap th,.lib .tablewrap td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.lib .tablewrap th{background:var(--bg2);font-weight:600;color:var(--text);white-space:nowrap}
+.lib .tablewrap tr:last-child td{border-bottom:0}
+.lib .tablewrap td + td,.lib .tablewrap th + th{border-inline-start:1px solid var(--line)}
+.lib .callout{margin:1.3em 0;padding:12px 16px;border-radius:10px;background:var(--accent-soft)}
+.lib .callout[data-kind="warning"]{background:var(--warn-soft)}
+.lib .callout[data-kind="note"]{background:var(--bg2);border-inline-start:3px solid var(--line2)}
+.lib .callout-title{font:600 14px var(--ui);margin-bottom:4px}
+.lib .reader[dir="rtl"] .prose h3,.lib .reader[dir="rtl"] .prose h4{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif;line-height:1.6}
+.lib .reader[dir="rtl"] .prose em,.lib .reader[dir="rtl"] .prose .caption{font-style:normal}
+.lib .reader .title{overflow-wrap:break-word}
+.lib .doclinks h3 .muted{font-weight:400}
+.lib .doclinks.side{display:block;margin:0;padding:0;border:0}
+.lib .doclinks.side > div + div{margin-top:10px}
+.lib .doclinks.side .linkrow{margin-left:0}
+.lib .doclinks .linkrow{text-align:start}
+.lib .endbar kbd{margin:0 2px}
+
+/* properties as fields, while editing */
+.lib .props .pin{height:24px;padding:0 6px;font-size:13px;flex:1;min-width:0;border:1px solid transparent;background:none;border-radius:5px;color:var(--text)}
+.lib .props .pin:hover{border-color:var(--line2)}
+.lib .props .pin:focus{border-color:var(--accent);background:var(--bg);outline:2px solid var(--accent-soft)}
+.lib .props .pin::placeholder{color:var(--text3)}
+.lib .props .tagin{flex:0 1 130px}
+.lib .props .tag.rm{display:inline-flex;align-items:center;gap:3px}
+.lib .props .tag.rm button{width:14px;height:14px;display:grid;place-items:center;border-radius:50%;margin-right:-3px}
+.lib .props .tag.rm button:hover{background:var(--press)}
+.lib .props button.tag:hover{filter:brightness(.96)}
+.lib .props .prop .v .mono{font:12px var(--mono)}
+.lib .props .suggest > svg{color:var(--text3)}
+.lib .edit-head{padding-bottom:0;max-width:none;margin:0;padding:22px 0 6px}
+.lib .edit-head .title-in{display:block;width:100%;border:0;background:none;resize:none;overflow:hidden;color:var(--text);padding:0;font:700 31px/1.18 var(--read-head);letter-spacing:-.012em;margin-bottom:14px}
+.lib .edit-head .title-in:focus{outline:0}
+.lib .edit-head .title-in::placeholder{color:var(--text3)}
+.lib .edit-head[dir="rtl"] .title-in{font:700 29px/1.5 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:0}
+.lib.editing{min-height:0}
+.lib.editing > .banner{flex:none}
+
+/* the side panel of a clip */
+.lib .atts,.atts{display:grid;gap:8px;padding:0 8px}
+.atts figure{margin:0}
+.atts img{display:block;width:100%;border-radius:6px;background:var(--bg3)}
+.atts figcaption{font-size:12px;color:var(--text3);margin-top:3px;overflow-wrap:anywhere}
+
+/* other notes */
+.lib .others{max-width:720px;margin:0 auto;padding:18px 20px 40px}
+.lib .others > p{margin-bottom:10px}
+.lib .others .lrow{height:auto;padding:7px 10px}
+.lib .others .tt b{display:block;font-weight:600}
+.lib .others .tt small{display:block;color:var(--text3);font-size:12px}
+.lib .fsearch{flex:0 1 200px;min-width:120px;height:26px}
+.lib .base-f .chip svg{opacity:.7}
+.lib .link{color:var(--accent-text);text-decoration:underline}
+@media print{.lib .props,.lib .doclinks,.lib .endbar{display:none}}
+
+.folder-gate{display:flex;flex:1;min-height:0;overflow:auto;padding:20px}
+.folder-gate>section{margin:auto;width:min(100%,380px);align-items:stretch;text-align:center;gap:14px}
+.lib .folder-gate>section{padding:24px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.folder-gate form{text-align:start}
+.folder-symbol{margin:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--bg2)}
+.folder-gate h2{font-size:20px}
+.folder-gate p{line-height:1.5}

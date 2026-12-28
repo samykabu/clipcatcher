@@ -1,0 +1,10 @@
+{
+  "protocolVersion": 1,
+  "type": "app.open",
+  "payload": {
+    "requestId": "r",
+    "view": "clip",
+    "itemId": "bridge-1",
+    "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c"
+  }
+}

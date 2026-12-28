@@ -1,0 +1,20 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup.result",
+  "payload": {
+    "requestId": "r",
+    "clipCount": 1,
+    "complete": true,
+    "following": [],
+    "categories": [
+      "AI"
+    ],
+    "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c",
+    "clip": {
+      "itemId": "bridge-1",
+      "title": "A page",
+      "filePath": "clips/AI/A page.md"
+    },
+    "suggestedCategory": "AI"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "protocolVersion": 1,
+  "type": "error",
+  "payload": {
+    "requestId": null,
+    "error": {
+      "code": "invalid_request",
+      "message": "frame could not be parsed as JSON; no request id existed"
+    }
+  }
+}

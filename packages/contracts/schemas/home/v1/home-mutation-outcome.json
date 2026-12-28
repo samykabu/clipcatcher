@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-mutation-outcome.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mutationId",
+    "outcome"
+  ],
+  "properties": {
+    "mutationId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 64,
+      "minLength": 1
+    },
+    "outcome": {
+      "enum": [
+        "committed",
+        "rolled_back"
+      ]
+    },
+    "openReceipt": {
+      "type": "string",
+      "x-maxUtf8Bytes": 64,
+      "minLength": 1
+    },
+    "document": {
+      "$ref": "clip-document.json"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "#/$defs/terminalFields"
+    }
+  ],
+  "$defs": {
+    "terminalFields": {
+      "oneOf": [
+        {
+          "properties": {
+            "outcome": {
+              "const": "committed"
+            }
+          },
+          "required": [
+            "openReceipt",
+            "document"
+          ]
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "openReceipt"
+                ]
+              },
+              {
+                "required": [
+                  "document"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

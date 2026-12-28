@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup.result",
+  "payload": {
+    "requestId": "r",
+    "clipCount": 2,
+    "complete": true,
+    "following": [],
+    "categories": [],
+    "locked": true
+  }
+}

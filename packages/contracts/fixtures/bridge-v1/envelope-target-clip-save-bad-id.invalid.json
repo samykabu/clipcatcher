@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.save",
+  "payload": {
+    "requestId": "r",
+    "mode": "page",
+    "title": "A page",
+    "url": "https://example.org/a",
+    "capturedAt": "2026-12-25T10:00:00+03:00",
+    "markdown": "# A page",
+    "vaultId": "3F2B8C1E-6A4D-4E9B-9C57-0D1E2F3A4B5C"
+  }
+}

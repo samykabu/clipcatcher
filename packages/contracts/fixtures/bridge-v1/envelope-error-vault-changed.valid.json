@@ -1,0 +1,12 @@
+{
+  "protocolVersion": 1,
+  "type": "error",
+  "payload": {
+    "requestId": "r",
+    "error": {
+      "code": "vault_changed",
+      "message": "Another vault is open now.",
+      "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c"
+    }
+  }
+}

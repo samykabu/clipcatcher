@@ -1,0 +1,14 @@
+{
+  "unset": {
+    "window_start_minute": null,
+    "window_end_minute": null
+  },
+  "overnight": {
+    "window_start_minute": 1435,
+    "window_end_minute": 5
+  },
+  "no_fit": {
+    "window_start_minute": 1439,
+    "window_end_minute": 0
+  }
+}

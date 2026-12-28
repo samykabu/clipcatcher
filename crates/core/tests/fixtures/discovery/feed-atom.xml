@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Direct Atom Feed</title>
+  <id>urn:uuid:6ea6c5E1-de45-4e5b-9b0d-6f4a2f4a1234</id>
+  <updated>2026-12-12T10:00:00Z</updated>
+  <entry>
+    <title>Atom post</title>
+    <id>urn:uuid:11111111-2222-3333-4444-555555555555</id>
+    <link href="https://example.com/atom-post"/>
+    <updated>2026-12-12T10:00:00Z</updated>
+  </entry>
+</feed>

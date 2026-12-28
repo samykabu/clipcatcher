@@ -1,0 +1,8 @@
+{
+  "pluginId": "dev.example.minimal",
+  "publisher": "Example",
+  "version": "1.0.0",
+  "apiRange": ">=1.0.0 <2.0.0",
+  "entryPoint": "dist/index.js",
+  "capabilities": ["events.clip.saved"]
+}

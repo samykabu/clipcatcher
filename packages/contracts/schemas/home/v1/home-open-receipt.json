@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-open-receipt.json",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "batchToken",
+        "mutationId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-maxUtf8Bytes": 4096
+        },
+        "batchToken": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        },
+        "mutationId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip",
+        "openReceipt"
+      ],
+      "properties": {
+        "clip": {
+          "$ref": "clip-document.json"
+        },
+        "openReceipt": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        }
+      }
+    },
+    "redeem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "itemId",
+        "openReceipt",
+        "mutationId"
+      ],
+      "properties": {
+        "kind": {
+          "const": "clip"
+        },
+        "itemId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 4096
+        },
+        "openReceipt": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        },
+        "mutationId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 64,
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

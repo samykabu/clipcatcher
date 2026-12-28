@@ -1,0 +1,22 @@
+[package]
+name = "wasi-probe"
+version = "0.1.0"
+edition = "2021"
+description = "F11 test fixture: imports a WASI function to prove the sandbox denies unsandboxed I/O. NOT shipped."
+
+[package.metadata]
+# Standalone fixture; built to wasm32-unknown-unknown separately.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+# Link WASI so the module imports wasi_snapshot_preview1 functions. The
+# sandbox does NOT link WASI, so instantiating this module must fail (the
+# import cannot be resolved) — that failure IS the denial (SC-005).
+[dependencies]
+# No runtime deps; we declare the WASI import manually via #[link wasm_import].
+
+[profile.release]
+opt-level = "z"
+lto = true

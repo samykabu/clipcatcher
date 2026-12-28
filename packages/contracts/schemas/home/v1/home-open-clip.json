@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-open-clip.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clipId",
+    "document",
+    "mutationId"
+  ],
+  "properties": {
+    "clipId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 4096
+    },
+    "document": {
+      "$ref": "clip-document.json"
+    },
+    "mutationId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 64,
+      "minLength": 1
+    }
+  }
+}

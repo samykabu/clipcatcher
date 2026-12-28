@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "app.open",
+  "payload": {
+    "requestId": "r",
+    "view": "clip",
+    "itemId": "bridge-1"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.count",
+  "payload": {
+    "requestId": "r",
+    "feedUrl": "https://example.org/feed.xml"
+  }
+}

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What fsync really costs: write-ahead logging in a small embedded store | Tidewater Engineering</title>
+<meta name="description" content="We measured every way of making a write durable in our embedded store. Group commit won, but not for the reason we expected.">
+<meta name="author" content="Mara Lindqvist">
+<meta property="og:site_name" content="Tidewater Engineering">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What fsync really costs: write-ahead logging in a small embedded store">
+<meta property="og:image" content="fig-latency.png">
+<meta property="article:published_time" content="2026-03-14T09:30:00+01:00">
+<link rel="alternate" type="application/rss+xml" title="Tidewater Engineering" href="feed.xml">
+<style>
+  :root { --ink: #1b1f24; --soft: #5b6570; --line: #d9dee3; --brand: #0b3954; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.65 Georgia, "Times New Roman", serif; color: var(--ink); background: #fbfbf9; }
+  a { color: #0a58a6; }
+  .site-header { background: var(--brand); color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 24px; font-family: "Segoe UI", Arial, sans-serif; }
+  .site-header a { color: #fff; text-decoration: none; }
+  .main-nav ul { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; font-size: 15px; }
+  .breadcrumbs { font: 13px "Segoe UI", Arial, sans-serif; color: var(--soft); padding: 10px 24px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; max-width: 1180px; margin: 0 auto; padding: 0 24px 60px; }
+  .post h1 { font-size: 38px; line-height: 1.2; margin: 18px 0 8px; }
+  .post h2 { font-size: 27px; margin: 42px 0 10px; }
+  .post h3 { font-size: 21px; margin: 30px 0 8px; }
+  .post h4 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+  .byline { display: flex; align-items: center; gap: 10px; font: 14px "Segoe UI", Arial, sans-serif; color: var(--soft); }
+  .byline img { border-radius: 50%; }
+  pre { background: #10151b; color: #e6edf3; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font: 14px/1.5 Consolas, "Cascadia Mono", monospace; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; }
+  p code, li code, td code { background: #eceff2; padding: 1px 5px; border-radius: 3px; }
+  .tok-kw { color: #ff7b72; } .tok-ty { color: #79c0ff; } .tok-cm { color: #8b949e; font-style: italic; } .tok-st { color: #a5d6ff; }
+  table { border-collapse: collapse; width: 100%; font: 15px "Segoe UI", Arial, sans-serif; margin: 18px 0; }
+  caption { caption-side: bottom; color: var(--soft); font-size: 13px; padding-top: 6px; text-align: left; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  blockquote { margin: 22px 0; padding: 4px 20px; border-left: 4px solid var(--brand); color: #333; font-style: italic; }
+  blockquote footer { font-style: normal; font-size: 15px; color: var(--soft); }
+  figure { margin: 26px 0; } figure img { max-width: 100%; height: auto; display: block; }
+  figcaption { font: 14px "Segoe UI", Arial, sans-serif; color: var(--soft); margin-top: 6px; }
+  .inline-pic { height: 1.6em; vertical-align: middle; }
+  .footnotes { font-size: 15px; color: #333; }
+  .sidebar { font: 15px "Segoe UI", Arial, sans-serif; padding-top: 30px; }
+  .sidebar section { border: 1px solid var(--line); background: #fff; padding: 14px 16px; margin-bottom: 20px; border-radius: 6px; }
+  .share-bar { display: flex; gap: 8px; margin: 18px 0; font: 13px "Segoe UI", Arial, sans-serif; }
+  .share-bar a { border: 1px solid var(--line); padding: 4px 10px; border-radius: 14px; text-decoration: none; }
+  .comments { max-width: 1180px; margin: 0 auto; padding: 0 24px 40px; font: 15px "Segoe UI", Arial, sans-serif; }
+  .comment { border-top: 1px solid var(--line); padding: 12px 0; }
+  .cookie-banner { position: fixed; left: 0; right: 0; bottom: 0; background: #1b1f24; color: #fff; padding: 14px 24px; font: 14px "Segoe UI", Arial, sans-serif; display: flex; gap: 16px; align-items: center; z-index: 10; }
+  .site-footer { background: #eceff2; color: var(--soft); padding: 26px 24px 90px; font: 13px "Segoe UI", Arial, sans-serif; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+</style>
+</head>
+<body class="post-template">
+<a class="sr-only" href="#content">Skip to main content</a>
+
+<header class="site-header">
+  <a class="brand" href="/"><img src="logo.svg" alt="Tidewater Engineering" width="180" height="40"></a>
+  <nav class="main-nav" aria-label="Primary">
+    <ul>
+      <li><a href="/archive/">Postmortems archive</a></li>
+      <li><a href="/storage/">Storage internals</a></li>
+      <li><a href="/talks/">Talks and slides</a></li>
+      <li><a href="/careers/">We are hiring SREs</a></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="breadcrumbs">Home › Storage internals › Durability</div>
+
+<div class="layout">
+<main id="content">
+<article class="post" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-header">
+    <h1 itemprop="headline">What fsync really costs: write-ahead logging in a small embedded store</h1>
+    <div class="byline">
+      <img class="avatar" src="avatar-mara.png" alt="Mara Lindqvist" width="48" height="48">
+      <span>By <a rel="author" href="/authors/mara-lindqvist/">Mara Lindqvist</a></span>
+      <time datetime="2026-03-14T09:30:00+01:00">March 14, 2026</time>
+      <span>14 min read</span>
+    </div>
+  </header>
+
+  <div class="share-bar" aria-label="Share">
+    <a href="https://social.example/share?u=wal">Share on Fediverse</a>
+    <a href="mailto:?subject=What%20fsync%20really%20costs">Email this post</a>
+  </div>
+
+  <div class="post-body" itemprop="articleBody">
+    <p>Last autumn a customer sent us a database file that would not open. The machine had lost power in the middle of a write, and our store, which at the time updated its pages <em>in place</em>, was left with half of an index node on disk. We rebuilt the file by hand, apologised, and spent the next four months replacing in-place updates with a <strong>write-ahead log</strong>. This post is the long version of what we learned, including the part where our first design was <del>twice as fast</del> not actually durable.</p>
+
+    <p>If you only have a minute: a single <code>fsync()</code> on a consumer SSD costs between 0.4 and 9 milliseconds, the cost is almost independent of how many bytes you wrote, and therefore the only thing that matters is <em>how many commits share one flush</em>. Everything else in this article is detail in service of that sentence.</p>
+
+    <h2 id="why-a-log">Why a log at all</h2>
+
+    <p>A store that overwrites pages in place has to get several separate writes onto disk <strong>atomically</strong>, and disks do not offer that. A log turns the problem around: every change is first appended to one file, flushed, and only then applied to the pages. After a crash the pages may be stale or torn, but the log says exactly what should have happened, so recovery replays it. The idea is older than most of us; the ARIES paper<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">[1]</a></sup> gave it its modern shape in 1992, and SQLite's WAL mode<sup id="fnref-2"><a href="#fn-2" class="footnote-ref">[2]</a></sup> made it something you can read in an afternoon.</p>
+
+    <p>We keep the log in a ring of fixed-size segments <img class="inline-pic" src="badge-wal.png" alt="WAL segment badge"> so that old segments can be recycled without asking the file system for new blocks. The store calls <code>wal_append(&amp;record)</code> for every mutation and <code>wal_sync()</code> at commit; nothing else in the code base is allowed to touch the log file.</p>
+
+    <p><a href="ring-large.png" title="Open the full-size diagram"><img src="ring-diagram.svg" alt="Ring of eight log segments with the write head at segment three" width="640" height="360"></a></p>
+
+    <h2 id="record-format">The record format</h2>
+
+    <p>Each record is a small header followed by the payload. We settled on a fixed 24-byte header after two rewrites; the fields are little-endian and the struct is never transmuted, only encoded field by field.</p>
+
+<pre><code class="language-rust"><span class="tok-cm">/// One entry of the write-ahead log. `len` counts payload bytes only.</span>
+#[derive(Debug, Clone, PartialEq)]
+<span class="tok-kw">pub struct</span> <span class="tok-ty">Record</span>&lt;'a&gt; {
+    <span class="tok-kw">pub</span> lsn: <span class="tok-ty">u64</span>,
+    <span class="tok-kw">pub</span> txn: <span class="tok-ty">u64</span>,
+    <span class="tok-kw">pub</span> kind: <span class="tok-ty">RecordKind</span>,
+    <span class="tok-kw">pub</span> payload: &amp;'a [<span class="tok-ty">u8</span>],
+}
+
+<span class="tok-kw">impl</span>&lt;'a&gt; <span class="tok-ty">Record</span>&lt;'a&gt; {
+    <span class="tok-kw">pub fn</span> encode(&amp;self, out: &amp;<span class="tok-kw">mut</span> Vec&lt;u8&gt;) -&gt; Result&lt;usize, WalError&gt; {
+        <span class="tok-kw">let</span> len = u32::try_from(self.payload.len()).map_err(|_| WalError::TooLarge)?;
+        out.extend_from_slice(&amp;self.lsn.to_le_bytes());
+        out.extend_from_slice(&amp;self.txn.to_le_bytes());
+        out.extend_from_slice(&amp;[self.kind <span class="tok-kw">as</span> u8, 0, 0, 0]);
+        out.extend_from_slice(&amp;len.to_le_bytes());
+        out.extend_from_slice(self.payload);
+        <span class="tok-kw">let</span> crc = crc32c::crc32c(&amp;out[out.len() - (HEADER_LEN + len <span class="tok-kw">as</span> usize)..]);
+        out.extend_from_slice(&amp;crc.to_le_bytes());
+        Ok(HEADER_LEN + len <span class="tok-kw">as</span> usize + 4)
+    }
+}
+</code></pre>
+
+    <h3 id="checksums">Checksums</h3>
+
+    <p>The checksum covers the header <em>and</em> the payload. Our first version covered only the payload, which meant a flipped bit in <code>len</code> could make the reader skip into the middle of the next record and happily find a valid-looking header there. Use CRC-32C rather than plain CRC-32: every x86 CPU since 2008 and every ARMv8 core computes it in hardware, and in our tests it ran at about 11 GB/s.</p>
+
+    <h3 id="torn-writes">Torn writes</h3>
+
+    <p>A record that straddles two disk sectors can be half written. The reader therefore treats the <em>first</em> record with a bad checksum as the end of the log, and never as corruption, provided that it lies in the last segment. A bad checksum anywhere else is a real error and stops recovery with <code>WalError::Corrupt { segment, offset }</code>.</p>
+
+    <blockquote>
+      <p>The log is the database. Everything else is a cache of the log that happens to be convenient to query.</p>
+      <footer>— <cite>Idris Okonkwo-Bauer</cite>, in the design review for segment recycling</footer>
+    </blockquote>
+
+    <h2 id="group-commit">Group commit</h2>
+
+    <p>With one flush per commit the store managed 212 commits per second on our reference laptop, no matter how small the transactions were. Group commit lets several transactions append their records and then wait for <strong>one shared flush</strong>. The leader is whichever thread arrives first; it sleeps for a short window, flushes once, and wakes everybody whose records made it in.</p>
+
+    <h3 id="batch-window">Choosing the batch window</h3>
+
+    <p>The window is the one knob users will ask about, so it is a setting. The defaults below are what we ship:</p>
+
+<pre><code class="language-toml"># tidewater.toml
+[wal]
+segment_bytes = 16_777_216      # 16 MiB
+sync_mode = "group"             # "always" | "group" | "interval" | "never"
+group_window_us = 800
+max_group_bytes = 1_048_576
+
+[wal.recycle]
+keep_segments = 4
+preallocate = true
+</code></pre>
+
+    <h4 id="timers">A note on timers</h4>
+
+    <p>On Windows the default timer resolution is 15.6 ms, which turns an 800 µs window into a 16 ms one. We spin for windows below one millisecond and call <code>CreateWaitableTimerExW</code> with <code>CREATE_WAITABLE_TIMER_HIGH_RESOLUTION</code> above that.</p>
+
+    <h2 id="measurements">Measurements</h2>
+
+    <p>All numbers are from the same machine: a 2024 laptop with an NVMe drive that honours flushes, 16 writer threads, 200-byte records, ten runs of sixty seconds each. We reproduced them with the script below; the long line is deliberate, it is exactly what we ran.</p>
+
+<pre><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+
+for mode in always group interval never; do
+  ./target/release/walbench --mode "$mode" --threads 16 --record-bytes 200 --duration 60s --runs 10 --segment-bytes $((16 * 1024 * 1024)) --group-window-us 800 --fsync-probe /sys/block/nvme0n1/queue/write_cache --output "results/$(date +%Y%m%d)-${mode}.jsonl" 2&gt;&amp;1 | tee -a "logs/walbench-${mode}.log"
+done
+
+jq -s 'map(select(.phase == "steady")) | group_by(.mode)[] | {mode: .[0].mode, ops: (map(.ops_per_s) | add / length), p99_ms: (map(.p99_us) | max / 1000)}' results/*.jsonl
+</code></pre>
+
+    <figure class="wide">
+      <img src="fig-latency.png" alt="Bar chart of p99 commit latency for the four sync modes" width="960" height="540">
+      <figcaption>Figure 1. p99 commit latency by sync mode; shorter bars are better. Group commit sits between “always” and “interval”.</figcaption>
+    </figure>
+
+    <table class="results">
+      <caption>Table 1. Median of ten runs, 16 writer threads.</caption>
+      <thead>
+        <tr><th>Sync mode</th><th>Batch window</th><th class="num" align="right">Commits/s</th><th class="num" align="right">p99 latency (ms)</th><th>Survives power loss</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>always</code></td><td>none</td><td class="num" align="right">212</td><td class="num" align="right">9.84</td><td>yes</td></tr>
+        <tr><td><code>group</code></td><td>200 µs</td><td class="num" align="right">2,960</td><td class="num" align="right">6.10</td><td>yes</td></tr>
+        <tr><td><code>group</code></td><td>800 µs</td><td class="num" align="right">11,480</td><td class="num" align="right">5.31</td><td>yes</td></tr>
+        <tr><td><code>group</code></td><td>5 ms</td><td class="num" align="right">14,075</td><td class="num" align="right">11.92</td><td>yes</td></tr>
+        <tr><td><code>interval</code></td><td>100 ms</td><td class="num" align="right">187,300</td><td class="num" align="right">0.42</td><td>last 100 ms lost</td></tr>
+        <tr><td><code>never</code></td><td>—</td><td class="num" align="right">201,650</td><td class="num" align="right">0.38</td><td>no</td></tr>
+      </tbody>
+    </table>
+
+    <p>Two things surprised us. First, widening the window from 800 µs to 5 ms bought only 23% more throughput while more than doubling tail latency. Second, <code>interval</code> mode is barely slower than <code>never</code>, which is why so many databases quietly default to it.</p>
+
+    <hr>
+
+    <h2 id="recovery">Recovery</h2>
+
+    <p>Recovery runs every time the store is opened, whether or not the last shutdown was clean. It is short enough to describe completely:</p>
+
+    <ol>
+      <li>Read the checkpoint record from the superblock to find the oldest segment that is still needed.</li>
+      <li>Scan forward, verifying every checksum, and build the table of transactions:
+        <ul>
+          <li>a transaction with a <code>Commit</code> record is a winner;</li>
+          <li>one without is a loser, and its records are skipped:
+            <ul>
+              <li>losers never touched the pages, so there is nothing to undo;</li>
+              <li>their space is reclaimed at the next checkpoint.</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>Replay the winners in log order. Replaying is idempotent because each page stores the LSN of the last record applied to it.</li>
+      <li>Truncate the log after the last valid record and flush the directory entry.</li>
+      <li>Write a fresh checkpoint, then accept connections.</li>
+    </ol>
+
+    <p>The whole loop fits in one screen. The status page shows its progress with a template like this one, which we include because it bit us: the ampersand in the query string has to be escaped, and the comparison inside the attribute does not.</p>
+
+<pre><code class="language-html">&lt;template id="recovery-row"&gt;
+  &lt;tr class="seg" data-state="replaying"&gt;
+    &lt;td&gt;&lt;a href="/debug/wal?segment=7&amp;amp;verbose=1"&gt;segment 7&lt;/a&gt;&lt;/td&gt;
+    &lt;td title="lsn &lt; 4096 &amp;&amp; lsn &gt;= 1024"&gt;1,024 – 4,095&lt;/td&gt;
+    &lt;td&gt;&lt;progress max="100" value="62"&gt;62 %&lt;/progress&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/template&gt;
+&lt;script&gt;if (a &lt; b &amp;&amp; c &gt; d) console.log("R&amp;D says: \"done\"");&lt;/script&gt;
+</code></pre>
+
+    <p>During a replay the log prints one line per segment. Nothing clever, and no language to highlight:</p>
+
+<pre>wal: checkpoint lsn=88213 oldest_segment=5
+wal: scan segment=5 records=41872 ok
+wal: scan segment=6 records=40119 ok
+wal: scan segment=7 records=1210 torn_tail=1 (*expected* after power loss)
+wal: replay winners=3184 losers=2 pages_touched=911
+wal: ready in 142 ms
+</pre>
+
+    <h2 id="differently">What we would do differently</h2>
+
+    <p>We would write the recovery test harness <strong><em>before</em></strong> the log, not after. The harness kills the process at a random byte offset of every write and reopens the store; it found eleven bugs in its first week, and all of them had been in the code for months. We documented the harness for contributors in the README, and the snippet shows how a failing seed is reported:</p>
+
+<pre><code class="language-markdown">## Reproducing a crash test
+
+Run the seed that failed, with tracing:
+
+```sh
+cargo test -p wal --test crash -- --seed 0x5EED_CAFE --nocapture
+```
+
+*Never* edit `tests/crash/corpus/` by hand; add seeds with `just add_seed`.
+</code></pre>
+
+    <p>We would also stop pretending that <code>sync_mode = "never"</code> is a legitimate setting for anything but benchmarks. It stays in the code for tests, and the documentation now says so in the first sentence.</p>
+
+    <p>The code is in the <a href="https://code.tidewater.example/store/tree/main/wal">wal directory of the store repository</a>, and the benchmark results are published as <a href="https://code.tidewater.example/store/blob/main/bench/RESULTS.md">RESULTS.md</a> next to it. Corrections are welcome.</p>
+
+    <section class="footnotes" aria-label="Footnotes">
+      <h2 id="notes">Notes</h2>
+      <ol>
+        <li id="fn-1">C. Mohan et al., <a href="https://papers.example/aries-1992.pdf">ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking</a>, ACM TODS 17(1), 1992. <a href="#fnref-1" class="footnote-back" aria-label="Back to text">↩</a></li>
+        <li id="fn-2">The SQLite documentation on <a href="https://sqlite.example/wal.html">write-ahead logging</a> is still the best short introduction. <a href="#fnref-2" class="footnote-back" aria-label="Back to text">↩</a></li>
+      </ol>
+    </section>
+  </div>
+
+  <footer class="post-footer">
+    <p class="tags">Filed under: <a href="/tags/durability/">durability</a>, <a href="/tags/rust/">rust</a>, <a href="/tags/benchmarks/">benchmarks</a></p>
+    <div class="author-box">
+      <strong>About the author</strong>
+      <p>Mara Lindqvist leads the storage team at Tidewater and collects broken hard drives.</p>
+    </div>
+  </footer>
+</article>
+</main>
+
+<aside class="sidebar" aria-label="Sidebar">
+  <section class="newsletter-signup">
+    <h3>The Tidewater Dispatch</h3>
+    <p>One email a month about storage engines. No tracking pixels, ever.</p>
+    <form action="/subscribe" method="post">
+      <label for="nl-email">Email address</label>
+      <input id="nl-email" type="email" name="email" placeholder="you@example.com">
+      <button type="submit">Sign me up</button>
+    </form>
+  </section>
+  <section class="related-posts">
+    <h3>Related posts</h3>
+    <ul>
+      <li><a href="/2026/01/btree-splits/"><img src="related-thumb.png" alt="" width="320" height="180">B-tree page splits without tears</a></li>
+      <li><a href="/2025/11/mmap-considered/">Why we removed mmap from the read path</a></li>
+      <li><a href="/2025/09/fuzzing-file-formats/">Fuzzing a file format for 40 CPU-years</a></li>
+    </ul>
+  </section>
+  <section class="sponsor promo">
+    <a href="https://conf.example/storagecon"><img src="promo-conference.png" alt="StorageCon 2026: early-bird tickets" width="300" height="250"></a>
+    <p>Advertisement: StorageCon 2026, early-bird tickets until April.</p>
+  </section>
+</aside>
+</div>
+
+<section class="comments" id="comments">
+  <h2>14 comments</h2>
+  <div class="comment">
+    <p class="comment-meta"><strong>quorum_quentin</strong> · 2 days ago</p>
+    <p>Did you try O_DSYNC instead of calling fsync yourself? On my box it halves the syscalls.</p>
+  </div>
+  <div class="comment">
+    <p class="comment-meta"><strong>Priya V.</strong> · 1 day ago</p>
+    <p>Great write-up, but your laptop NVMe almost certainly lies about flushes unless you disabled the volatile cache.</p>
+  </div>
+  <form class="comment-form" action="/comments" method="post">
+    <textarea name="body" placeholder="Join the discussion"></textarea>
+    <button type="submit">Post comment</button>
+  </form>
+</section>
+
+<footer class="site-footer">
+  <p>© 2026 Tidewater Systems GmbH. All rights reserved.</p>
+  <p><a href="/privacy/">Privacy policy</a> · <a href="/imprint/">Imprint</a> · <a href="/feed.xml">RSS feed</a></p>
+</footer>
+
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie consent">
+  <p>We use cookies to remember your theme and to count page views. No third parties.</p>
+  <button type="button" id="cookie-ok">Accept all cookies</button>
+  <a href="/privacy/#cookies">Manage preferences</a>
+</div>
+
+<script>
+  document.getElementById('cookie-ok').addEventListener('click', function () {
+    document.getElementById('cookie-banner').remove();
+  });
+</script>
+</body>
+</html>

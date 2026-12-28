@@ -1,0 +1,969 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/classifier/v2/commands.json",
+  "title": "Classifier v2 command and event contracts",
+  "$defs": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_input",
+            "clip_unavailable",
+            "category_unavailable",
+            "subscription_unavailable",
+            "revision_conflict",
+            "stale_assignment",
+            "read_only",
+            "storage_failure",
+            "timeout",
+            "entry_unavailable",
+            "contract_error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^\\u0000]+$"
+        }
+      }
+    },
+    "evidenceChanged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceRevision"
+      ],
+      "properties": {
+        "evidenceRevision": {
+          "$ref": "#/$defs/evidenceRevision"
+        }
+      }
+    },
+    "evidenceRevision": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,18})$",
+      "x-sqliteGeneration": true
+    },
+    "stampedSuggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selection",
+        "evidenceRevision",
+        "suggestion"
+      ],
+      "properties": {
+        "selection": {
+          "$ref": "https://clipperfeed.dev/schemas/classifier/v1/clip-selection.json"
+        },
+        "evidenceRevision": {
+          "$ref": "#/$defs/evidenceRevision"
+        },
+        "suggestion": {
+          "allOf": [
+            {
+              "$ref": "https://clipperfeed.dev/schemas/classifier/v1/classifier-suggestion.json"
+            },
+            {
+              "properties": {
+                "clipPath": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "pattern": "^[^\\u0000]+$"
+                },
+                "category": {
+                  "properties": {
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "evidenceBasis": {
+                      "properties": {
+                        "clipLabelCount": {
+                          "type": "integer",
+                          "minimum": 3,
+                          "maximum": 9007199254740991
+                        },
+                        "feedTopicCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "editOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "evidenceSync"
+      ],
+      "properties": {
+        "revision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size_bytes",
+            "modified_ms",
+            "content_hash"
+          ],
+          "properties": {
+            "size_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "modified_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "content_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "evidenceSync": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "const": "synced"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "warning"
+              ],
+              "properties": {
+                "status": {
+                  "const": "pending"
+                },
+                "warning": {
+                  "$ref": "#/$defs/error"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "confirmedEdit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "evidenceSync",
+            "label"
+          ],
+          "properties": {
+            "revision": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "size_bytes",
+                "modified_ms",
+                "content_hash"
+              ],
+              "properties": {
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "modified_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            "evidenceSync": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "const": "synced"
+                }
+              }
+            },
+            "label": {
+              "allOf": [
+                {
+                  "$ref": "https://clipperfeed.dev/schemas/classifier/v1/confirmed-label.json"
+                },
+                {
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "categoryId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                    },
+                    "clipPath": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "pattern": "^[^\\u0000]+$"
+                    },
+                    "confirmedAt": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "revision",
+            "evidenceSync",
+            "label"
+          ],
+          "properties": {
+            "revision": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "size_bytes",
+                "modified_ms",
+                "content_hash"
+              ],
+              "properties": {
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "modified_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            "evidenceSync": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "warning"
+              ],
+              "properties": {
+                "status": {
+                  "const": "pending"
+                },
+                "warning": {
+                  "$ref": "#/$defs/error"
+                }
+              }
+            },
+            "label": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "rssSave": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subscriptionId",
+        "entryId",
+        "intent"
+      ],
+      "properties": {
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "entryId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "intent": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "save"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "token"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "copy"
+                },
+                "token": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "rssSaved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clipId",
+        "relativePath"
+      ],
+      "properties": {
+        "clipId": {
+          "type": "string",
+          "pattern": "^rss-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "^[^\\u0000]+$"
+        }
+      }
+    },
+    "classifier_list_categories_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "classifier_list_categories_result": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://clipperfeed.dev/schemas/classifier/v1/category.json"
+          },
+          {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "name": {
+                "x-trimmed": true
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        ]
+      }
+    },
+    "classifier_create_category_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\u0000]+$",
+              "x-trimmed": true
+            }
+          }
+        }
+      }
+    },
+    "classifier_create_category_result": {
+      "allOf": [
+        {
+          "$ref": "https://clipperfeed.dev/schemas/classifier/v1/category.json"
+        },
+        {
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "name": {
+              "x-trimmed": true
+            },
+            "createdAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "classifier_rename_category_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\u0000]+$",
+              "x-trimmed": true
+            }
+          }
+        }
+      }
+    },
+    "classifier_rename_category_result": {
+      "allOf": [
+        {
+          "$ref": "https://clipperfeed.dev/schemas/classifier/v1/category.json"
+        },
+        {
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "name": {
+              "x-trimmed": true
+            },
+            "createdAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "classifier_delete_category_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      }
+    },
+    "classifier_delete_category_result": {
+      "type": "null"
+    },
+    "classifier_set_clip_label_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selection",
+            "categoryId"
+          ],
+          "properties": {
+            "selection": {
+              "$ref": "https://clipperfeed.dev/schemas/classifier/v1/clip-selection.json"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      }
+    },
+    "classifier_set_clip_label_result": {
+      "$ref": "#/$defs/confirmedEdit"
+    },
+    "classifier_remove_clip_label_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selection"
+          ],
+          "properties": {
+            "selection": {
+              "$ref": "https://clipperfeed.dev/schemas/classifier/v1/clip-selection.json"
+            }
+          }
+        }
+      }
+    },
+    "classifier_remove_clip_label_result": {
+      "$ref": "#/$defs/editOutcome"
+    },
+    "classifier_list_feed_topics_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "classifier_list_feed_topics_result": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "https://clipperfeed.dev/schemas/classifier/v1/feed-topic.json"
+          },
+          {
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "subscriptionId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "categoryId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              "createdAt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            }
+          }
+        ]
+      },
+      "x-uniqueClassifierSubscriptions": true
+    },
+    "classifier_set_feed_topic_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subscriptionId",
+            "categoryId",
+            "expectedAssignmentId"
+          ],
+          "properties": {
+            "subscriptionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "expectedAssignmentId": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "classifier_set_feed_topic_result": {
+      "allOf": [
+        {
+          "$ref": "https://clipperfeed.dev/schemas/classifier/v1/feed-topic.json"
+        },
+        {
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "subscriptionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "categoryId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "createdAt": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ]
+    },
+    "classifier_remove_feed_topic_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subscriptionId",
+            "expectedAssignmentId"
+          ],
+          "properties": {
+            "subscriptionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            "expectedAssignmentId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        }
+      }
+    },
+    "classifier_remove_feed_topic_result": {
+      "type": "null"
+    },
+    "classifier_classify_clip_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selection"
+          ],
+          "properties": {
+            "selection": {
+              "$ref": "https://clipperfeed.dev/schemas/classifier/v1/clip-selection.json"
+            }
+          }
+        }
+      }
+    },
+    "classifier_classify_clip_result": {
+      "$ref": "#/$defs/stampedSuggestion"
+    },
+    "classifier_get_suggestion_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "selection"
+          ],
+          "properties": {
+            "selection": {
+              "$ref": "https://clipperfeed.dev/schemas/classifier/v1/clip-selection.json"
+            }
+          }
+        }
+      }
+    },
+    "classifier_get_suggestion_result": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/stampedSuggestion"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "classifier_get_settings_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "classifier_get_settings_result": {
+      "$ref": "https://clipperfeed.dev/schemas/classifier/v1/classifier-settings.json"
+    },
+    "classifier_set_activity_retention_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "classifier_set_activity_retention_result": {
+      "$ref": "https://clipperfeed.dev/schemas/classifier/v1/classifier-settings.json"
+    },
+    "classifier_clear_activity_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "classifier_clear_activity_result": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "classifier_reset_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "input"
+      ],
+      "properties": {
+        "version": {
+          "const": 2
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {}
+        }
+      }
+    },
+    "classifier_reset_result": {
+      "type": "null"
+    }
+  }
+}

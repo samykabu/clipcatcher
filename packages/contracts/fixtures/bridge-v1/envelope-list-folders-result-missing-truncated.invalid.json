@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "listFolders.result",
+  "payload": {
+    "requestId": "r",
+    "folders": [],
+    "clips": 0
+  }
+}

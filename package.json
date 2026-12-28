@@ -1,0 +1,25 @@
+{
+  "name": "clipperfeed",
+  "version": "0.2.2",
+  "private": true,
+  "description": "ClipCatcher — local-first RSS reader and web clipper.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "contracts:validate": "node packages/contracts/scripts/validate.mjs && node packages/contracts/scripts/verify-ts-bindings.mjs",
+    "e2e:screens": "pwsh -NoProfile -File e2e/probe/run.ps1 -Screens",
+    "e2e": "pwsh -NoProfile -File e2e/probe/run.ps1"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  },
+  "allowScripts": {
+    "@playwright/test@1.60.0": true,
+    "esbuild": false
+  }
+}

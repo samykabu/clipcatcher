@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "listDestinations",
+  "payload": {
+    "requestId": "r",
+    "vaultId": 7
+  }
+}

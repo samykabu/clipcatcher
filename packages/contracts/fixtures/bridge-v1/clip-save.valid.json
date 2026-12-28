@@ -1,0 +1,12 @@
+{
+  "requestId": "req-01JZ0010",
+  "mode": "article",
+  "title": "Understanding Rust lifetimes",
+  "url": "https://example.com/blog/rust-lifetimes",
+  "capturedAt": "2026-12-11T14:30:00+03:00",
+  "markdown": "# Understanding Rust lifetimes\n\nLifetimes ensure references are valid...",
+  "tags": ["rust", "programming"],
+  "category": "Programming",
+  "feedSource": "https://example.com/feed.xml",
+  "targetFolder": "AI"
+}

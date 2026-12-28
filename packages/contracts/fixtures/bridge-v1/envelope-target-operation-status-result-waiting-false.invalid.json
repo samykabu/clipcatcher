@@ -1,0 +1,16 @@
+{
+  "protocolVersion": 1,
+  "type": "operationStatus.result",
+  "payload": {
+    "requestId": "q",
+    "opId": "r",
+    "state": "done",
+    "result": {
+      "type": "feed.result",
+      "requestId": "r",
+      "ok": true,
+      "subscriptionId": "r",
+      "waiting": false
+    }
+  }
+}

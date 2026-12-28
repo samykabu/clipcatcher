@@ -1,0 +1,109 @@
+{
+  "pluginId": "dev.clipperfeed.clip-to-pdf",
+  "publisher": "ClipCatcher",
+  "version": "1.1.0",
+  "apiRange": ">=1.3.0 <2.0.0",
+  "entryPoint": "clip_to_pdf.wasm",
+  "displayName": "Clip to PDF",
+  "description": "Combine clips in one PDF. ClipCatcher creates the file and saves it where you choose.",
+  "capabilities": [
+    "jobs.clips.read",
+    "jobs.document.write",
+    "ui.folder.action"
+  ],
+  "commands": [
+    {
+      "name": "save-pdf",
+      "description": "Combine the chosen clips in one PDF",
+      "title": "Save as PDF",
+      "output": "pdf",
+      "preview": "pdf",
+      "options": [
+        "title",
+        "paper",
+        "cover",
+        "contents",
+        "pictures",
+        "sourceAddress",
+        "newPage"
+      ],
+      "input": "clips"
+    }
+  ],
+  "folderActions": [
+    {
+      "command": "save-pdf",
+      "label": "Save as PDF",
+      "output": "pdf"
+    }
+  ],
+  "category": "export",
+  "options": [
+    {
+      "type": "text",
+      "key": "title",
+      "label": "Title",
+      "maxLength": 256
+    },
+    {
+      "type": "choice",
+      "key": "paper",
+      "label": "Paper",
+      "default": "A4",
+      "remember": true,
+      "choices": [
+        {
+          "label": "A4",
+          "value": "A4"
+        },
+        {
+          "label": "Letter",
+          "value": "Letter"
+        }
+      ]
+    },
+    {
+      "type": "toggle",
+      "key": "cover",
+      "label": "Cover",
+      "default": true,
+      "remember": true
+    },
+    {
+      "type": "toggle",
+      "key": "contents",
+      "label": "Contents",
+      "default": true,
+      "remember": true
+    },
+    {
+      "type": "toggle",
+      "key": "pictures",
+      "label": "Pictures",
+      "default": true,
+      "remember": true
+    },
+    {
+      "type": "toggle",
+      "key": "sourceAddress",
+      "label": "Source address",
+      "default": true,
+      "remember": true
+    },
+    {
+      "type": "toggle",
+      "key": "newPage",
+      "label": "Start each clip on a new page",
+      "default": true,
+      "remember": true
+    }
+  ],
+  "previews": [
+    {
+      "id": "pdf",
+      "format": "html",
+      "shape": "page",
+      "paper": true
+    }
+  ]
+}

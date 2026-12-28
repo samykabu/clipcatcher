@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "listFolders",
+  "payload": {
+    "requestId": "r",
+    "vaultId": ""
+  }
+}

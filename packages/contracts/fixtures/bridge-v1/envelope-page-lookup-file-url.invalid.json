@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup",
+  "payload": {
+    "requestId": "r",
+    "url": "file:///C:/secret.txt"
+  }
+}

@@ -1,0 +1,1018 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.count.result",
+  "payload": {
+    "requestId": "r",
+    "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c",
+    "locked": false,
+    "feeds": 300,
+    "unread": 7,
+    "items": [
+      {
+        "subscriptionId": "sub-0",
+        "title": "Feed 0",
+        "unread": 0
+      },
+      {
+        "subscriptionId": "sub-1",
+        "title": "Feed 1",
+        "unread": 1
+      },
+      {
+        "subscriptionId": "sub-2",
+        "title": "Feed 2",
+        "unread": 2
+      },
+      {
+        "subscriptionId": "sub-3",
+        "title": "Feed 3",
+        "unread": 3
+      },
+      {
+        "subscriptionId": "sub-4",
+        "title": "Feed 4",
+        "unread": 4
+      },
+      {
+        "subscriptionId": "sub-5",
+        "title": "Feed 5",
+        "unread": 5
+      },
+      {
+        "subscriptionId": "sub-6",
+        "title": "Feed 6",
+        "unread": 6
+      },
+      {
+        "subscriptionId": "sub-7",
+        "title": "Feed 7",
+        "unread": 7
+      },
+      {
+        "subscriptionId": "sub-8",
+        "title": "Feed 8",
+        "unread": 8
+      },
+      {
+        "subscriptionId": "sub-9",
+        "title": "Feed 9",
+        "unread": 9
+      },
+      {
+        "subscriptionId": "sub-10",
+        "title": "Feed 10",
+        "unread": 10
+      },
+      {
+        "subscriptionId": "sub-11",
+        "title": "Feed 11",
+        "unread": 11
+      },
+      {
+        "subscriptionId": "sub-12",
+        "title": "Feed 12",
+        "unread": 12
+      },
+      {
+        "subscriptionId": "sub-13",
+        "title": "Feed 13",
+        "unread": 13
+      },
+      {
+        "subscriptionId": "sub-14",
+        "title": "Feed 14",
+        "unread": 14
+      },
+      {
+        "subscriptionId": "sub-15",
+        "title": "Feed 15",
+        "unread": 15
+      },
+      {
+        "subscriptionId": "sub-16",
+        "title": "Feed 16",
+        "unread": 16
+      },
+      {
+        "subscriptionId": "sub-17",
+        "title": "Feed 17",
+        "unread": 17
+      },
+      {
+        "subscriptionId": "sub-18",
+        "title": "Feed 18",
+        "unread": 18
+      },
+      {
+        "subscriptionId": "sub-19",
+        "title": "Feed 19",
+        "unread": 19
+      },
+      {
+        "subscriptionId": "sub-20",
+        "title": "Feed 20",
+        "unread": 20
+      },
+      {
+        "subscriptionId": "sub-21",
+        "title": "Feed 21",
+        "unread": 21
+      },
+      {
+        "subscriptionId": "sub-22",
+        "title": "Feed 22",
+        "unread": 22
+      },
+      {
+        "subscriptionId": "sub-23",
+        "title": "Feed 23",
+        "unread": 23
+      },
+      {
+        "subscriptionId": "sub-24",
+        "title": "Feed 24",
+        "unread": 24
+      },
+      {
+        "subscriptionId": "sub-25",
+        "title": "Feed 25",
+        "unread": 25
+      },
+      {
+        "subscriptionId": "sub-26",
+        "title": "Feed 26",
+        "unread": 26
+      },
+      {
+        "subscriptionId": "sub-27",
+        "title": "Feed 27",
+        "unread": 27
+      },
+      {
+        "subscriptionId": "sub-28",
+        "title": "Feed 28",
+        "unread": 28
+      },
+      {
+        "subscriptionId": "sub-29",
+        "title": "Feed 29",
+        "unread": 29
+      },
+      {
+        "subscriptionId": "sub-30",
+        "title": "Feed 30",
+        "unread": 30
+      },
+      {
+        "subscriptionId": "sub-31",
+        "title": "Feed 31",
+        "unread": 31
+      },
+      {
+        "subscriptionId": "sub-32",
+        "title": "Feed 32",
+        "unread": 32
+      },
+      {
+        "subscriptionId": "sub-33",
+        "title": "Feed 33",
+        "unread": 33
+      },
+      {
+        "subscriptionId": "sub-34",
+        "title": "Feed 34",
+        "unread": 34
+      },
+      {
+        "subscriptionId": "sub-35",
+        "title": "Feed 35",
+        "unread": 35
+      },
+      {
+        "subscriptionId": "sub-36",
+        "title": "Feed 36",
+        "unread": 36
+      },
+      {
+        "subscriptionId": "sub-37",
+        "title": "Feed 37",
+        "unread": 37
+      },
+      {
+        "subscriptionId": "sub-38",
+        "title": "Feed 38",
+        "unread": 38
+      },
+      {
+        "subscriptionId": "sub-39",
+        "title": "Feed 39",
+        "unread": 39
+      },
+      {
+        "subscriptionId": "sub-40",
+        "title": "Feed 40",
+        "unread": 40
+      },
+      {
+        "subscriptionId": "sub-41",
+        "title": "Feed 41",
+        "unread": 41
+      },
+      {
+        "subscriptionId": "sub-42",
+        "title": "Feed 42",
+        "unread": 42
+      },
+      {
+        "subscriptionId": "sub-43",
+        "title": "Feed 43",
+        "unread": 43
+      },
+      {
+        "subscriptionId": "sub-44",
+        "title": "Feed 44",
+        "unread": 44
+      },
+      {
+        "subscriptionId": "sub-45",
+        "title": "Feed 45",
+        "unread": 45
+      },
+      {
+        "subscriptionId": "sub-46",
+        "title": "Feed 46",
+        "unread": 46
+      },
+      {
+        "subscriptionId": "sub-47",
+        "title": "Feed 47",
+        "unread": 47
+      },
+      {
+        "subscriptionId": "sub-48",
+        "title": "Feed 48",
+        "unread": 48
+      },
+      {
+        "subscriptionId": "sub-49",
+        "title": "Feed 49",
+        "unread": 49
+      },
+      {
+        "subscriptionId": "sub-50",
+        "title": "Feed 50",
+        "unread": 50
+      },
+      {
+        "subscriptionId": "sub-51",
+        "title": "Feed 51",
+        "unread": 51
+      },
+      {
+        "subscriptionId": "sub-52",
+        "title": "Feed 52",
+        "unread": 52
+      },
+      {
+        "subscriptionId": "sub-53",
+        "title": "Feed 53",
+        "unread": 53
+      },
+      {
+        "subscriptionId": "sub-54",
+        "title": "Feed 54",
+        "unread": 54
+      },
+      {
+        "subscriptionId": "sub-55",
+        "title": "Feed 55",
+        "unread": 55
+      },
+      {
+        "subscriptionId": "sub-56",
+        "title": "Feed 56",
+        "unread": 56
+      },
+      {
+        "subscriptionId": "sub-57",
+        "title": "Feed 57",
+        "unread": 57
+      },
+      {
+        "subscriptionId": "sub-58",
+        "title": "Feed 58",
+        "unread": 58
+      },
+      {
+        "subscriptionId": "sub-59",
+        "title": "Feed 59",
+        "unread": 59
+      },
+      {
+        "subscriptionId": "sub-60",
+        "title": "Feed 60",
+        "unread": 60
+      },
+      {
+        "subscriptionId": "sub-61",
+        "title": "Feed 61",
+        "unread": 61
+      },
+      {
+        "subscriptionId": "sub-62",
+        "title": "Feed 62",
+        "unread": 62
+      },
+      {
+        "subscriptionId": "sub-63",
+        "title": "Feed 63",
+        "unread": 63
+      },
+      {
+        "subscriptionId": "sub-64",
+        "title": "Feed 64",
+        "unread": 64
+      },
+      {
+        "subscriptionId": "sub-65",
+        "title": "Feed 65",
+        "unread": 65
+      },
+      {
+        "subscriptionId": "sub-66",
+        "title": "Feed 66",
+        "unread": 66
+      },
+      {
+        "subscriptionId": "sub-67",
+        "title": "Feed 67",
+        "unread": 67
+      },
+      {
+        "subscriptionId": "sub-68",
+        "title": "Feed 68",
+        "unread": 68
+      },
+      {
+        "subscriptionId": "sub-69",
+        "title": "Feed 69",
+        "unread": 69
+      },
+      {
+        "subscriptionId": "sub-70",
+        "title": "Feed 70",
+        "unread": 70
+      },
+      {
+        "subscriptionId": "sub-71",
+        "title": "Feed 71",
+        "unread": 71
+      },
+      {
+        "subscriptionId": "sub-72",
+        "title": "Feed 72",
+        "unread": 72
+      },
+      {
+        "subscriptionId": "sub-73",
+        "title": "Feed 73",
+        "unread": 73
+      },
+      {
+        "subscriptionId": "sub-74",
+        "title": "Feed 74",
+        "unread": 74
+      },
+      {
+        "subscriptionId": "sub-75",
+        "title": "Feed 75",
+        "unread": 75
+      },
+      {
+        "subscriptionId": "sub-76",
+        "title": "Feed 76",
+        "unread": 76
+      },
+      {
+        "subscriptionId": "sub-77",
+        "title": "Feed 77",
+        "unread": 77
+      },
+      {
+        "subscriptionId": "sub-78",
+        "title": "Feed 78",
+        "unread": 78
+      },
+      {
+        "subscriptionId": "sub-79",
+        "title": "Feed 79",
+        "unread": 79
+      },
+      {
+        "subscriptionId": "sub-80",
+        "title": "Feed 80",
+        "unread": 80
+      },
+      {
+        "subscriptionId": "sub-81",
+        "title": "Feed 81",
+        "unread": 81
+      },
+      {
+        "subscriptionId": "sub-82",
+        "title": "Feed 82",
+        "unread": 82
+      },
+      {
+        "subscriptionId": "sub-83",
+        "title": "Feed 83",
+        "unread": 83
+      },
+      {
+        "subscriptionId": "sub-84",
+        "title": "Feed 84",
+        "unread": 84
+      },
+      {
+        "subscriptionId": "sub-85",
+        "title": "Feed 85",
+        "unread": 85
+      },
+      {
+        "subscriptionId": "sub-86",
+        "title": "Feed 86",
+        "unread": 86
+      },
+      {
+        "subscriptionId": "sub-87",
+        "title": "Feed 87",
+        "unread": 87
+      },
+      {
+        "subscriptionId": "sub-88",
+        "title": "Feed 88",
+        "unread": 88
+      },
+      {
+        "subscriptionId": "sub-89",
+        "title": "Feed 89",
+        "unread": 89
+      },
+      {
+        "subscriptionId": "sub-90",
+        "title": "Feed 90",
+        "unread": 90
+      },
+      {
+        "subscriptionId": "sub-91",
+        "title": "Feed 91",
+        "unread": 91
+      },
+      {
+        "subscriptionId": "sub-92",
+        "title": "Feed 92",
+        "unread": 92
+      },
+      {
+        "subscriptionId": "sub-93",
+        "title": "Feed 93",
+        "unread": 93
+      },
+      {
+        "subscriptionId": "sub-94",
+        "title": "Feed 94",
+        "unread": 94
+      },
+      {
+        "subscriptionId": "sub-95",
+        "title": "Feed 95",
+        "unread": 95
+      },
+      {
+        "subscriptionId": "sub-96",
+        "title": "Feed 96",
+        "unread": 96
+      },
+      {
+        "subscriptionId": "sub-97",
+        "title": "Feed 97",
+        "unread": 97
+      },
+      {
+        "subscriptionId": "sub-98",
+        "title": "Feed 98",
+        "unread": 98
+      },
+      {
+        "subscriptionId": "sub-99",
+        "title": "Feed 99",
+        "unread": 99
+      },
+      {
+        "subscriptionId": "sub-100",
+        "title": "Feed 100",
+        "unread": 100
+      },
+      {
+        "subscriptionId": "sub-101",
+        "title": "Feed 101",
+        "unread": 101
+      },
+      {
+        "subscriptionId": "sub-102",
+        "title": "Feed 102",
+        "unread": 102
+      },
+      {
+        "subscriptionId": "sub-103",
+        "title": "Feed 103",
+        "unread": 103
+      },
+      {
+        "subscriptionId": "sub-104",
+        "title": "Feed 104",
+        "unread": 104
+      },
+      {
+        "subscriptionId": "sub-105",
+        "title": "Feed 105",
+        "unread": 105
+      },
+      {
+        "subscriptionId": "sub-106",
+        "title": "Feed 106",
+        "unread": 106
+      },
+      {
+        "subscriptionId": "sub-107",
+        "title": "Feed 107",
+        "unread": 107
+      },
+      {
+        "subscriptionId": "sub-108",
+        "title": "Feed 108",
+        "unread": 108
+      },
+      {
+        "subscriptionId": "sub-109",
+        "title": "Feed 109",
+        "unread": 109
+      },
+      {
+        "subscriptionId": "sub-110",
+        "title": "Feed 110",
+        "unread": 110
+      },
+      {
+        "subscriptionId": "sub-111",
+        "title": "Feed 111",
+        "unread": 111
+      },
+      {
+        "subscriptionId": "sub-112",
+        "title": "Feed 112",
+        "unread": 112
+      },
+      {
+        "subscriptionId": "sub-113",
+        "title": "Feed 113",
+        "unread": 113
+      },
+      {
+        "subscriptionId": "sub-114",
+        "title": "Feed 114",
+        "unread": 114
+      },
+      {
+        "subscriptionId": "sub-115",
+        "title": "Feed 115",
+        "unread": 115
+      },
+      {
+        "subscriptionId": "sub-116",
+        "title": "Feed 116",
+        "unread": 116
+      },
+      {
+        "subscriptionId": "sub-117",
+        "title": "Feed 117",
+        "unread": 117
+      },
+      {
+        "subscriptionId": "sub-118",
+        "title": "Feed 118",
+        "unread": 118
+      },
+      {
+        "subscriptionId": "sub-119",
+        "title": "Feed 119",
+        "unread": 119
+      },
+      {
+        "subscriptionId": "sub-120",
+        "title": "Feed 120",
+        "unread": 120
+      },
+      {
+        "subscriptionId": "sub-121",
+        "title": "Feed 121",
+        "unread": 121
+      },
+      {
+        "subscriptionId": "sub-122",
+        "title": "Feed 122",
+        "unread": 122
+      },
+      {
+        "subscriptionId": "sub-123",
+        "title": "Feed 123",
+        "unread": 123
+      },
+      {
+        "subscriptionId": "sub-124",
+        "title": "Feed 124",
+        "unread": 124
+      },
+      {
+        "subscriptionId": "sub-125",
+        "title": "Feed 125",
+        "unread": 125
+      },
+      {
+        "subscriptionId": "sub-126",
+        "title": "Feed 126",
+        "unread": 126
+      },
+      {
+        "subscriptionId": "sub-127",
+        "title": "Feed 127",
+        "unread": 127
+      },
+      {
+        "subscriptionId": "sub-128",
+        "title": "Feed 128",
+        "unread": 128
+      },
+      {
+        "subscriptionId": "sub-129",
+        "title": "Feed 129",
+        "unread": 129
+      },
+      {
+        "subscriptionId": "sub-130",
+        "title": "Feed 130",
+        "unread": 130
+      },
+      {
+        "subscriptionId": "sub-131",
+        "title": "Feed 131",
+        "unread": 131
+      },
+      {
+        "subscriptionId": "sub-132",
+        "title": "Feed 132",
+        "unread": 132
+      },
+      {
+        "subscriptionId": "sub-133",
+        "title": "Feed 133",
+        "unread": 133
+      },
+      {
+        "subscriptionId": "sub-134",
+        "title": "Feed 134",
+        "unread": 134
+      },
+      {
+        "subscriptionId": "sub-135",
+        "title": "Feed 135",
+        "unread": 135
+      },
+      {
+        "subscriptionId": "sub-136",
+        "title": "Feed 136",
+        "unread": 136
+      },
+      {
+        "subscriptionId": "sub-137",
+        "title": "Feed 137",
+        "unread": 137
+      },
+      {
+        "subscriptionId": "sub-138",
+        "title": "Feed 138",
+        "unread": 138
+      },
+      {
+        "subscriptionId": "sub-139",
+        "title": "Feed 139",
+        "unread": 139
+      },
+      {
+        "subscriptionId": "sub-140",
+        "title": "Feed 140",
+        "unread": 140
+      },
+      {
+        "subscriptionId": "sub-141",
+        "title": "Feed 141",
+        "unread": 141
+      },
+      {
+        "subscriptionId": "sub-142",
+        "title": "Feed 142",
+        "unread": 142
+      },
+      {
+        "subscriptionId": "sub-143",
+        "title": "Feed 143",
+        "unread": 143
+      },
+      {
+        "subscriptionId": "sub-144",
+        "title": "Feed 144",
+        "unread": 144
+      },
+      {
+        "subscriptionId": "sub-145",
+        "title": "Feed 145",
+        "unread": 145
+      },
+      {
+        "subscriptionId": "sub-146",
+        "title": "Feed 146",
+        "unread": 146
+      },
+      {
+        "subscriptionId": "sub-147",
+        "title": "Feed 147",
+        "unread": 147
+      },
+      {
+        "subscriptionId": "sub-148",
+        "title": "Feed 148",
+        "unread": 148
+      },
+      {
+        "subscriptionId": "sub-149",
+        "title": "Feed 149",
+        "unread": 149
+      },
+      {
+        "subscriptionId": "sub-150",
+        "title": "Feed 150",
+        "unread": 150
+      },
+      {
+        "subscriptionId": "sub-151",
+        "title": "Feed 151",
+        "unread": 151
+      },
+      {
+        "subscriptionId": "sub-152",
+        "title": "Feed 152",
+        "unread": 152
+      },
+      {
+        "subscriptionId": "sub-153",
+        "title": "Feed 153",
+        "unread": 153
+      },
+      {
+        "subscriptionId": "sub-154",
+        "title": "Feed 154",
+        "unread": 154
+      },
+      {
+        "subscriptionId": "sub-155",
+        "title": "Feed 155",
+        "unread": 155
+      },
+      {
+        "subscriptionId": "sub-156",
+        "title": "Feed 156",
+        "unread": 156
+      },
+      {
+        "subscriptionId": "sub-157",
+        "title": "Feed 157",
+        "unread": 157
+      },
+      {
+        "subscriptionId": "sub-158",
+        "title": "Feed 158",
+        "unread": 158
+      },
+      {
+        "subscriptionId": "sub-159",
+        "title": "Feed 159",
+        "unread": 159
+      },
+      {
+        "subscriptionId": "sub-160",
+        "title": "Feed 160",
+        "unread": 160
+      },
+      {
+        "subscriptionId": "sub-161",
+        "title": "Feed 161",
+        "unread": 161
+      },
+      {
+        "subscriptionId": "sub-162",
+        "title": "Feed 162",
+        "unread": 162
+      },
+      {
+        "subscriptionId": "sub-163",
+        "title": "Feed 163",
+        "unread": 163
+      },
+      {
+        "subscriptionId": "sub-164",
+        "title": "Feed 164",
+        "unread": 164
+      },
+      {
+        "subscriptionId": "sub-165",
+        "title": "Feed 165",
+        "unread": 165
+      },
+      {
+        "subscriptionId": "sub-166",
+        "title": "Feed 166",
+        "unread": 166
+      },
+      {
+        "subscriptionId": "sub-167",
+        "title": "Feed 167",
+        "unread": 167
+      },
+      {
+        "subscriptionId": "sub-168",
+        "title": "Feed 168",
+        "unread": 168
+      },
+      {
+        "subscriptionId": "sub-169",
+        "title": "Feed 169",
+        "unread": 169
+      },
+      {
+        "subscriptionId": "sub-170",
+        "title": "Feed 170",
+        "unread": 170
+      },
+      {
+        "subscriptionId": "sub-171",
+        "title": "Feed 171",
+        "unread": 171
+      },
+      {
+        "subscriptionId": "sub-172",
+        "title": "Feed 172",
+        "unread": 172
+      },
+      {
+        "subscriptionId": "sub-173",
+        "title": "Feed 173",
+        "unread": 173
+      },
+      {
+        "subscriptionId": "sub-174",
+        "title": "Feed 174",
+        "unread": 174
+      },
+      {
+        "subscriptionId": "sub-175",
+        "title": "Feed 175",
+        "unread": 175
+      },
+      {
+        "subscriptionId": "sub-176",
+        "title": "Feed 176",
+        "unread": 176
+      },
+      {
+        "subscriptionId": "sub-177",
+        "title": "Feed 177",
+        "unread": 177
+      },
+      {
+        "subscriptionId": "sub-178",
+        "title": "Feed 178",
+        "unread": 178
+      },
+      {
+        "subscriptionId": "sub-179",
+        "title": "Feed 179",
+        "unread": 179
+      },
+      {
+        "subscriptionId": "sub-180",
+        "title": "Feed 180",
+        "unread": 180
+      },
+      {
+        "subscriptionId": "sub-181",
+        "title": "Feed 181",
+        "unread": 181
+      },
+      {
+        "subscriptionId": "sub-182",
+        "title": "Feed 182",
+        "unread": 182
+      },
+      {
+        "subscriptionId": "sub-183",
+        "title": "Feed 183",
+        "unread": 183
+      },
+      {
+        "subscriptionId": "sub-184",
+        "title": "Feed 184",
+        "unread": 184
+      },
+      {
+        "subscriptionId": "sub-185",
+        "title": "Feed 185",
+        "unread": 185
+      },
+      {
+        "subscriptionId": "sub-186",
+        "title": "Feed 186",
+        "unread": 186
+      },
+      {
+        "subscriptionId": "sub-187",
+        "title": "Feed 187",
+        "unread": 187
+      },
+      {
+        "subscriptionId": "sub-188",
+        "title": "Feed 188",
+        "unread": 188
+      },
+      {
+        "subscriptionId": "sub-189",
+        "title": "Feed 189",
+        "unread": 189
+      },
+      {
+        "subscriptionId": "sub-190",
+        "title": "Feed 190",
+        "unread": 190
+      },
+      {
+        "subscriptionId": "sub-191",
+        "title": "Feed 191",
+        "unread": 191
+      },
+      {
+        "subscriptionId": "sub-192",
+        "title": "Feed 192",
+        "unread": 192
+      },
+      {
+        "subscriptionId": "sub-193",
+        "title": "Feed 193",
+        "unread": 193
+      },
+      {
+        "subscriptionId": "sub-194",
+        "title": "Feed 194",
+        "unread": 194
+      },
+      {
+        "subscriptionId": "sub-195",
+        "title": "Feed 195",
+        "unread": 195
+      },
+      {
+        "subscriptionId": "sub-196",
+        "title": "Feed 196",
+        "unread": 196
+      },
+      {
+        "subscriptionId": "sub-197",
+        "title": "Feed 197",
+        "unread": 197
+      },
+      {
+        "subscriptionId": "sub-198",
+        "title": "Feed 198",
+        "unread": 198
+      },
+      {
+        "subscriptionId": "sub-199",
+        "title": "Feed 199",
+        "unread": 199
+      },
+      {
+        "subscriptionId": "sub-200",
+        "title": "Feed 200",
+        "unread": 200
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Test RSS Feed</title>
+    <link>http://example.com/</link>
+    <description>A test RSS 2.0 feed</description>
+    <item>
+      <title>First Post</title>
+      <link>http://example.com/posts/1</link>
+      <description>First post description</description>
+      <guid isPermaLink="false">urn:uuid:11111111-1111-1111-1111-111111111111</guid>
+      <pubDate>Mon, 06 Sep 2026 16:20:00 +0000</pubDate>
+      <author>author@example.com (Author One)</author>
+    </item>
+    <item>
+      <title>Second Post</title>
+      <link>http://example.com/posts/2</link>
+      <guid isPermaLink="true">http://example.com/posts/2</guid>
+      <pubDate>Tue, 07 Sep 2026 10:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Third Post No GUID</title>
+      <link>http://example.com/posts/3</link>
+      <description>Third post with no GUID, should fall back to permalink</description>
+      <pubDate>Wed, 08 Sep 2026 12:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

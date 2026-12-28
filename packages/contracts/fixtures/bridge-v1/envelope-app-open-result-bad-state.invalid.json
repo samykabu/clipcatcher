@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "app.open.result",
+  "payload": {
+    "requestId": "r",
+    "state": "maybe"
+  }
+}

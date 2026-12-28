@@ -1,0 +1,625 @@
+{
+  "title": "ClipCatcher plugin manifest v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/plugin-manifest/v1.json",
+  "$comment": "Manifest for future plugins (F11/F12). Validated by the hub before loading; incompatible apiRange majors are refused with a clear error. Phase 1 ships no plugins.",
+  "type": "object",
+  "required": [
+    "pluginId",
+    "publisher",
+    "version",
+    "apiRange",
+    "entryPoint",
+    "capabilities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "pluginId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{1,63}$",
+      "$comment": "Globally unique reverse-DNS-ish id, e.g. 'dev.example.pdf-export'. Namespaced state key."
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Publisher identity string; Phase 2 adds signing/verification against this."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z-.]+)?$",
+      "$comment": "Semver version of the plugin."
+    },
+    "apiRange": {
+      "type": "string",
+      "pattern": "^[>=~^ ]*\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z-.]+)?(?:\\s+<\\s*\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z-.]+)?)*$",
+      "$comment": "Semver range of host APIs this plugin supports (e.g. '>=1.0.0 <2.0.0'). Hub refuses incompatible majors."
+    },
+    "entryPoint": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._/-]*$",
+      "$comment": "Plugin entry module/wasm relative to the plugin folder, e.g. 'dist/index.js' or 'plugin.wasm'."
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "events.clip.saved",
+          "events.clip.classified",
+          "events.feed.item.upserted",
+          "commands.item.read",
+          "commands.write.propose",
+          "network.request",
+          "vault.read",
+          "vault.write",
+          "ui.contribution",
+          "ui.folder.action",
+          "jobs.clips.read",
+          "jobs.document.write",
+          "editor.selection.read",
+          "editor.selection.replace",
+          "editor.document.read",
+          "editor.block.read",
+          "editor.codeblock.read",
+          "clip.current.read",
+          "jobs.file.write"
+        ]
+      },
+      "uniqueItems": true,
+      "$comment": "Requested capabilities. The hub shows these to the user before enabling; grants are per capability. 'network.request' goes through the host credential broker, never direct sockets. 'ui.folder.action', 'jobs.clips.read' and 'jobs.document.write' (host API 1.1.0) only do something while a job the user started is open. 'vault.write' and 'ui.contribution' stay valid here, but ClipCatcher refuses to install a plugin that asks for them."
+    },
+    "displayName": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "$comment": "Command name (kebab-case). Wires to the guest export on_<name with underscores> (RS-8 T045)."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "input": {
+            "enum": [
+              "none",
+              "selection",
+              "block",
+              "document",
+              "clip",
+              "clips"
+            ]
+          },
+          "output": {
+            "enum": [
+              "none",
+              "edit",
+              "file",
+              "pdf"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+            },
+            "maxItems": 40,
+            "uniqueItems": true
+          },
+          "preview": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+          }
+        }
+      },
+      "uniqueItems": true,
+      "$comment": "Optional command contributions (RS-8 T045, additive within v1). Absent or empty is valid. Each command wires to a guest export on_<command_with_underscores>; the runtime's dispatch_command verifies the export exists (fail-fast).",
+      "maxItems": 20
+    },
+    "folderActions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "command",
+          "label",
+          "output"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "$comment": "One of this manifest's commands, used at most once. The hub checks both; JSON Schema can't."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\S(?:[^\\u0000-\\u001f\\u007f]*\\S)?$",
+            "$comment": "The words on the button, on one line, e.g. 'Save as PDF'."
+          },
+          "output": {
+            "enum": [
+              "pdf"
+            ],
+            "$comment": "What ClipCatcher makes from the document."
+          }
+        }
+      },
+      "uniqueItems": true,
+      "$comment": "Actions on folders (host API 1.1.0, additive within v1). Each runs its command as a job over the clips the user picked."
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field"
+      },
+      "maxItems": 40,
+      "uniqueItems": true
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field"
+      },
+      "maxItems": 40,
+      "uniqueItems": true
+    },
+    "contributes": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "editorToolbar": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "slashMenu": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "maxItems": 12,
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "clipToolbar": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "icon": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "folderMenu": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "commandPalette": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "export": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "command",
+              "format"
+            ],
+            "properties": {
+              "command": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "format": {
+                "enum": [
+                  "svg",
+                  "html",
+                  "md",
+                  "txt",
+                  "csv",
+                  "json"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "sidebarPanel": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "preview",
+              "input"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "preview": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "input": {
+                "enum": [
+                  "none",
+                  "clip"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 1,
+          "uniqueItems": true
+        },
+        "codeBlocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "language",
+              "preview"
+            ],
+            "properties": {
+              "language": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              },
+              "preview": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "network": {
+      "type": "object",
+      "required": [
+        "hosts"
+      ],
+      "properties": {
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+          },
+          "maxItems": 40,
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "locales": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      }
+    },
+    "previews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "format",
+          "shape"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+          },
+          "format": {
+            "enum": [
+              "svg",
+              "html"
+            ]
+          },
+          "shape": {
+            "enum": [
+              "line",
+              "wide",
+              "square",
+              "page",
+              "tall"
+            ]
+          },
+          "emptyText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "paper": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 20,
+      "uniqueItems": true
+    }
+  },
+  "if": {
+    "required": [
+      "folderActions"
+    ],
+    "properties": {
+      "folderActions": {
+        "minItems": 1
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "commands"
+    ],
+    "properties": {
+      "capabilities": {
+        "contains": {
+          "const": "ui.folder.action"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "required": [
+        "key",
+        "type",
+        "label"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+        },
+        "type": {
+          "enum": [
+            "toggle",
+            "choice",
+            "number",
+            "text",
+            "longText",
+            "colour",
+            "folder",
+            "info"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "default": {},
+        "scope": {
+          "enum": [
+            "app",
+            "vault"
+          ]
+        },
+        "remember": {
+          "type": "boolean"
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 40,
+          "uniqueItems": true
+        },
+        "showWhen": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1
+        },
+        "help": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

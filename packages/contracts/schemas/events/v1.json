@@ -1,0 +1,95 @@
+{
+  "title": "ClipCatcher domain events v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/events/v1.json",
+  "$comment": "Domain events emitted by crates/core at service boundaries; consumed by the future plugin SDK (packages/plugin-sdk, F11) and internal UI. One event envelope; payload selected by 'type'. Payloads use stable logical IDs (vaultId, itemId, feedId, subscriptionId, categoryId) - never file paths as identity. Timestamps are ISO 8601 with timezone.",
+  "type": "object",
+  "required": ["eventId", "type", "occurredAt", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Unique id for this event emission (not for the item). Used for at-least-once delivery dedupe."
+    },
+    "type": {
+      "enum": ["clip.saved", "clip.classified", "feed.item.upserted"]
+    },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "$comment": "Each 'type' is bound to exactly one payload schema by the allOf if/then rules below (issue 9)."
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "Issue 9: each 'type' binds the payload to exactly one schema when type matches. No else-branches: binding by the outer discriminant alone (issue 9 r2) — overlapping payload shapes must not cross-reject.",
+      "if":   { "properties": { "type": { "const": "clip.saved" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/definitions/clipSaved" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "clip.classified" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/definitions/clipClassified" } } }
+    },
+    {
+      "if":   { "properties": { "type": { "const": "feed.item.upserted" } }, "required": ["type"] },
+      "then": { "properties": { "payload": { "$ref": "#/definitions/feedItemUpserted" } } }
+    }
+  ],
+  "definitions": {
+    "clipSaved": {
+      "type": "object",
+      "required": ["vaultId", "itemId", "title", "url"],
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": { "type": "string", "minLength": 1, "$comment": "Stable id of the vault (folder), not its path." },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128, "$comment": "Stable logical clip id; same id the bridge clip.result returns." },
+        "title": { "type": "string" },
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "category": { "type": "string", "$comment": "Category at save time, if any; may be absent until classified." },
+        "feedSource": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "captureMode": { "enum": ["page", "article", "selection"] }
+      }
+    },
+    "clipClassified": {
+      "type": "object",
+      "required": ["vaultId", "itemId", "classification"],
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": { "type": "string", "minLength": 1 },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "classification": {
+          "type": "object",
+          "required": ["source"],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": ["user", "suggestion-accepted", "suggestion-auto"],
+              "$comment": "'user' = confirmed label; 'suggestion-accepted' = user accepted a suggestion; 'suggestion-auto' = classifier applied without confirmation (never used as training labels)."
+            },
+            "categoryId": { "type": "string", "$comment": "Stable logical category id." },
+            "categoryName": { "type": "string" },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "feedItemUpserted": {
+      "type": "object",
+      "required": ["vaultId", "feedId", "subscriptionId", "itemId"],
+      "additionalProperties": false,
+      "properties": {
+        "vaultId": { "type": "string", "minLength": 1 },
+        "feedId": { "type": "string", "minLength": 1, "maxLength": 128, "$comment": "Stable logical feed id." },
+        "subscriptionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128, "$comment": "Stable logical feed-item id (feed-scoped entry id)." },
+        "title": { "type": "string" },
+        "permalink": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "isNew": { "type": "boolean", "$comment": "True when this upsert inserted a new entry; false when an existing entry was updated." }
+      }
+    }
+  }
+}

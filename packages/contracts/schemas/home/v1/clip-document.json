@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/clip-document.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clipId",
+    "relativePath",
+    "revision",
+    "readOnly",
+    "title",
+    "summary",
+    "folder",
+    "markdown",
+    "frontmatter"
+  ],
+  "properties": {
+    "clipId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 4096
+    },
+    "relativePath": {
+      "type": "string",
+      "x-maxUtf8Bytes": 4096
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size_bytes",
+        "modified_ms",
+        "content_hash"
+      ],
+      "properties": {
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modified_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_hash": {
+          "type": "string",
+          "x-maxUtf8Bytes": 256
+        }
+      }
+    },
+    "readOnly": {
+      "type": "boolean"
+    },
+    "title": {
+      "type": "string",
+      "x-maxUtf8Bytes": 512
+    },
+    "summary": {
+      "type": "string",
+      "x-maxUtf8Bytes": 1024
+    },
+    "folder": {
+      "type": "string",
+      "x-maxUtf8Bytes": 4096
+    },
+    "markdown": {
+      "type": "string",
+      "x-maxUtf8Bytes": 67108864
+    },
+    "frontmatter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-maxUtf8Bytes": 4096
+        },
+        "title": {
+          "type": "string",
+          "x-maxUtf8Bytes": 512
+        },
+        "url": {
+          "type": "string",
+          "x-maxUtf8Bytes": 4096
+        },
+        "date": {
+          "type": "string",
+          "x-maxUtf8Bytes": 128
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-maxUtf8Bytes": 512
+          },
+          "maxItems": 64
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "x-maxUtf8Bytes": 512
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "feed_source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "x-maxUtf8Bytes": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "classifier_key": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "type": "string",
+              "x-maxUtf8Bytes": 4096
+            },
+            {
+              "type": "string",
+              "x-maxUtf8Bytes": 1536,
+              "minLength": 1,
+              "pattern": "^[^\\u0000]+$"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "confirmed_category_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

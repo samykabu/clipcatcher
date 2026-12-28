@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "hub.status",
+  "payload": {
+    "requestId": "req-01JZ0001",
+    "connected": false
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "pluginId": "dev.example.folder-pdf",
+  "publisher": "Example Org",
+  "version": "1.0.0",
+  "apiRange": ">=1.1.0 <2.0.0",
+  "entryPoint": "plugin.wasm",
+  "capabilities": [
+    "jobs.clips.read",
+    "jobs.document.write",
+    "ui.folder.action"
+  ],
+  "commands": [
+    {
+      "name": "save-pdf"
+    }
+  ],
+  "folderActions": [
+    {
+      "command": "save-pdf",
+      "label": "Save",
+      "output": "exe"
+    }
+  ]
+}

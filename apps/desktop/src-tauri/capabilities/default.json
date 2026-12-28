@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Scoped capability for the ClipCatcher desktop hub: the commands the React UI actually invokes, plus the dialog plugin for vault picking. No shell, no fs, no other surface.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    {
+      "identifier": "core:tray:default",
+      "allow": []
+    }
+  ]
+}

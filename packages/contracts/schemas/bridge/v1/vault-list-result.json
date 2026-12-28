@@ -1,0 +1,100 @@
+{
+  "title": "vault.list.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/vault-list-result.json",
+  "$comment": "Hub -> extension (reply to vault.list). Every vault the app lists, by id and name; NO paths. RUNTIME RULES the schema does not express: at most one vault has open: true, openVaultId (when present) is the id of that vault, and no vaultId appears twice. The extension keeps ids and names, never paths. Additive to protocol v1: only a hub that lists the feature 'vaults' sends it.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "vaults"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "vaults": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "vaultId",
+          "name",
+          "open",
+          "encrypted",
+          "locked",
+          "available",
+          "waiting"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "vaultId": {
+            "$ref": "common.json#/$defs/vaultId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "open": {
+            "type": "boolean",
+            "$comment": "True for the one vault open in the window. A save to it is filed directly when it is unlocked."
+          },
+          "encryption": { "enum": ["none", "partial", "full"] },
+          "encryptedPercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "encrypted": {
+            "type": "boolean"
+          },
+          "locked": {
+            "type": "boolean",
+            "$comment": "True when the vault is encrypted and its key is not in memory. A vault that is not open and is encrypted is locked. Saves go to its encrypted inbox."
+          },
+          "available": {
+            "type": "boolean",
+            "$comment": "False when the vault's folder cannot be reached (drive missing, folder moved). Nothing can be saved to it then: requests answer vault_unavailable."
+          },
+          "waiting": {
+            "type": "integer",
+            "minimum": 0,
+            "$comment": "Clips waiting in this vault's inbox."
+          }
+        },
+        "dependentSchemas": {
+          "encryptedPercent": { "required": ["encryption"], "properties": { "encryption": { "const": "partial" } } }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "encrypted": { "const": true } } },
+            "then": { "properties": { "encryption": { "enum": ["full", "partial"] } } },
+            "else": { "properties": { "encryption": { "enum": ["none", "partial"] } } }
+          }
+        ],
+        "if": {
+          "properties": {
+            "locked": {
+              "const": true
+            }
+          },
+          "required": [
+            "locked"
+          ]
+        },
+        "then": {
+          "properties": {
+            "encrypted": {
+              "const": true
+            }
+          },
+          "$comment": "Only an encrypted vault can be locked."
+        }
+      }
+    },
+    "openVaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Id of the vault open in the window; left out when none is open."
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "title": "feed.count.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/feed-count-result.json",
+  "$comment": "Hub -> extension (reply to feed.count). While the vault is locked, feeds are paused and their names are hidden: locked is true and feeds, unread, failing and items are all left out. Otherwise feeds and unread are required. Carries no feed address. Additive to protocol v1: only a hub that lists the feature 'feedCount' sends it.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "vaultId",
+    "locked"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId"
+    },
+    "locked": {
+      "type": "boolean"
+    },
+    "feeds": {
+      "type": "integer",
+      "minimum": 0,
+      "$comment": "Feeds followed in this vault."
+    },
+    "unread": {
+      "type": "integer",
+      "minimum": 0,
+      "$comment": "Unread articles over all feeds."
+    },
+    "failing": {
+      "type": "integer",
+      "minimum": 0,
+      "$comment": "Feeds whose last refresh failed."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 200,
+      "$comment": "Rows of the popup's Feeds tab. The list may be shorter than 'feeds'.",
+      "items": {
+        "type": "object",
+        "required": [
+          "subscriptionId",
+          "title",
+          "unread"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "moved": {
+            "type": "boolean",
+            "$comment": "True when the feed told the hub it has a new address."
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "locked": {
+        "const": true
+      }
+    },
+    "required": [
+      "locked"
+    ]
+  },
+  "then": {
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "feeds"
+          ]
+        },
+        {
+          "required": [
+            "unread"
+          ]
+        },
+        {
+          "required": [
+            "failing"
+          ]
+        },
+        {
+          "required": [
+            "items"
+          ]
+        }
+      ]
+    }
+  },
+  "else": {
+    "required": [
+      "feeds",
+      "unread"
+    ]
+  }
+}

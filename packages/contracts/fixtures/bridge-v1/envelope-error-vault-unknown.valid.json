@@ -1,0 +1,11 @@
+{
+  "protocolVersion": 1,
+  "type": "error",
+  "payload": {
+    "requestId": "r",
+    "error": {
+      "code": "vault_unknown",
+      "message": "This vault is not in the list."
+    }
+  }
+}

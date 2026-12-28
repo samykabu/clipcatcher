@@ -1,0 +1,9 @@
+{
+  "eventId": "evt-01JZ0044",
+  "type": "feed.item.upserted",
+  "occurredAt": "not-a-date",
+  "payload": {
+    "feedId": "feed-01JZ0044",
+    "permalink": "javascript:alert(1)"
+  }
+}

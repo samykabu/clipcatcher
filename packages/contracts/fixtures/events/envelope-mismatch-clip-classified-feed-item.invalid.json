@@ -1,0 +1,13 @@
+{
+  "eventId": "evt-01JZ0051",
+  "type": "clip.classified",
+  "occurredAt": "2026-12-11T14:32:00+03:00",
+  "payload": {
+    "vaultId": "vault-default",
+    "feedId": "feed-01JZ0010",
+    "subscriptionId": "sub-01JZ0010",
+    "itemId": "item-01JZ0020",
+    "title": "Some feed entry",
+    "isNew": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-interest.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "categoryId",
+    "name"
+  ],
+  "properties": {
+    "categoryId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "name": {
+      "type": "string",
+      "x-maxUtf8Bytes": 512
+    }
+  }
+}

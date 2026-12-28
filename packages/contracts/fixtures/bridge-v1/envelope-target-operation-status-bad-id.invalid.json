@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "operationStatus",
+  "payload": {
+    "requestId": "r",
+    "opId": "o",
+    "vaultId": null
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "pluginId": "dev.clipperfeed.reference",
+  "publisher": "reference-author",
+  "version": "1.0.0",
+  "apiRange": ">=1.0.0 <2.0.0",
+  "entryPoint": "reference_plugin.wasm",
+  "capabilities": [
+    "events.clip.saved",
+    "commands.item.read",
+    "commands.write.propose",
+    "network.request"
+  ],
+  "commands": [
+    { "name": "ping", "description": "Ping the reference plugin (RS-8 exit gate)" }
+  ],
+  "displayName": "ClipCatcher Reference Plugin",
+  "description": "External reference plugin for RS-8 / FR-018: built outside the ClipCatcher Rust workspace against the published SDK/ABI and validated end-to-end by the exit-gate harness. NOT a product plugin."
+}

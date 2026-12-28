@@ -1,0 +1,17 @@
+[package]
+name = "reference-plugin"
+version = "1.0.0"
+edition = "2021"
+description = "ClipCatcher external reference plugin (RS-8 exit gate). NOT a product plugin."
+
+# Standalone: keep this plugin OUT of the ClipCatcher Rust workspace so it can
+# be built independently to wasm32-unknown-unknown, exactly as an external
+# author would build it against the published ABI.
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "z"
+lto = true

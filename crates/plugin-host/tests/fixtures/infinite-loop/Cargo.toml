@@ -1,0 +1,14 @@
+[package]
+name = "infinite-loop"
+version = "0.1.0"
+edition = "2021"
+description = "F11 test fixture: an infinite loop to prove the sandbox CPU/time limit terminates it. NOT shipped."
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 0
+debug = false

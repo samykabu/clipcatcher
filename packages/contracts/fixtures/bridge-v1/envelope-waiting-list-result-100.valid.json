@@ -1,0 +1,511 @@
+{
+  "protocolVersion": 1,
+  "type": "waiting.list.result",
+  "payload": {
+    "requestId": "r",
+    "vaultId": "9a7c5e31-2b4d-4f60-8e12-a1b2c3d4e5f6",
+    "waiting": 250,
+    "items": [
+      {
+        "opId": "op-0",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-1",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-2",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-3",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-4",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-5",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-6",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-7",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-8",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-9",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-10",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-11",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-12",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-13",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-14",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-15",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-16",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-17",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-18",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-19",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-20",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-21",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-22",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-23",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-24",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-25",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-26",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-27",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-28",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-29",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-30",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-31",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-32",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-33",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-34",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-35",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-36",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-37",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-38",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-39",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-40",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-41",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-42",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-43",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-44",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-45",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-46",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-47",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-48",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-49",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-50",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-51",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-52",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-53",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-54",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-55",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-56",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-57",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-58",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-59",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-60",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-61",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-62",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-63",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-64",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-65",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-66",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-67",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-68",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-69",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-70",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-71",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-72",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-73",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-74",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-75",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-76",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-77",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-78",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-79",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-80",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-81",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-82",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-83",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-84",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-85",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-86",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-87",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-88",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-89",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-90",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-91",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-92",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-93",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-94",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-95",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-96",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-97",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-98",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      },
+      {
+        "opId": "op-99",
+        "savedAt": "2026-12-25T10:00:00+03:00",
+        "state": "waiting"
+      }
+    ]
+  }
+}

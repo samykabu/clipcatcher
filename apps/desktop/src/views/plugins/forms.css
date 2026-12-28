@@ -1,0 +1,8 @@
+.pp-fields,.pp-rights {display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.pp-fields {grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));margin:14px 0}
+.pp-fields :is(textarea,select,input) {width:100%;min-width:0}
+.pp-fields textarea {height:auto;resize:vertical}
+.pp-rights {gap:5px;margin:14px 0;color:var(--text2)}
+.pp-rights strong {color:var(--text);margin-top:6px}
+.pp-rights>div[dir] {padding-inline-start:10px}
+.pp-footer {display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%}

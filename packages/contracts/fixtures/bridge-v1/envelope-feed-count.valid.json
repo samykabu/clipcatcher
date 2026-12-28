@@ -1,0 +1,8 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.count",
+  "payload": {
+    "requestId": "r",
+    "vaultId": "3f2b8c1e-6a4d-4e9b-9c57-0d1e2f3a4b5c"
+  }
+}

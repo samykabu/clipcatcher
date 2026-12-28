@@ -1,0 +1,11 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.result",
+  "payload": {
+    "requestId": "r",
+    "ok": true,
+    "filePath": "clips/A page.md",
+    "itemId": "bridge-1",
+    "waiting": false
+  }
+}

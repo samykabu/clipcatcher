@@ -1,0 +1,24 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup.result",
+  "payload": {
+    "requestId": "r",
+    "clip": {
+      "itemId": "bridge-1",
+      "title": "A page",
+      "filePath": "clips/AI/A page.md"
+    },
+    "clipCount": 2,
+    "complete": true,
+    "following": [
+      {
+        "feedUrl": "https://example.org/feed.xml",
+        "category": "AI"
+      }
+    ],
+    "categories": [
+      "AI"
+    ],
+    "suggestedCategory": "AI"
+  }
+}

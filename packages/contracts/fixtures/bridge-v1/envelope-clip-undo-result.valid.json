@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "clip.undo.result",
+  "payload": {
+    "requestId": "r",
+    "opId": "op-1",
+    "state": "removed"
+  }
+}

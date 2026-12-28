@@ -1,0 +1,32 @@
+{
+  "title": "confirmed clip label",
+  "$comment": "Reader-confirmed clip <-> category association. One per clip (UNIQUE clipPath); edit replaces, never duplicates. Never produced by a prediction.",
+  "type": "object",
+  "required": [
+    "id",
+    "clipPath",
+    "categoryId",
+    "confirmedAt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "clipPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "categoryId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "confirmedAt": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/classifier/v1/confirmed-label.json"
+}

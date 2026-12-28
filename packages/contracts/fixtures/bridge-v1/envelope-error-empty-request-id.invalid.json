@@ -1,0 +1,11 @@
+{
+  "protocolVersion": 1,
+  "type": "error",
+  "payload": {
+    "requestId": "",
+    "error": {
+      "code": "invalid_request",
+      "message": "empty requestId is not a valid representation (issue 8)"
+    }
+  }
+}

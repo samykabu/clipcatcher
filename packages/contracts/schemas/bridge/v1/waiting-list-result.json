@@ -1,0 +1,64 @@
+{
+  "title": "waiting.list.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/waiting-list-result.json",
+  "$comment": "Hub -> extension (reply to waiting.list). The saves this browser made into a vault's encrypted inbox, most recent first, by request id, time and state. NO titles, addresses or text: the hub keeps none outside the encrypted inbox. 'waiting' counts every clip waiting in that inbox and may be larger than the number of items. Additive to protocol v1: only a hub that lists the feature 'waiting' sends it.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "vaultId",
+    "waiting",
+    "items"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId"
+    },
+    "waiting": {
+      "type": "integer",
+      "minimum": 0,
+      "$comment": "Clips waiting in this vault's inbox."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "opId",
+          "savedAt",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "opId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "$comment": "requestId of the clip.save or feed.subscribe that put it in the inbox."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time",
+            "$comment": "ISO 8601 WITH timezone."
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "filed",
+              "unknown_origin",
+              "failed"
+            ],
+            "$comment": "waiting = still in the inbox; filed = filed into the vault after unlock; unknown_origin = found in the inbox without a matching record of this app, kept for the reader to decide; failed = could not be filed."
+          }
+        }
+      }
+    }
+  }
+}

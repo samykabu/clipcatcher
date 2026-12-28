@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-snapshot.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recommended",
+    "newFromFeeds",
+    "byCategory",
+    "recentClips",
+    "emptyState",
+    "vaultStatus",
+    "window",
+    "suggestedWindow",
+    "batchToken",
+    "generation"
+  ],
+  "properties": {
+    "recommended": {
+      "type": "array",
+      "items": {
+        "$ref": "home-recommendation.json"
+      },
+      "maxItems": 3
+    },
+    "newFromFeeds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FeedItemCard"
+      },
+      "maxItems": 4
+    },
+    "byCategory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/CategoryGroup"
+      },
+      "maxItems": 5
+    },
+    "recentClips": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ClipCard"
+      },
+      "maxItems": 3
+    },
+    "emptyState": {
+      "enum": [
+        "AddFeed",
+        "AllCaughtUp",
+        "NothingFitsWindow",
+        "None"
+      ]
+    },
+    "vaultStatus": {
+      "enum": [
+        "readWrite",
+        "readOnly",
+        "unavailable"
+      ]
+    },
+    "window": {
+      "$ref": "home-window.json"
+    },
+    "suggestedWindow": {
+      "type": ["object", "null"],
+      "properties": {
+        "startMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        },
+        "endMinute": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1439
+        },
+        "evidenceCount": {
+          "type": "integer",
+          "minimum": 20
+        }
+      },
+      "required": ["startMinute", "endMinute", "evidenceCount"],
+      "additionalProperties": false
+    },
+    "batchToken": {
+      "type": "string",
+      "x-maxUtf8Bytes": 64,
+      "minLength": 1
+    },
+    "generation": {
+      "type": "integer"
+    }
+  },
+  "$defs": {
+    "FeedItemCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "itemId",
+        "subscriptionId",
+        "title",
+        "publishedAt",
+        "estimatedMinutes",
+        "estimatedMinutesKnown"
+      ],
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 4096
+        },
+        "subscriptionId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "title": {
+          "type": "string",
+          "x-maxUtf8Bytes": 512
+        },
+        "publishedAt": {
+          "type": "integer",
+          "minimum": -62135596800,
+          "maximum": 253402300799
+        },
+        "estimatedMinutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimatedMinutesKnown": {
+          "type": "boolean"
+        }
+      }
+    },
+    "CategoryGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categoryId",
+        "name",
+        "clipCount"
+      ],
+      "properties": {
+        "categoryId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "x-maxUtf8Bytes": 512
+        },
+        "clipCount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "ClipCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "itemId",
+        "title",
+        "capturedAt",
+        "categoryId",
+        "estimatedMinutes",
+        "estimatedMinutesKnown"
+      ],
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "x-maxUtf8Bytes": 4096
+        },
+        "title": {
+          "type": "string",
+          "x-maxUtf8Bytes": 512
+        },
+        "capturedAt": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -62135596800,
+              "maximum": 253402300799
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "categoryId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimatedMinutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estimatedMinutesKnown": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

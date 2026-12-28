@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom self-before-alternate</title>
+  <id>urn:uuid:cccccccc-0000-0000-0000-000000000001</id>
+  <updated>2026-09-10T00:00:00Z</updated>
+  <entry>
+    <title>Self link before alternate</title>
+    <link rel="self" href="http://example.org/atom/self"/>
+    <link rel="alternate" href="http://example.org/atom/article"/>
+    <id>urn:uuid:dddddddd-0000-0000-0000-000000000001</id>
+    <updated>2026-09-10T00:00:00Z</updated>
+  </entry>
+</feed>

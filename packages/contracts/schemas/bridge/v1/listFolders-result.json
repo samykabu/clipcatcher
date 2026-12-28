@@ -1,0 +1,86 @@
+{
+  "title": "listFolders.result message",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/listFolders-result.json",
+  "$comment": "Hub -> extension. Every path is clips-relative and follows exactly the same rules as listDestinations.result. A parent always comes before its children. Links and other reparse points are never followed or listed. The bound of 2000 folders keeps the reply under Chrome's 1 MiB host reply limit.",
+  "type": "object",
+  "required": [
+    "requestId",
+    "folders",
+    "clips",
+    "truncated"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault that answered. An older hub never sends it; an older extension never receives it, because the hub only adds it for an extension that sent a vaultId or asked vault.list."
+    },
+    "locked": {
+      "const": true,
+      "$comment": "Additive (vaults): the vault is locked. Folder names may still be listed, as they are readable on disk, but every count is 0. Only ever true; left out for an unlocked vault."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "folders": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "required": ["path"],
+        "oneOf": [{ "required": ["clips"] }, { "required": ["protected"] }],
+        "additionalProperties": false,
+        "properties": {
+          "protected": { "const": true },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "x-maxUtf8Bytes": 256,
+            "x-clipsRelativePath": true,
+            "pattern": "^(?![ \\t]*(?i:c[l][i][p][s])(?:/|$))(?!.*[\\u0000-\\u001F\\u007F])(?![ \\t]*[.])[^/\\\\:\\u0000-\\u001F\\u007F \\t](?:[^/\\\\:\\u0000-\\u001F\\u007F]*[^/\\\\:\\u0000-\\u001F\\u007F \\t])?(?:/(?![ \\t]*[.])[^/\\\\:\\u0000-\\u001F\\u007F \\t](?:[^/\\\\:\\u0000-\\u001F\\u007F]*[^/\\\\:\\u0000-\\u001F\\u007F \\t])?)*$"
+          },
+          "clips": {
+            "type": "integer",
+            "minimum": 0,
+            "$comment": "Markdown clips in this folder and every folder below it."
+          }
+        }
+      }
+    },
+    "clips": {
+      "type": "integer",
+      "minimum": 0,
+      "$comment": "Markdown clips anywhere under clips/."
+    },
+    "truncated": {
+      "type": "boolean",
+      "$comment": "True when a limit on folders, depth or entries cut the tree short. A folder missing from a truncated list may still exist."
+    }
+  },
+  "if": {
+    "required": [
+      "locked"
+    ]
+  },
+  "then": {
+    "$comment": "Additive (vaults): a locked answer carries names only, no counts.",
+    "properties": {
+      "clips": {
+        "maximum": 0
+      },
+      "folders": {
+        "items": {
+          "properties": {
+            "clips": {
+              "maximum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

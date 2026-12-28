@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.subscribe",
+  "payload": {
+    "requestId": "r",
+    "feedUrl": "https://example.org/feed.xml",
+    "vaultId": "9a7c5e31-2b4d-4f60-8e12-a1b2c3d4e5f6"
+  }
+}

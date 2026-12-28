@@ -1,0 +1,9 @@
+{
+  "protocolVersion": 1,
+  "type": "page.lookup",
+  "payload": {
+    "requestId": "r",
+    "url": "https://example.org/a",
+    "vaultId": "3f2b8c1e6a4d4e9b9c570d1e2f3a4b5c"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "protocolVersion": 1,
+  "type": "feed.result",
+  "payload": {
+    "requestId": "r",
+    "ok": false,
+    "error": {
+      "code": "feed_invalid",
+      "message": "Not a feed."
+    },
+    "waiting": true
+  }
+}

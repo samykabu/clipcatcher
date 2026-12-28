@@ -1,0 +1,6 @@
+# Builds and tests run from this repository keep their app data (vault writer
+# locks) under target/ to isolate them from installed profiles.
+[env]
+CLIPPERFEED_APP_DIR = { value = "target/app-data", relative = true }
+OPENSSL_INCLUDE_DIR = 'C:\Program Files\OpenSSL-Win64\include'
+OPENSSL_LIB_DIR = 'C:\Program Files\OpenSSL-Win64\lib\VC\x64\MD'

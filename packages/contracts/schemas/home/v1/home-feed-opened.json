@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/home/v1/home-feed-opened.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "itemId",
+    "mutationId"
+  ],
+  "properties": {
+    "itemId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 4096
+    },
+    "mutationId": {
+      "type": "string",
+      "x-maxUtf8Bytes": 64,
+      "minLength": 1
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "title": "clip.save request",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clipperfeed.dev/schemas/bridge/v1/clip-save.json",
+  "$comment": "Extension -> hub. Saves the captured page/article/selection as Markdown into the vault. Re-sending the same requestId returns the prior outcome (no duplicate files).",
+  "type": "object",
+  "required": ["requestId", "mode", "title", "url", "capturedAt", "markdown"],
+  "additionalProperties": false,
+  "properties": {
+    "protectedFolders": { "const": true },
+    "vaultId": {
+      "$ref": "common.json#/$defs/vaultId",
+      "$comment": "Additive (vaults): the vault this request is for. Left out = the vault the hub has open, which is what an older extension sends. Send it only to a hub whose hub.status lists the feature 'vaults'; an older host or hub answers invalid_request to the unknown field. A vault that is locked or not open takes the clip into its encrypted inbox and answers clip.result with waiting: true."
+    },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "mode": {
+      "enum": ["page", "article", "selection"],
+      "$comment": "Capture mode: whole page, extracted article, or user selection. 'selection' is the default when a selection exists."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "capturedAt": {
+      "type": "string",
+      "format": "date-time",
+      "$comment": "ISO 8601 capture timestamp WITH timezone, e.g. 2026-12-11T14:30:00+03:00."
+    },
+    "markdown": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1048576,
+      "x-maxUtf8Bytes": 1048576,
+      "$comment": "Captured content as Markdown (frontmatter is added by the hub, not here). maxLength counts UTF-16 code units; a stricter runtime check MUST also enforce the 1 MiB UTF-8 byte budget (MAX_MARKDOWN_BYTES in contracts src/index.ts) because CJK/emoji text reaches the byte limit at roughly a third of the character count. Issue 12: enforce bytes, not characters."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+      "maxItems": 32,
+      "uniqueItems": true,
+      "default": []
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "$comment": "Optional user-assigned category/topic, e.g. 'AI'. Empty means uncategorized."
+    },
+    "author": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "published": { "type": "string", "format": "date", "maxLength": 10 },
+    "site": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "lang": { "type": "string", "maxLength": 200, "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$" },
+    "dir": { "enum": ["ltr", "rtl"] },
+    "feedSource": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://",
+      "$comment": "Optional feed URL this clip originated from, when known."
+    },
+    "targetFolder": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "x-maxUtf8Bytes": 256,
+      "x-clipsRelativePath": true,
+      "pattern": "^(?![ \\t]*(?i:c[l][i][p][s])(?:/|$))(?!.*[\\u0000-\\u001F\\u007F])(?![ \\t]*[.])[^/\\\\:\\u0000-\\u001F\\u007F \\t](?:[^/\\\\:\\u0000-\\u001F\\u007F]*[^/\\\\:\\u0000-\\u001F\\u007F \\t])?(?:/(?![ \\t]*[.])[^/\\\\:\\u0000-\\u001F\\u007F \\t](?:[^/\\\\:\\u0000-\\u001F\\u007F]*[^/\\\\:\\u0000-\\u001F\\u007F \\t])?)*$",
+      "$comment": "ONE clips-relative rule: '/'-separated segments are relative to the vault's clips/ folder, NOT vault-relative. 'AI' maps once to <vault>/clips/AI and 'Reading List/AI' maps to <vault>/clips/Reading List/AI; omitting targetFolder selects the clips/ root. Round-17 D2/D3: the pattern rejects a leading clips segment in any ASCII case even with leading blanks (' clips/AI', ' CLiPS'), whitespace-only segments ('AI/   /notes'), dot segments on the TRIMMED form (' .drafts', 'AI/ .drafts', 'AI/notes. ') and trailing blanks (' clips '), alongside clips/AI, ../a, a/./b, C:/x, absolute paths, repeated separators, backslashes and control characters. Round-18 #11: a segment is 1..N characters — the endpoint pair is an OPTIONAL group (?:X*B)?, so single-character segments ('A', 'A/B', 'AI/B', a lone emoji) are accepted; the middle X* is GREEDY (lazy X*? backtracks catastrophically on long near-miss strings). The 1..256 UTF-8 byte bound is measured on the COMPLETE supplied string before any trim/normalization/splitting (x-maxUtf8Bytes); consumers mirror this rule in bridge.ts and protocol.rs."
+    }
+  }
+}

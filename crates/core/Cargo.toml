@@ -1,0 +1,52 @@
+[package]
+name = "clipperfeed-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ClipCatcher core: vault, subscriptions, feed fetching, classifier."
+
+[dependencies]
+pulldown-cmark = { version = "=0.13.6", default-features = false } # MIT
+vault-crypto = { path = "../vault-crypto" }
+zeroize = "1"
+chrono = { version = "0.4", features = ["serde"] }
+htmd = "0.8"
+icu_normalizer = { version = "2.2", default-features = false, features = ["compiled_data"] }
+icu_properties = { version = "2.2", default-features = false, features = ["compiled_data"] }
+rusqlite.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+sha2 = "0.10.9"
+thiserror = "2"
+unsafe-libyaml = "=0.2.11"
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# --- FEED ENGINE (F03) block: owned by the feed-engine lane. Keep additions here. ---
+feed-rs = "3.1"
+futures-util = { version = "0.3", default-features = false, features = ["std", "async-await"] }
+jiff = "1"
+dom_query = "=0.30.0"
+quick-xml = "0.42"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "charset", "stream"] }
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "macros", "io-util"] }
+# --- end FEED ENGINE block ---
+
+# --- DISCOVERY (F04) block: owned by the discovery lane. Keep additions here. ---
+# reqwest/tokio are shared with the FEED ENGINE block above (same major lines:
+# reqwest 0.12, tokio 1); do not add duplicate entries for them here.
+# --- end DISCOVERY block ---
+
+# --- AGENT ACCESS block: key generation and checks, page encodings. ---
+encoding_rs = "0.8"
+getrandom = "0.3"
+subtle = "2.6"
+# --- end AGENT ACCESS block ---
+
+# The adapters of this computer, for the outbound address policy (net.rs).
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock"] }
+
+[dev-dependencies]
+tempfile = "3"
