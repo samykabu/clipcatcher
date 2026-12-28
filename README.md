@@ -92,6 +92,14 @@ Encrypted files stay encrypted when copied by a folder sync service. Names, size
 | [e2e](e2e) · [scripts](scripts) | Browser tests, fixtures, Windows tooling and build scripts |
 | [docs](docs) | Product website, [desktop API](docs/desktop-api.md) and usage guides |
 
+## Code signing policy
+
+The first signed Windows installer is pending. Treat unsigned CI artifacts as test builds. The release workflow requests signing only for a Windows x64 installer built from protected `main` after all required checks pass. [Samy Abushanab](https://github.com/samykabu) maintains the project, reviews contributions and approves signing requests manually.
+
+The planned credit for approved releases is “Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).” The workflow checks the Authenticode signature and timestamp before creating a draft.
+
+See [where your data lives](#where-your-data-lives) and the [browser extension privacy policy](https://samykabu.github.io/clipcatcher/privacy). Feed subscriptions contact their publishers. When you grant an agent access, the agent's handling of the data it reads depends on your chosen client and provider.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to build and test a change. For a bug report, [open an issue](https://github.com/samykabu/clipcatcher/issues) with the app version and a minimal example. Use synthetic notes and remove credentials, private URLs and personal data.
