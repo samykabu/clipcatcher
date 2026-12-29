@@ -1,5 +1,6 @@
 // The feed reader: one list of articles in five layouts, with the unread and read filter, grouping, a
 // search inside the list, and the article beside it in the wide side page.
+import { UnreadTab } from "../../ui/UnreadTab";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -9,7 +10,7 @@ import { Crumb, PageActions, PeekNav, RightPanel, StatusItem, locOf, shell, useK
 import type { PageProps } from "../../shell/index";
 import { Banner, Button, EmptyState, ErrorState, Field, Icon, IconButton, InfiniteList, LoadingCards, LoadingRows, Pic, cx, listCount, openMenu, say, startDrag } from "../../ui/index";
 import type { MenuItem } from "../../ui/index";
-import { ARTICLE, SEARCH, ago, articleKeys, articleMenu, checkFeeds, clipArticle, clipMenu, clipTargets, fail, folderName, markAllRead, openArticle, openClip, openManage, openScope,
+import { ARTICLE, SEARCH, ago, articleKeys, articleMenu, checkFeeds, clipArticle, clipMenu, clipTargets, fail, folderName, markAllRead, openArticle, openClip, openManage, openFeed, openScope,
   problemText, scopeName, setFlag, setRead, swatchOf } from "./actions";
 import { LAYOUTS, lookOf, onChange, patchLib, reloadLib, setLook, useLib, useSession } from "./data.ts";
 import type { Lib } from "./data.ts";
@@ -52,7 +53,7 @@ interface ItemProps {
 }
 const dirOf = (card: ArticleCard) => card.rtl ? { dir: "rtl" as const, lang: "ar" } : {};
 function StateIcons({ card, only }: { card: ArticleCard; only?: "starred" }) {
-  return <>{card.later && !only && <span className="state-ic" data-tip="Read later" role="img" aria-label="Read later"><Icon name="later" size={13} /></span>}
+  return <>{!card.read && !only && <UnreadTab />}{card.later && !only && <span className="state-ic" data-tip="Read later" role="img" aria-label="Read later"><Icon name="later" size={13} /></span>}
     {card.starred && <span className="state-ic" data-tip="Starred" role="img" aria-label="Starred"><Icon name="star" size={13} /></span>}
     {card.clipIds.length > 0 && !only && <span className="state-ic" data-tip="Clipped to your vault" role="img" aria-label="Clipped to your vault"><Icon name="clip" size={13} /></span>}</>;
 }
@@ -104,11 +105,11 @@ function MagazineRow(p: ItemProps) {
   return <article {...itemProps(p, "mg")}>{hasPic(p) && <Pic src={card.picture} />}
     <div className="grow" {...dirOf(card)}><h3>{card.title}</h3><p>{card.excerpt}</p>
       <div className="cf" dir="ltr"><span className="src">{favOf(card, p.lib)}<span dir="auto">{card.feedTitle}</span></span><span className="age">{ago(card.publishedAt)}</span>
-        <StateIcons card={card} only="starred" /><span className="sp" /><FootActions card={card} tab={p.tabStop} /></div></div></article>;
+        {!card.read && <UnreadTab />}<StateIcons card={card} only="starred" /><span className="sp" /><FootActions card={card} tab={p.tabStop} /></div></div></article>;
 }
 function CardItem(p: ItemProps) {
   const { card } = p, pic = hasPic(p);
-  return <article {...itemProps(p, cx("card", !pic && "text"))} {...dirOf(card)}>{pic && <Pic src={card.picture} />}
+  return <article {...itemProps(p, cx("card", !pic && "text"))} {...dirOf(card)}>{!card.read && <UnreadTab />}{pic && <Pic src={card.picture} />}
     <div className="cb"><h3>{card.title}</h3><p>{card.excerpt}</p><div className="src" dir="ltr">{favOf(card, p.lib)}<span dir="auto">{card.feedTitle}</span></div></div>
     <div className="cf" dir="ltr"><span className="age">{ago(card.publishedAt)}</span><StateIcons card={card} only="starred" /><span className="sp" /><FootActions card={card} tab={p.tabStop} /></div></article>;
 }
@@ -252,7 +253,7 @@ function Reader({ vaultId, params, lib, title, active, page }: { vaultId: string
         const own = lib.feeds!.filter((item) => item.categoryId === (category?.id ?? null));
         if (!category && !own.length) return [];
         return [{ label: category?.name ?? "No category", swatch: swatchOf(category?.id ?? null, lib.categories), keys: n(own.reduce((sum, item) => sum + item.unread, 0)), run: () => openScope({ kind: "category", id: category?.id ?? null }) },
-          ...own.map((item): MenuItem => ({ label: "\u2003" + item.title + (item.problem ? "  (needs a fix)" : ""), keys: n(item.unread), run: () => openScope({ kind: "feed", id: item.id }, item.unread ? {} : { status: "all" }) }))];
+          ...own.map((item): MenuItem => ({ label: "\u2003" + item.title + (item.problem ? "  (needs a fix)" : ""), keys: n(item.unread), run: () => openFeed(item) }))];
       })], { label: "Choose what to read" });
   };
 

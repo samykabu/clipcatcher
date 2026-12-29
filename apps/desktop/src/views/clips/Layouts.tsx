@@ -1,3 +1,4 @@
+import { UnreadTab } from "../../ui/UnreadTab";
 import { ProtectedMark } from "./Card";
 // The three other shapes of the clip list: a board of columns, a table and a timeline by day.
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -163,7 +164,7 @@ function Column({ group, by, query, tools, pictures, now, peekId, sel, picking, 
         return <div key={card.id} className={cx("bcard", stateClass(card, state))} {...itemProps(card, tools, state, onPick)} {...bidi(card)} aria-label={card.title}>
           {pictures && card.picture && <div className="pic sm clipped"><Thumb card={card} /></div>}
           <div className="grow"><h3 dir="auto"><ProtectedMark card={card}/>{card.title}</h3><div className="meta" dir="ltr">{card.own ? "written" : "saved"} {savedOn(card.savedAt, now)}{by !== "folder" && <span dir="auto">· {folderLabel(card.folder)}</span>}</div></div>
-          {picking && <Checkbox label={`Select ${card.title}`} on={sel.has(card.id)} onChange={() => onPick(card)} />}</div>; })}
+          {!card.read && <UnreadTab />}{picking && <Checkbox label={`Select ${card.title}`} on={sel.has(card.id)} onChange={() => onPick(card)} />}</div>; })}
       {left > 0 && <button type="button" className="col-more" disabled={list.busy} onClick={() => void list.more()}>{list.busy ? "Loading" : `Show ${Math.min(left, FIRST).toLocaleString("en")} more`}</button>}
       {list.moreProblem && <div className="empty-s" role="alert">{list.moreProblem}</div>}
       {!list.loading && !list.items.length && !list.error && <div className="empty-s">{tools.readOnly || (by !== "folder" && by !== "category" && by !== "status") ? "Nothing here" : "Drop here"}</div>}
@@ -181,7 +182,7 @@ const TableRow = memo(function TableRow({ card, tools, index, open, picked, sele
   const state: ItemState = { index, open, picked, selecting };
   return <tr role="row" aria-rowindex={index + 2} className={stateClass(card, state)} {...itemProps(card, tools, state, onPick)} aria-label={card.title}>
     {selecting && <td role="cell" className="c0"><Checkbox label={`Select ${card.title}`} on={!!picked} onChange={() => onPick?.(card)} /></td>}
-    <td role="cell" className="t"><span className="thumb">{pictures && <Thumb card={card} />}</span><bdi lang={card.rtl ? "ar" : undefined}><ProtectedMark card={card}/>{card.title}</bdi></td>
+    <td role="cell" className="t">{!card.read && <UnreadTab />}<span className="thumb">{pictures && <Thumb card={card} />}</span><bdi lang={card.rtl ? "ar" : undefined}><ProtectedMark card={card}/>{card.title}</bdi></td>
     {COLUMNS.filter(([id]) => !hide.includes(id)).map(([id]) => <td role="cell" key={id} className={id === "minutes" ? "num" : undefined}>
       {id === "folder" ? <span dir="auto">{folderLabel(card.folder)}</span>
         : id === "category" ? (card.categoryId ? <span className={"chip cat cat-" + tools.cats.tone(card.categoryId)} dir="auto">{tools.cats.name(card.categoryId)}</span> : <Suggestion card={card} tools={tools} />)
@@ -222,7 +223,7 @@ const TimelineRow = memo(function TimelineRow({ card, tools, index, open, picked
     <span className="time">{card.minutes} min</span>{pictures && card.picture && <div className="pic sm clipped"><Thumb card={card} /></div>}
     <div className="grow" {...bidi(card)}><h3 dir="auto"><ProtectedMark card={card}/>{card.title}</h3><p dir="auto">{card.excerpt}</p>
       <div className="meta" dir="ltr"><span dir="auto">{folderLabel(card.folder)}</span><span className="sep">·</span><span>{card.own ? "written" : "saved"} {savedOn(card.savedAt, now)}</span><Suggestion card={card} tools={tools} /></div></div>
-    {selecting && <Checkbox label={`Select ${card.title}`} on={!!picked} onChange={() => onPick?.(card)} />}</div>;
+    {!card.read && <UnreadTab />}{selecting && <Checkbox label={`Select ${card.title}`} on={!!picked} onChange={() => onPick?.(card)} />}</div>;
 });
 export const Timeline = memo(function Timeline({ items, query, tools, marks, onPick, pictures, now, at }: {
   items: ClipCard[]; query: ClipQuery; tools: ClipTools; marks: Marks; onPick: (card: ClipCard) => void; pictures: boolean; now: number; at?: number | null;

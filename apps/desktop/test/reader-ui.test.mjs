@@ -81,6 +81,7 @@ run("the five layouts: by key, from the View menu, and kept in the vault's view"
   await key(page, "1"); await rows(page, ".rw").first().waitFor();
   await page.waitForFunction(() => document.querySelectorAll(".fd .rw").length === 18);
   assert.equal(await rows(page, ".rw").count(), 18);
+  assert.equal(await rows(page, ".rw").locator(".unread-tab").count(), 18);
   const arabic = page.locator('.fd .rw .rt[dir="rtl"]').first();
   const title = await arabic.locator("b").textContent();
   const preview = await arabic.locator(".rd").textContent();
@@ -122,12 +123,14 @@ run("opening an article marks it read, and it stays in place under Unread until 
   assert.match(await page.getByRole("listbox").first().getAttribute("aria-label"), /All articles, 18 articles/, "the opened article still counts among the 18 shown");
   assert.equal(await first.locator("h3").innerText(), title, "the opened card is still there, in the same place");
   assert.match(await first.getAttribute("class"), /\bread\b/);
+  assert.equal(await first.locator(".unread-tab").count(), 0);
   assert.match(await first.getAttribute("class"), /\bopen\b/);
   assert.equal(await page.locator(".peek-h .pos").innerText(), "1 of 18");
   // The end of the article offers the next one and "Keep unread".
   await page.locator(".peek .endbar .btn", { hasText: "Keep unread" }).click();
   await page.waitForFunction(() => document.querySelector(".fd .feed-h .seg").innerText.includes("18"));
   assert.doesNotMatch(await first.getAttribute("class"), /\bread\b/);
+  assert.equal(await first.locator(".unread-tab").count(), 1);
   await page.locator(".peek .endbar .btn", { hasText: "Mark as read" }).click();
   await page.locator(".peek .endbar .nx").click();
   await page.waitForFunction(() => document.querySelector(".peek-h .pos").textContent === "2 of 18");

@@ -19,7 +19,6 @@
 .sr-page .res .pic.blank svg{width:16px;height:16px;opacity:1}
 .sr-page .res .rb{flex:1;min-width:0;display:block}
 .sr-page .res h3{font:600 15px/1.3 var(--display);overflow-wrap:anywhere}
-.sr-page .res.read h3{font-weight:450}
 .sr-page .res p{color:var(--text2);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sr-page .res[dir="rtl"] h3{line-height:1.6}
 .sr-page .res[dir="rtl"] p{line-height:1.7}

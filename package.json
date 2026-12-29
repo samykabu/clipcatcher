@@ -1,6 +1,6 @@
 {
   "name": "clipperfeed",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "ClipCatcher — local-first RSS reader and web clipper.",
   "workspaces": [

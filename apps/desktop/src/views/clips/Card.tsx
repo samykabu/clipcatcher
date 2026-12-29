@@ -1,6 +1,7 @@
 // One clip as a card, and the menu every clip has wherever it is listed. Home and the library share both.
 // A list may hold thousands of rows, so the tools are one stable object and a row draws again only when
 // something about that row changed.
+import { UnreadTab } from "../../ui/UnreadTab";
 import { memo, useMemo, useRef } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { clips } from "../../api/index";
@@ -141,6 +142,7 @@ export const ClipCardView = memo(function ClipCardView({ card, tools, index, ope
   const state: ItemState = { index, open, picked, selecting };
   return <article className={cx("card clip", !pic && "text", stateClass(card, state))} {...itemProps(card, tools, state, onPick)} aria-label={card.title}
     dir={card.rtl ? "rtl" : undefined} lang={card.rtl ? "ar" : undefined}>
+    {!card.read && <UnreadTab />}
     {pic && <div className="pic"><Thumb card={card} /></div>}
     <div className="cb"><h3 dir="auto"><ProtectedMark card={card}/>{card.title}</h3>{card.excerpt && <p dir="auto">{card.excerpt}</p>}
       <div className="src" dir="ltr"><Icon name={card.own ? "note" : "folder"} size={13} /><span dir="auto">{folderLabel(card.folder)}</span><Suggestion card={card} tools={tools} /></div></div>

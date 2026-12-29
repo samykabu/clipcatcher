@@ -100,7 +100,11 @@ describe("settings act where they say", { concurrency: 3 }, () => {
     const before = await page.getByLabel("Folder for the next clip").inputValue();
     const other = await page.getByLabel("Folder for the next clip").locator("option").evaluateAll((all, now) => all.map((o) => o.value).find((v) => v !== now && !v.includes("/")), before);
     await page.getByLabel("Folder for the next clip").selectOption(other);
-    await page.getByRole("switch", { name: "Show only unread in clip folders" }).click();
+    const unread = page.getByRole("switch", { name: "Show only unread in clip folders" });
+    assert.equal(await unread.getAttribute("aria-checked"), "true");
+    await unread.click();
+    assert.equal((await hub(page, "vault_settings_get")).clipsUnreadOnly, false);
+    await unread.click();
     await page.getByRole("radio", { name: "Selection", exact: true }).click();
     await page.getByRole("switch", { name: "Keep pictures in the vault" }).click();
     await close(page);
@@ -115,6 +119,13 @@ describe("settings act where they say", { concurrency: 3 }, () => {
     const all = (await hub(page, "folders_tree")).clips, shown = await hub(page, "clips_page", { query: { status: "unread" }, limit: 1 });
     assert.ok(shown.total < all, "fewer clips are unread than there are clips");
     assert.match(await page.locator("#status").innerText(), new RegExp(`\\b${shown.total} clips?\\b`), "the list counts only unread clips");
+    const filter = page.locator('.lib .seg[aria-label="Show"]');
+    assert.match(await filter.locator('[aria-pressed="true"]').innerText(), /^Unread/);
+    for (const name of ["Read", "All", "Unread"]) {
+      const button = filter.getByRole("button", { name: new RegExp("^" + name) });
+      await button.click();
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+    }
   });
 
   scenario("Feeds and reading: only unread and the layout for articles are what the reader opens with", async (page) => {

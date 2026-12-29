@@ -25,7 +25,8 @@ async function open(query = "?open=clips", size = { width: 1440, height: 900 }) 
   const page = await context.newPage();
   page.on("pageerror", (error) => errors.push(String(error)));
   page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource/.test(message.text())) errors.push(message.text()); });
-  await page.goto(`${base}/test-pages/library.html${query}`);
+  // These scenarios exercise the whole library, including previously read clips.
+  await page.goto(`${base}/test-pages/library.html${query}&allClips`);
   await page.waitForSelector("#app .tab");
   return page;
 }
