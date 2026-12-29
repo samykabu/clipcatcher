@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish_windows:
-        description: Publish unsigned Windows x64 and ARM64 installers from main
+        description: Publish the next Windows patch with signed updater packages from main
         type: boolean
         default: false
 
@@ -19,7 +19,27 @@ concurrency:
   cancel-in-progress: ${{ !inputs.publish_windows }}
 
 jobs:
+  version:
+    name: Resolve desktop version
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: node scripts/windows-version.mjs --test
+      - id: next
+        if: inputs.publish_windows
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          node -e "if (require('./apps/desktop/src-tauri/tauri.conf.json').plugins.updater.pubkey === 'UPDATE-PUBLIC-KEY-NOT-SET') throw Error('Missing updater public key')"
+          version=$(node scripts/windows-version.mjs --next)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   web:
+    needs: version
     name: Desktop UI, extensions and SDK
     runs-on: windows-2025
     timeout-minutes: 25
@@ -31,6 +51,8 @@ jobs:
         with:
           node-version: '26.15.1'
           cache: npm
+      - if: inputs.publish_windows
+        run: node scripts/windows-version.mjs --apply "${{ needs.version.outputs.release }}"
       - run: npm ci
       - run: npm run build -w apps/desktop
       - run: npm run build -w packages/plugin-sdk && npm test -w packages/plugin-sdk
@@ -51,6 +73,7 @@ jobs:
           retention-days: 14
 
   native:
+    needs: version
     name: ${{ matrix.check }}
     runs-on: windows-2025
     timeout-minutes: 75
@@ -76,6 +99,8 @@ jobs:
         with:
           node-version: '26.15.1'
           cache: npm
+      - if: inputs.publish_windows
+        run: node scripts/windows-version.mjs --apply "${{ needs.version.outputs.release }}"
       - run: npm ci
       - run: ./scripts/hosted-openssl.ps1
         if: matrix.arch != 'arm64'
@@ -123,22 +148,33 @@ jobs:
   windows-release:
     name: Publish Windows installers
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_windows
-    needs: [web, native]
+    needs: [version, web, native]
+    environment: windows-release
+    env:
+      RELEASE_VERSION: ${{ needs.version.outputs.release }}
+      GH_REPO: ${{ github.repository }}
     runs-on: windows-2025
     timeout-minutes: 10
     permissions:
       actions: read
       contents: write
     steps:
-      - name: Verify both installers and publish one release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+          cache: npm
+      - run: node scripts/windows-version.mjs --apply "$env:RELEASE_VERSION"
+      - run: npm ci --ignore-scripts
+      - name: Verify both installers
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $version = gh api "repos/$env:GH_REPO/contents/apps/desktop/src-tauri/tauri.conf.json?ref=$env:GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' | ConvertFrom-Json | Select-Object -ExpandProperty version
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid desktop version' }
+          $version = $env:RELEASE_VERSION
           $installers = foreach ($arch in 'x64','arm64') {
             gh run download $env:GITHUB_RUN_ID -n "ClipCatcher-Windows-$arch-unsigned" -D $arch | Out-Host
             $exe = Get-Item "$arch/ClipCatcher_${version}_${arch}-setup.exe"
@@ -150,4 +186,16 @@ jobs:
           Get-FileHash -Algorithm SHA256 -LiteralPath $installers | ForEach-Object {
             "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
           } | Set-Content SHA256SUMS.txt -Encoding ascii
-          gh release create "windows-v$version" @installers SHA256SUMS.txt --target $env:GITHUB_SHA --latest --title "ClipCatcher $version for Windows" --notes "Choose x64 for Intel or AMD PCs and ARM64 for Windows on Arm. Both installers are unsigned. Windows may show an unknown publisher warning. Compare the SHA-256 hash with SHA256SUMS.txt before installing. Built from $env:GITHUB_SHA."
+      - name: Sign both updates and prepare the manifest
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: node scripts/sign-windows.mjs
+      - name: Publish installers, checksums and updater manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = $env:RELEASE_VERSION
+          $installers = foreach ($arch in 'x64','arm64') { "$arch/ClipCatcher_${version}_${arch}-setup.exe" }
+          $notes = Get-Content "apps/desktop/release-notes/$version.md" -Raw
+          $info = "Choose x64 for Intel or AMD PCs and ARM64 for Windows on Arm. Install manually if upgrading from 0.2.3 or earlier. In-app updates use signed packages. These installers lack Windows publisher certificates, so Windows may show an unknown publisher warning. Compare the SHA-256 hash with SHA256SUMS.txt. Built from $env:GITHUB_SHA."
+          gh release create "windows-v$version" @installers SHA256SUMS.txt latest.json --target $env:GITHUB_SHA --latest --title "ClipCatcher $version for Windows" --notes "$notes`n$info"
