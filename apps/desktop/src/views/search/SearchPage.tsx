@@ -1,3 +1,4 @@
+import { UnreadTab } from "../../ui/UnreadTab";
 import { sessionMap } from "../../api/session.ts";
 // Search over every clip and every article of the open vault: search words (tag:, folder:, feed:, is:, in:,
 // "phrases"), a choice of where to look, saved searches, and results that load while scrolling.
@@ -70,7 +71,7 @@ const Results = memo(function Results({ hits, clips, articles, host, input, more
       {hit.picture ? <Pic small clipped={hit.kind === "clip"} src={hit.picture} /> : <span className={cx("pic sm blank", hit.kind === "clip" && "clipped")}><Icon name={hit.kind === "clip" ? "clip" : "feed"} /></span>}
       <span className="rb"><h3><Marked parts={hit.title} /></h3><p><Marked parts={hit.snippet} /></p>
         <span className="meta" dir="ltr"><span dir="auto">{hit.kind === "clip" ? folderName(hit.place) : hit.place}</span>{hit.at !== null && <><span className="sep">·</span><span>{hit.kind === "clip" ? "saved " : ""}{ago(hit.at)}</span></>}
-          <span className="sep">·</span><span>{hit.minutes} min</span>{!hit.read && <><span className="sep">·</span><span>unread</span></>}{hit.tags.slice(0, 4).map((tag) => <span className="tag" key={tag} dir="auto">#{tag}</span>)}</span></span></button>);
+          <span className="sep">·</span><span>{hit.minutes} min</span>{hit.tags.slice(0, 4).map((tag) => <span className="tag" key={tag} dir="auto">#{tag}</span>)}</span></span>{!hit.read && <UnreadTab />}</button>);
   });
   return rows; }} />;
 });
