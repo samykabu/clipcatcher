@@ -1,6 +1,6 @@
 {
   "name": "@clipperfeed/desktop",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "ClipCatcher desktop hub: Tauri 2 + React + TypeScript.",
   "type": "module",

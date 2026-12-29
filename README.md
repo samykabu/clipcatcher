@@ -94,7 +94,7 @@ Encrypted files stay encrypted when copied by a folder sync service. Names, size
 
 ## Verify a Windows download
 
-The installers are unsigned. Windows may display an unknown publisher warning. Download the installer and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/samykabu/clipcatcher/releases). Run `Get-FileHash -Algorithm SHA256 .\ClipCatcher_0.2.2_x64-setup.exe` in PowerShell with your downloaded filename. Compare the result with the matching line before installing. A matching hash checks file integrity and does not verify publisher identity.
+The installers are unsigned. Windows may display an unknown publisher warning. Download the installer and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/samykabu/clipcatcher/releases). Run `Get-FileHash -Algorithm SHA256 .\ClipCatcher_0.2.3_x64-setup.exe` in PowerShell with your downloaded filename. Compare the result with the matching line before installing. A matching hash checks file integrity and does not verify publisher identity.
 
 See [where your data lives](#where-your-data-lives) and the [browser extension privacy policy](https://samykabu.github.io/clipcatcher/privacy). Feed subscriptions contact their publishers. When you grant an agent access, the agent's handling of the data it reads depends on your chosen client and provider.
 
