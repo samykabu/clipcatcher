@@ -57,14 +57,14 @@ The public site is served directly from `docs/` on the main branch. Keep assets 
 
 ## Continuous integration
 
-The [Build workflow](https://github.com/samykabu/clipcatcher/actions/workflows/build.yml) runs on GitHub-hosted Windows x64 machines for pull requests to main, pushes to main and manual runs. Three required checks cover the desktop frontend and unit tests, browser packages and SDK, Rust and contract tests, and the Windows installer. For the plugin scaffold test, run `rustup target add wasm32-unknown-unknown` before testing locally.
-
-Use a passing main run to download the **ClipCatcher-extensions** and **ClipCatcher-Windows-x64-unsigned** artifacts. GitHub retains these for 14 days. Treat them as test builds. Release signing and browser store submission are separate.
+The [Build workflow](https://github.com/samykabu/clipcatcher/actions/workflows/build.yml) runs on GitHub-hosted Windows x64 machines for pull requests to main, pushes to main and manual runs. The checks cover the desktop frontend, browser packages, SDK, Rust, contracts and both installer architectures. For the plugin scaffold test, run `rustup target add wasm32-unknown-unknown` before testing locally.
 
 ### Windows release
 
-After Foundation approval, connect [SignPath to GitHub Actions](https://docs.signpath.io/trusted-build-systems/github) for this repository. Restrict the signing policy to the protected main branch, require manual approval and configure the default ZIP artifact to sign the single ClipCatcher NSIS installer. Set Actions variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG` from SignPath. Store a submitter-only token as the Actions secret `SIGNPATH_API_TOKEN`.
+For a local ARM64 build, install the MSVC ARM64 tools and Perl on a Windows x64 machine. Run `rustup target add aarch64-pc-windows-msvc`, then `./scripts/hosted-openssl-arm64.ps1` and `npm run tauri -w apps/desktop -- build --target aarch64-pc-windows-msvc --bundles nsis -- --locked` in the same PowerShell 7 session.
 
-Run `gh workflow run build.yml --ref main -f windows_draft=true`. After all checks pass, approve the matching request in SignPath within one hour. The release job verifies the installer version, Windows trust, publisher and timestamp, then creates a draft with the signed installer and its SHA-256 checksum. Review the draft before publishing. Use a new desktop version for each release.
+Use a new desktop version for each release. Run `gh workflow run build.yml --ref main -f publish_windows=true` to publish. Only a manual run from main with this option can publish. All checks must pass. The workflow verifies the architecture of the app and browser host, checks installer versions and publishes both unsigned installers and `SHA256SUMS.txt` under `windows-v<version>`. The NSIS setup launcher runs under emulation on ARM64. The installed app and browser host run natively.
+
+Regular builds retain test artifacts for 14 days. Browser store submission is separate.
 
 Submit changes through a pull request against main. Resolve review threads and bring the branch up to date before merging.

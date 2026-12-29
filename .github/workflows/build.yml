@@ -6,8 +6,8 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      windows_draft:
-        description: Request SignPath approval and draft a signed Windows release on main
+      publish_windows:
+        description: Publish unsigned Windows x64 and ARM64 installers from main
         type: boolean
         default: false
 
@@ -15,8 +15,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event.pull_request.number || (inputs.publish_windows && 'windows-release') || github.ref }}
+  cancel-in-progress: ${{ !inputs.publish_windows }}
 
 jobs:
   web:
@@ -57,7 +57,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [Rust and contracts, Windows x64 installer]
+        include:
+          - check: Rust and contracts
+          - check: Windows x64 installer
+            arch: x64
+            target: x86_64-pc-windows-msvc
+          - check: Windows ARM64 installer
+            arch: arm64
+            target: aarch64-pc-windows-msvc
     env:
       CARGO_PROFILE_TEST_DEBUG: '0'
       CARGO_INCREMENTAL: '0'
@@ -71,7 +78,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: ./scripts/hosted-openssl.ps1
+        if: matrix.arch != 'arm64'
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.arch == 'arm64'
+        with:
+          path: target/openssl-arm64
+          key: openssl-arm64-${{ hashFiles('scripts/hosted-openssl-arm64.ps1') }}
+      - run: ./scripts/hosted-openssl-arm64.ps1
+        if: matrix.arch == 'arm64'
       - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown && rustup default 1.100.1
+      - run: rustup target add aarch64-pc-windows-msvc
+        if: matrix.arch == 'arm64'
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -79,8 +96,8 @@ jobs:
             ~/.cargo/git
             target/debug
             target/release
-            target/x86_64-pc-windows-msvc/release
-          key: win-2025-1.100.1-${{ matrix.check == 'Rust and contracts' && 'test' || 'build' }}-${{ hashFiles('Cargo.lock', 'scripts/hosted-openssl.ps1') }}
+            target/${{ matrix.target || 'x86_64-pc-windows-msvc' }}/release
+          key: win-2025-1.100.1-${{ matrix.arch == 'arm64' && 'arm64' || matrix.arch && 'build' || 'test' }}-${{ hashFiles('Cargo.lock', 'scripts/hosted-openssl.ps1') }}
       - name: Validate schemas and Rust bindings
         if: matrix.check == 'Rust and contracts'
         run: npm run contracts:validate
@@ -88,87 +105,49 @@ jobs:
         if: matrix.check == 'Rust and contracts'
         run: cargo test --locked --workspace --no-fail-fast -- --test-threads=2
       - name: Check installer prerequisites
-        if: matrix.check == 'Windows x64 installer'
+        if: matrix.arch
         run: |
           ./scripts/ci/check-imports.ps1 -ToolsOnly
           powershell.exe -NoProfile -File scripts/test-move-autostart.ps1
       - name: Build unsigned NSIS installer
-        if: matrix.check == 'Windows x64 installer'
-        run: npm run tauri -w apps/desktop -- build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+        if: matrix.arch
+        run: npm run tauri -w apps/desktop -- build --target ${{ matrix.target }} --bundles nsis -- --locked
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.check == 'Windows x64 installer'
+        if: matrix.arch
         with:
-          name: ClipCatcher-Windows-x64-unsigned
-          path: target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
-          if-no-files-found: error
-          retention-days: 14
-
-  sign-windows:
-    name: Sign Windows installer
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.windows_draft
-    needs: [web, native]
-    runs-on: windows-2025
-    timeout-minutes: 75
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Identify this run's unsigned installer
-        id: installer
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ids = @(gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts?name=ClipCatcher-Windows-x64-unsigned" --jq '.artifacts[] | select(.expired == false) | .id')
-          if ($LASTEXITCODE -or $ids.Count -ne 1 -or $ids[0] -notmatch '^\d+$') { throw 'Expected one installer artifact' }
-          "id=$($ids[0])" >> $env:GITHUB_OUTPUT
-      - uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          github-artifact-id: ${{ steps.installer.outputs.id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ClipCatcher-Windows-x64-signed
-          path: signed/*-setup.exe
+          name: ClipCatcher-Windows-${{ matrix.arch }}-unsigned
+          path: target/${{ matrix.target }}/release/bundle/nsis/*_${{ matrix.arch }}-setup.exe
           if-no-files-found: error
           retention-days: 14
 
   windows-release:
-    name: Draft Windows release
-    needs: sign-windows
+    name: Publish Windows installers
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_windows
+    needs: [web, native]
     runs-on: windows-2025
     timeout-minutes: 10
     permissions:
       actions: read
       contents: write
     steps:
-      - name: Attach the tested installer and SHA-256 checksum to a new draft
+      - name: Verify both installers and publish one release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          gh run download $env:GITHUB_RUN_ID -n ClipCatcher-Windows-x64-signed -D installer
-          $files = @(Get-ChildItem installer -File)
-          if ($files.Count -ne 1 -or $files[0].Name -cnotmatch '^ClipCatcher_(\d+\.\d+\.\d+)_x64-setup\.exe$') {
-            throw 'Expected one versioned ClipCatcher Windows x64 installer'
+          $version = gh api "repos/$env:GH_REPO/contents/apps/desktop/src-tauri/tauri.conf.json?ref=$env:GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' | ConvertFrom-Json | Select-Object -ExpandProperty version
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid desktop version' }
+          $installers = foreach ($arch in 'x64','arm64') {
+            gh run download $env:GITHUB_RUN_ID -n "ClipCatcher-Windows-$arch-unsigned" -D $arch | Out-Host
+            $exe = Get-Item "$arch/ClipCatcher_${version}_${arch}-setup.exe"
+            if ($exe.VersionInfo.ProductName -ne 'ClipCatcher' -or $exe.VersionInfo.ProductVersion -ne $version) {
+              throw "Unexpected installer metadata for $arch"
+            }
+            $exe.FullName
           }
-          $version = $Matches[1]
-          $exe = $files[0]
-          if ($exe.VersionInfo.ProductName -ne 'ClipCatcher' -or $exe.VersionInfo.ProductVersion -ne $version) {
-            throw 'Installer metadata does not match the release'
-          }
-          $signature = Get-AuthenticodeSignature -LiteralPath $exe.FullName
-          if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate -or
-              $signature.SignerCertificate.GetNameInfo('SimpleName', $false) -ne 'SignPath Foundation') {
-            throw 'Expected a valid, timestamped SignPath Foundation signature'
-          }
-          $sum = "$($exe.Name).sha256"
-          "$((Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($exe.Name)" | Set-Content $sum -Encoding ascii
-          gh release create "windows-v$version" $exe.FullName $sum --draft --target $env:GITHUB_SHA --title "ClipCatcher $version for Windows x64" --notes "Built from $env:GITHUB_SHA. Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). [Code signing policy](https://github.com/samykabu/clipcatcher#code-signing-policy)."
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installers | ForEach-Object {
+            "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
+          } | Set-Content SHA256SUMS.txt -Encoding ascii
+          gh release create "windows-v$version" @installers SHA256SUMS.txt --target $env:GITHUB_SHA --latest --title "ClipCatcher $version for Windows" --notes "Choose x64 for Intel or AMD PCs and ARM64 for Windows on Arm. Both installers are unsigned. Windows may show an unknown publisher warning. Compare the SHA-256 hash with SHA256SUMS.txt before installing. Built from $env:GITHUB_SHA."

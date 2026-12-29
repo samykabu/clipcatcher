@@ -14,7 +14,10 @@ if (triple?.includes("-windows-")) {
   if (!arch) throw new Error(`Unsupported Windows target ${triple}`);
 
   const target = join(root, "target");
-  execFileSync("pwsh", ["-NoProfile", "-File", "scripts/cargo-static.ps1",
+  const direct = arch === "arm64";
+  if (direct && !process.env.OPENSSL_LIB_DIR) throw new Error("Run scripts/hosted-openssl-arm64.ps1 before building ARM64");
+  execFileSync(direct ? "cargo" : "pwsh", [
+    ...(direct ? [] : ["-NoProfile", "-File", "scripts/cargo-static.ps1"]),
     "build", "--locked", "-p", "clipperfeed-native-host", "--release",
     "--target", triple, "--target-dir", target,
   ], { cwd: root, stdio: "inherit" });
@@ -23,7 +26,7 @@ if (triple?.includes("-windows-")) {
   const host = "clipperfeed-native-host.exe";
   mkdirSync(stage, { recursive: true });
   // Same choice as scripts/cargo-static.ps1.
-  const openssl = [join("ClipperFeedBuild", "OpenSSL-Win64"), "OpenSSL-Win64"]
+  const openssl = process.env.OPENSSL_DIR ?? [join("ClipperFeedBuild", "OpenSSL-Win64"), "OpenSSL-Win64"]
     .map(dir => join(process.env.ProgramFiles, dir)).find((dir, index) => index || existsSync(dir));
   execFileSync(process.execPath, ["scripts/notices.mjs", join(stage, "THIRD-PARTY-NOTICES.txt")], {
     cwd: root, stdio: "inherit", env: { ...process.env, OPENSSL_DIR: openssl },

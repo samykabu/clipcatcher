@@ -28,7 +28,7 @@ function collect(dir, name, version, license, authors = []) {
   entries.set(key, [license, ...authors, ...texts].filter(Boolean).join("\n"));
 }
 
-for (const [manifest, platform] of [["Cargo.toml", "x86_64-pc-windows-msvc"],
+for (const [manifest, platform] of [["Cargo.toml", process.env.TAURI_ENV_TARGET_TRIPLE ?? "x86_64-pc-windows-msvc"],
     ["plugins/clip-to-pdf/Cargo.toml", "wasm32-unknown-unknown"], ["plugins/diagrams/Cargo.toml", "wasm32-unknown-unknown"]]) {
   const { packages } = JSON.parse(execFileSync("cargo", ["metadata", "--format-version", "1", "--locked",
     "--manifest-path", manifest, "--filter-platform", platform], { maxBuffer: 64 * 1024 * 1024 }));
