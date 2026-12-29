@@ -13,7 +13,7 @@
   <a href="https://github.com/samykabu/clipcatcher/releases">Releases</a>
 </p>
 <p align="center">
-  <img alt="Desktop platform Windows" src="https://img.shields.io/badge/Windows-x64-103e30?style=flat-square">
+  <img alt="Desktop platform Windows" src="https://img.shields.io/badge/Windows-x64%20%7C%20ARM64-103e30?style=flat-square">
   <img alt="Chrome and Edge" src="https://img.shields.io/badge/Clipper-Chrome%20%2B%20Edge-14664b?style=flat-square">
   <img alt="Local MCP server" src="https://img.shields.io/badge/Agents-local%20MCP-103e30?style=flat-square">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-f4a66f?style=flat-square"></a>
@@ -45,7 +45,7 @@ ClipCatcher is an open-source Obsidian alternative built around that choice. Cap
 
 ## Quick start
 
-**Windows x64 is the first target.** The source is available here. The first signed installer and store listings are in preparation. Check [Releases](https://github.com/samykabu/clipcatcher/releases) for published downloads. macOS and Linux are planned.
+Choose **x64** for Intel or AMD PCs and **ARM64** for Windows on Arm. [Windows releases](https://github.com/samykabu/clipcatcher/releases) include both installers. macOS and Linux are planned.
 
 To run the desktop app from source, install the [Windows prerequisites](CONTRIBUTING.md#windows-setup), then run these commands in PowerShell.
 
@@ -92,11 +92,9 @@ Encrypted files stay encrypted when copied by a folder sync service. Names, size
 | [e2e](e2e) · [scripts](scripts) | Browser tests, fixtures, Windows tooling and build scripts |
 | [docs](docs) | Product website, [desktop API](docs/desktop-api.md) and usage guides |
 
-## Code signing policy
+## Verify a Windows download
 
-The first signed Windows installer is pending. Treat unsigned CI artifacts as test builds. The release workflow requests signing only for a Windows x64 installer built from protected `main` after all required checks pass. [Samy Abushanab](https://github.com/samykabu) maintains the project, reviews contributions and approves signing requests manually.
-
-The planned credit for approved releases is “Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).” The workflow checks the Authenticode signature and timestamp before creating a draft.
+The installers are unsigned. Windows may display an unknown publisher warning. Download the installer and `SHA256SUMS.txt` from the same [GitHub release](https://github.com/samykabu/clipcatcher/releases). Run `Get-FileHash -Algorithm SHA256 .\ClipCatcher_0.2.2_x64-setup.exe` in PowerShell with your downloaded filename. Compare the result with the matching line before installing. A matching hash checks file integrity and does not verify publisher identity.
 
 See [where your data lives](#where-your-data-lives) and the [browser extension privacy policy](https://samykabu.github.io/clipcatcher/privacy). Feed subscriptions contact their publishers. When you grant an agent access, the agent's handling of the data it reads depends on your chosen client and provider.
 

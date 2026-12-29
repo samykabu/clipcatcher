@@ -57,7 +57,7 @@ Var EarlierDesktopShortcut
 ; Leave the earlier files and all launch paths intact until postinstall succeeds.
 !macro NSIS_HOOK_PREINSTALL
   ; Tauri defines MAINBINARYSRCPATH after including this file, before expanding the hook.
-  !system 'pwsh.exe -NoProfile -File "${CLIPPERFEED_SCRIPTS}\ci\check-imports.ps1" -Desktop "${MAINBINARYSRCPATH}"' = 0
+  !system 'pwsh.exe -NoProfile -File "${CLIPPERFEED_SCRIPTS}\ci\check-imports.ps1" -Arch "${ARCH}" -Desktop "${MAINBINARYSRCPATH}"' = 0
   ${If} ${FileExists} "$INSTDIR\clipperfeed-native-host.exe"
     !insertmacro CheckIfAppIsRunning "$INSTDIR\clipperfeed-native-host.exe" "${PRODUCTNAME} browser host"
   ${EndIf}
