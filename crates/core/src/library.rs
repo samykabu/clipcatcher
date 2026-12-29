@@ -93,7 +93,7 @@ impl Default for Preferences {
     fn default() -> Self {
         Self {
             unread_only: true,
-            clips_unread_only: false,
+            clips_unread_only: true,
             pictures: true,
             theme: "system".into(),
             clip_layout: "cards".into(),
@@ -411,13 +411,14 @@ mod tests {
     #[test]
     fn preferences_and_clip_reads_are_remembered() {
         let (dir, library, ..) = store();
-        assert!(library.preferences().unwrap().unread_only);
-        library.save_preferences(&Preferences { unread_only: false, filing: vec!["A/B".into()], ..Default::default() }).unwrap();
+        let defaults = library.preferences().unwrap();
+        assert!(defaults.unread_only && defaults.clips_unread_only);
+        library.save_preferences(&Preferences { unread_only: false, clips_unread_only: false, filing: vec!["A/B".into()], ..Default::default() }).unwrap();
         library.set_clips_read("v", &["c1".into(), "c2".into()], true).unwrap();
         library.set_clips_read("v", &["c2".into()], false).unwrap();
         let again = Library::open(&dir.path().join("db")).unwrap();
         let saved = again.preferences().unwrap();
-        assert!(!saved.unread_only && saved.pictures && saved.filing == ["A/B"]);
+        assert!(!saved.unread_only && !saved.clips_unread_only && saved.pictures && saved.filing == ["A/B"]);
         assert_eq!(again.read_clips("v").unwrap(), BTreeSet::from(["c1".to_string()]));
         assert!(again.read_clips("other").unwrap().is_empty());
         assert_eq!(again.rename_feed_category("Rust", Some("Systems")).unwrap(), 1);

@@ -10,7 +10,7 @@ import { Crumb, PageActions, PeekNav, RightPanel, StatusItem, locOf, shell, useK
 import type { PageProps } from "../../shell/index";
 import { Banner, Button, EmptyState, ErrorState, Field, Icon, IconButton, InfiniteList, LoadingCards, LoadingRows, Pic, cx, listCount, openMenu, say, startDrag } from "../../ui/index";
 import type { MenuItem } from "../../ui/index";
-import { ARTICLE, SEARCH, ago, articleKeys, articleMenu, checkFeeds, clipArticle, clipMenu, clipTargets, fail, folderName, markAllRead, openArticle, openClip, openManage, openScope,
+import { ARTICLE, SEARCH, ago, articleKeys, articleMenu, checkFeeds, clipArticle, clipMenu, clipTargets, fail, folderName, markAllRead, openArticle, openClip, openManage, openFeed, openScope,
   problemText, scopeName, setFlag, setRead, swatchOf } from "./actions";
 import { LAYOUTS, lookOf, onChange, patchLib, reloadLib, setLook, useLib, useSession } from "./data.ts";
 import type { Lib } from "./data.ts";
@@ -253,7 +253,7 @@ function Reader({ vaultId, params, lib, title, active, page }: { vaultId: string
         const own = lib.feeds!.filter((item) => item.categoryId === (category?.id ?? null));
         if (!category && !own.length) return [];
         return [{ label: category?.name ?? "No category", swatch: swatchOf(category?.id ?? null, lib.categories), keys: n(own.reduce((sum, item) => sum + item.unread, 0)), run: () => openScope({ kind: "category", id: category?.id ?? null }) },
-          ...own.map((item): MenuItem => ({ label: "\u2003" + item.title + (item.problem ? "  (needs a fix)" : ""), keys: n(item.unread), run: () => openScope({ kind: "feed", id: item.id }, item.unread ? {} : { status: "all" }) }))];
+          ...own.map((item): MenuItem => ({ label: "\u2003" + item.title + (item.problem ? "  (needs a fix)" : ""), keys: n(item.unread), run: () => openFeed(item) }))];
       })], { label: "Choose what to read" });
   };
 

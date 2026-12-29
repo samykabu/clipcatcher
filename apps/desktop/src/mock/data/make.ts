@@ -99,7 +99,7 @@ export function view(vault: string, order: number, v: Partial<SavedView> & Pick<
 
 export function settings(defaultFolder: string, exportFolder: string): VaultSettings {
   return {
-    defaultFolder, whatToSave: "article", keepPictures: true, clipsUnreadOnly: false, feedsUnreadOnly: true,
+    defaultFolder, whatToSave: "article", keepPictures: true, clipsUnreadOnly: true, feedsUnreadOnly: true,
     articleLayout: "card", showOtherNotes: true, learnFromReading: true, exportFolder,
   };
 }

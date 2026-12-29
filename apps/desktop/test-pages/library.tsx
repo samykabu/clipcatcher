@@ -1,6 +1,7 @@
 // Home, the clip library, the clip page and the canvas inside the frame, on the browser mock.
 // For development and for test/library-ui.test.mjs. Not part of the app.
 //   npm run dev:mock, then /test-pages/library.html   ?theme=dark   ?mock=locked,slow   ?keep=1   ?open=clips|home|canvas
+import { dataOf } from "../src/mock/engine/world";
 import { createRoot } from "react-dom/client";
 import "../src/styles/index.css";
 import { EmptyState } from "../src/ui/index";
@@ -9,6 +10,11 @@ import { registerLibrary } from "../src/views/clips/index";
 import { useVault } from "../src/views/clips/vault";
 
 const query = new URLSearchParams(location.search);
+if (query.has("allClips")) {
+  const mock = (window as Window & { __CF_MOCK__?: import("../src/mock/index").MockControl }).__CF_MOCK__;
+  const personal = mock?.world.vaults.find(v => v.name === "Personal");
+  if (mock && personal) dataOf(mock.world, personal).settings.clipsUnreadOnly = false;
+}
 setTheme(query.get("theme") === "dark" ? "dark" : "light");
 if (!query.get("keep")) setShellStore(memoryStore());
 startShell();

@@ -51,7 +51,7 @@ export function scopeName(scope: ArticleScope, lib = getLib()): string {
 /* ---------- pages ---------- */
 export const ARTICLES = "feeds.articles", ARTICLE = "feeds.article", MANAGE = "feeds.manage", SEARCH = "search.all", CLIP = "clips.clip";
 export const openScope = (scope: ArticleScope, more: Record<string, unknown> = {}, how?: { newTab?: boolean }) => shell.open(ARTICLES, { scope, status: null, q: "", ...more }, how);
-export const openFeed = (feed: Feed, how?: { newTab?: boolean }) => openScope({ kind: "feed", id: feed.id }, feed.unread ? {} : { status: "all" }, how);
+export const openFeed = (feed: Feed, how?: { newTab?: boolean }) => openScope({ kind: "feed", id: feed.id }, {}, how);
 export const openArticle = (id: string, how?: { newTab?: boolean }) => shell.open(ARTICLE, { id }, how);
 export const openClip = (id: string) => shell.open(CLIP, { id });
 export const openManage = (tab: "feeds" | "categories" | "opml" = "feeds") => shell.open(MANAGE, { tab });
