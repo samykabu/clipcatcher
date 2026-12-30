@@ -512,11 +512,10 @@ fn the_shipped_app_asks_only_github_over_https() {
     // The window cannot reach the plugin: only the commands of update.rs.
     assert!(!include_str!("../capabilities/default.json").contains("updater"));
 
-    let mut tauri: tauri::Config = serde_json::from_value(config.clone()).unwrap();
-    let placeholder = updater["pubkey"] == NO_KEY;
-    // Until the release key is set, the app has no source and never asks.
-    assert_eq!(Source::of(&tauri).is_none(), placeholder);
-    tauri.plugins.0.get_mut("updater").unwrap()["pubkey"] = json!("a-real-public-key");
+    let tauri: tauri::Config = serde_json::from_value(config.clone()).unwrap();
+    let encoded = updater["pubkey"].as_str().unwrap();
+    let key = base64::engine::general_purpose::STANDARD.decode(encoded).unwrap();
+    minisign::PublicKeyBox::from_string(std::str::from_utf8(&key).unwrap()).unwrap().into_public_key().unwrap();
     let source = Source::of(&tauri).unwrap();
     assert!(!source.local);
     assert_eq!(source.endpoint.as_str(), ENDPOINT);
