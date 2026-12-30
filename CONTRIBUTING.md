@@ -63,7 +63,13 @@ The [Build workflow](https://github.com/samykabu/clipcatcher/actions/workflows/b
 
 For a local ARM64 build, install the MSVC ARM64 tools and Perl on a Windows x64 machine. Run `rustup target add aarch64-pc-windows-msvc`, then `./scripts/hosted-openssl-arm64.ps1` and `npm run tauri -w apps/desktop -- build --target aarch64-pc-windows-msvc --bundles nsis -- --locked` in the same PowerShell 7 session.
 
-Use a new desktop version for each release. Run `gh workflow run build.yml --ref main -f publish_windows=true` to publish. Only a manual run from main with this option can publish. All checks must pass. The workflow verifies the architecture of the app and browser host, checks installer versions and publishes both unsigned installers and `SHA256SUMS.txt` under `windows-v<version>`. The NSIS setup launcher runs under emulation on ARM64. The installed app and browser host run natively.
+Run `gh workflow run build.yml --ref main -f publish_windows=true` to publish. The workflow chooses the next patch after the highest stable `windows-vX.Y.Z` tag, or the version in source if higher. Extension tags have their own sequence. Release jobs use one version across npm, Cargo, Tauri, both installers and the updater manifest. The workflow leaves protected main untouched.
+
+After fetching the tags, preview the next number with `node scripts/windows-version.mjs --next`. To prepare a minor or major release, run `node scripts/windows-version.mjs --apply X.Y.Z` and commit the resulting files. To reproduce a Windows release from its tag, run the same apply command with the tag's version before building. Add user-facing changes in `apps/desktop/release-notes/X.Y.Z.md`. A patch with no notes file gets a short version announcement.
+
+Only a manual release from main can use the `windows-release` environment. Its `TAURI_SIGNING_PRIVATE_KEY` must match the public key in `apps/desktop/src-tauri/tauri.conf.json`. Keep the private key backed up. Replacing it without a transition release requires a manual reinstall. Local builds and pull requests need no signing secret.
+
+After all checks pass, the release job checks both installer versions, signs each installer with its version, and publishes the installers, `SHA256SUMS.txt` and `latest.json`. Keep the Windows release marked Latest so existing clients can find the manifest. The NSIS setup launcher runs under emulation on ARM64. The installed app and browser host run natively.
 
 Regular builds retain test artifacts for 14 days. Browser store submission is separate.
 
