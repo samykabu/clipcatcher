@@ -302,6 +302,20 @@ run("Arabic titles read right to left, and a mixed title keeps its order", async
   for (const sel of [".home .cont h2 button", ".home .wait .lrow b", ".home .next h3", ".home .frows .lrow b", ".home .mini .cap b"]) assert.equal(await page.locator(sel).first().getAttribute("dir"), "auto", sel);
 });
 
+run("long Continue reading titles leave the time inside the panel", async (open) => {
+  const page = await open();
+  await ready(page);
+  const row = page.locator(".home .cont-more .lrow").first();
+  await row.locator(".tt b").evaluate(el => { el.textContent = "Granite Docling V2 + RAG: Revolutionize Complex Data Extraction (Open-Source) ".repeat(3); });
+  for (const width of [1440, 1250, 700]) {
+    await page.setViewportSize({ width, height: 900 });
+    const panel = await page.locator(".home .cont").boundingBox();
+    const time = await row.locator(".r").boundingBox();
+    assert.ok(time.x + time.width <= panel.x + panel.width, `reading time overflows at ${width}px`);
+    assert.ok(await row.locator(".tt b").evaluate(el => el.scrollWidth > el.clientWidth));
+  }
+});
+
 for (const [width, height] of [[1000, 700], [700, 700]]) run(`at ${width} wide nothing runs off the side and the feeds go under the clips`, async (open) => {
   const page = await open("", { width, height });
   await ready(page);
