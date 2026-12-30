@@ -237,6 +237,7 @@ run("a clip shows the pictures it names on the web, through the app, although th
   const web = await pictureService(page);
   await invoke(page, "vault_settings_set", { change: { keepPictures: false } });
   const markdown = ["Before.", "", "![A chart](https://pics.example/good-chart.png)", "*Seen from above*", "", "Text with ![icon](https://pics.example/good-icon.png) inside.", "",
+    "[![Stars](https://pics.example/good-stars.svg)](https://example.org/stars) [![License](https://pics.example/good-license.svg)](https://example.org/license)", "",
     "[![Linked](https://pics.example/good-linked.png)](https://example.org/full)", "", "Press enter or click to view image in full size", "", "  [1\\*Ab\\_C(x).png](https://miro.medium.com/v2/resize:fit:1400/format:webp/good/1*Ab_C\\(x\\).png)", "", "Image: [Mistral AI](https://lab.example/news)", "",
     "![Escaped](https://pics.example/good-a\\(b\\).png?q=1&amp;w=2)", "", "![Lost view](https://gone.example/lost.png)", "", "![](https://gone.example/nameless.png)", "",
     "![Slow one](https://pics.example/good-slow.png)", "", "After."].join("\n");
@@ -253,6 +254,10 @@ run("a clip shows the pictures it names on the web, through the app, although th
   for (const alt of ["icon", "Linked"]) { const img = prose.locator(`img[alt='${alt}']`); await page.waitForFunction((a) => document.querySelector(`.lib .prose img[alt='${a}']`)?.naturalWidth > 0, alt); assert.ok(await shown(img), alt); }
   assert.equal(await prose.locator("p > img[alt='icon']").count(), 1, "a picture inside a line stays in the line");
   assert.equal(await prose.locator("p > a > img[alt='Linked'][data-alone]").count(), 1, "a picture that is all its link holds stands alone");
+  const badges = prose.locator("p > a > img:not([data-alone])[alt='Stars'], p > a > img:not([data-alone])[alt='License']");
+  await badges.last().waitFor();
+  assert.equal(await badges.count(), 2);
+  assert.equal((await badges.first().boundingBox()).y, (await badges.last().boundingBox()).y);
   // a Medium picture as version 0.1.0 of the extension wrote it: a link named after the file. It was the nameless chip before.
   const old = prose.locator("img.webpic[src='" + "http://picture.localhost/" + encodeURIComponent("clip:https://miro.medium.com/v2/resize:fit:1400/format:webp/good/1*Ab_C(x).png") + "']");
   await old.waitFor();

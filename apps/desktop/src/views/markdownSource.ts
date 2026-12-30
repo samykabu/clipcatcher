@@ -237,7 +237,7 @@ const italic = (node: MarkdownNode): boolean => node.kind === "em" || (node.kind
 
 /** Older clips kept a picture as a link with the picture's file name as its label. */
 function namesPicture({ kind, text, target }: MarkdownNode) {
-  const name = /^https?:\/\/[^?#]*\/([^/?#]+\.(?:png|jpe?g|gif|webp|avif))(?:[?#]|$)/i.exec(target ?? "")?.[1];
+  const name = /^https?:\/\/[^?#]*\/([^/?#]+\.(?:png|jpe?g|gif|webp|avif|svg))(?:[?#]|$)/i.exec(target ?? "")?.[1];
   if (kind !== "link" || !name) return false;
   const label = text!.replace(/\\([!-/:-@[-`{-~])/g, "$1");
   if (label === name) return true;

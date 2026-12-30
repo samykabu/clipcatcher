@@ -1078,7 +1078,7 @@ pub(crate) fn vault_picture(vault: &VaultService, relative: &str) -> Option<Pict
     let mut bytes = Vec::new();
     file.take(MAX_PICTURE_BYTES as u64 * 4).read_to_end(&mut bytes).ok()?;
     let bytes = clipperfeed_core::storage::decode(&path,&bytes).ok()?;
-    Some(Picture { mime: picture_type(&bytes)?, bytes })
+    Picture::for_display(bytes)
 }
 
 /// True when the web pictures of clips must leave nothing on disk: the vault is encrypted, or partly

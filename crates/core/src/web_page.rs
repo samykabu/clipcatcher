@@ -256,7 +256,7 @@ fn picture_name(address: &str) -> Option<&str> {
     if !lower.starts_with("https://") && !lower.starts_with("http://") { return None; }
     let name = address.split(['?', '#']).next()?.rsplit_once('/')?.1;
     let (stem, ext) = name.to_ascii_lowercase().rsplit_once('.').map(|(stem, ext)| (stem.len(), ext.to_owned()))?;
-    (stem > 0 && matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "avif")).then_some(name)
+    (stem > 0 && matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "avif" | "svg")).then_some(name)
 }
 
 fn convert_html(html: &str, whole_page: bool) -> String {

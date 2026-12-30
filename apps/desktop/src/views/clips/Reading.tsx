@@ -92,7 +92,7 @@ export function Reading({ markdown, links = {}, pictures = true, anchor = "", ti
     // place fetches none) is a link the reader may follow.
     const chip = web && links.url ? <button key={key} type="button" className="nopic wl" onClick={() => links.url!(target)}><Icon name="image" size={14} />{alt ? `Picture: ${alt}` : "Picture on the web"}</button>
       : <span key={key} className="nopic"><Icon name="image" size={14} />{alt ? `Picture: ${alt}` : "Picture"}</span>;
-    if (src && web) return <WebPicture key={key} src={src} alt={alt} caption={caption ?? (node.title || undefined)} chip={chip} figure={figure} alone={alone} />;
+    if (src && (web || !figure)) return <WebPicture key={key} src={src} alt={alt} caption={caption ?? (node.title || undefined)} chip={chip} figure={figure} alone={alone} />;
     if (src) return <Picture key={key} src={src} alt={alt} caption={caption ?? (embedded ? undefined : node.title || undefined)} />;
     return chip;
   };
