@@ -71,8 +71,8 @@ export function Security({ vault, features, launch, lockNow, waiting }: {
       <Row title="Lock after" hint="When you have not used ClipCatcher for this long.">
         <Segmented label="Lock after" value={String(timers.lockAfterMinutes)} options={[5,15,60,null].map(n => ({ id: String(n), label: n === null ? "Never" : n === 60 ? "1 hour" : n + " minutes" }))}
           onChange={n => void lock.lockSettingsSet({ vaultId, change: { lockAfterMinutes: Number(n) || null } }).then(data.set, problem)}/></Row>
-      <Row title="Lock when Windows locks" hint="Also when the computer sleeps or you sign out.">
-        <Switch label="Lock when Windows locks" on={timers.lockWithWindows} onChange={lockWithWindows => void lock.lockSettingsSet({ vaultId, change: { lockWithWindows } }).then(data.set, problem)}/></Row>
+      {navigator.platform.startsWith("Win") && <Row title="Lock when Windows locks" hint="Also when the computer sleeps or you sign out.">
+        <Switch label="Lock when Windows locks" on={timers.lockWithWindows} onChange={lockWithWindows => void lock.lockSettingsSet({ vaultId, change: { lockWithWindows } }).then(data.set, problem)}/></Row>}
       {features.hello && timers.helloAvailable && <Row title="Windows Hello" hint="Unlock with your face, fingerprint or PIN on this computer only.">
         <Switch label="Windows Hello" on={timers.hello} onChange={enabled => enabled ? show("hello") : void lock.helloSet({ vaultId, enabled }).then(data.set, problem)}/></Row>}
       <Row title="Passphrase" hint={loss}><Button onClick={() => show("pass")}>Change passphrase</Button></Row>

@@ -400,17 +400,10 @@ fn open_validated_dir(path: &Path) -> Result<ValidatedDirectory> {
 /// chain with no-follow descent).
 #[cfg(not(windows))]
 fn open_validated_dir(path: &Path) -> Result<ValidatedDirectory> {
-    use std::os::unix::ffi::OsStrExt;
-    let c_path = std::ffi::CString::new(path.as_os_str().as_bytes())
-        .map_err(|_| Error::io(path, std::io::Error::other("path contains a NUL")))?;
-    // O_RDONLY | O_DIRECTORY | O_NOFOLLOW
-    const O_DIRECTORY: i32 = 0o200000;
-    const O_NOFOLLOW: i32 = 0o400000;
-    let fd = unsafe { libc_open(&c_path, libc_open_flags() | O_DIRECTORY | O_NOFOLLOW) };
-    if fd < 0 {
-        return Err(Error::io(path, std::io::Error::last_os_error()));
-    }
-    let file = unsafe { std::fs::File::from_raw_fd(fd) };
+    use nix::libc::{O_DIRECTORY, O_NOFOLLOW};
+    use std::os::unix::fs::OpenOptionsExt;
+    let file = fs::OpenOptions::new().read(true)
+        .custom_flags(O_DIRECTORY | O_NOFOLLOW).open(path).map_err(|e| Error::io(path, e))?;
     use std::os::unix::fs::MetadataExt;
     let meta = file.metadata().map_err(|e| Error::io(path, e))?;
     let identity = crate::config::root_identity::encode(&(meta.dev(), meta.ino()));
@@ -419,16 +412,6 @@ fn open_validated_dir(path: &Path) -> Result<ValidatedDirectory> {
         path: path.to_path_buf(),
         identity,
     })
-}
-
-#[cfg(not(windows))]
-fn libc_open_flags() -> i32 {
-    0 // O_RDONLY
-}
-
-#[cfg(not(windows))]
-unsafe extern "C" {
-    fn libc_open(path: *const std::ffi::c_char, flags: i32) -> i32;
 }
 
 /// Encode a Windows identity tuple for comparison/config.
@@ -507,7 +490,7 @@ struct WriterLock {
     #[cfg(windows)]
     locked: bool,
     #[cfg(not(windows))]
-    file: std::fs::File,
+    _file: std::fs::File,
 }
 
 impl WriterLock {
@@ -580,26 +563,14 @@ impl WriterLock {
         }
         #[cfg(not(windows))]
         {
-            use std::io::Write;
-            let mut f = fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(&lock_path)
+            let file = fs::OpenOptions::new().write(true).open(&lock_path)
                 .map_err(|e| Error::io(&lock_path, e))?;
-            f.write_all(b"\n")
-                .map_err(|e| Error::io(&lock_path, e))?;
-            use std::os::unix::io::AsRawFd;
             let start = std::time::Instant::now();
             loop {
-                // LOCK_EX | LOCK_NB
-                let rc = unsafe { libc_flock(f.as_raw_fd(), 0x0002 | 0x0004) };
-                if rc == 0 {
-                    return Ok(Self { file: f });
-                }
-                let err = std::io::Error::last_os_error();
-                if err.raw_os_error() != Some(11) {
-                    // Not EWOULDBLOCK: real error.
-                    return Err(Error::io(&lock_path, err));
+                match file.try_lock() {
+                    Ok(()) => return Ok(Self { _file: file }),
+                    Err(std::fs::TryLockError::Error(e)) => return Err(Error::io(&lock_path, e)),
+                    Err(std::fs::TryLockError::WouldBlock) => {}
                 }
                 if start.elapsed() >= std::time::Duration::from_secs(2) {
                     return Err(Error::VaultBusy {
@@ -624,11 +595,6 @@ impl Drop for WriterLock {
         }
         // Unix: flock releases when the fd closes (std::fs::File drop).
     }
-}
-
-#[cfg(not(windows))]
-unsafe extern "C" {
-    fn libc_flock(fd: i32, op: i32) -> i32;
 }
 
 // =====================================================================
@@ -1769,7 +1735,10 @@ impl VaultService {
             &staged,
             proposed_bytes,
             &displaced_bytes,
+            #[cfg(windows)]
             target_handle,
+            #[cfg(unix)]
+            (),
         )
     }
 
@@ -2105,12 +2074,12 @@ impl VaultService {
             let mut problems = Vec::new();
             match fs::read(&backup_path) {
                 Ok(b) if b == displaced_bytes => {}
-                Ok(_) => problems.push("displaced backup does not match the authorized original"),
+                Ok(_) => problems.push("displaced backup does not match the authorized original".to_string()),
                 Err(e) => problems.push(format!("displaced backup unreadable: {e}")),
             }
             match fs::read(&existing.path) {
                 Ok(b) if b == proposed_bytes => {}
-                Ok(_) => problems.push("published file does not match the proposed bytes"),
+                Ok(_) => problems.push("published file does not match the proposed bytes".to_string()),
                 Err(e) => problems.push(format!("published file unreadable: {e}")),
             }
             if !problems.is_empty() {
@@ -3214,7 +3183,6 @@ struct EditSnapshot {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum EditAccess {
     Write,
-    #[cfg(windows)]
     Read,
     Verify,
 }
@@ -3304,8 +3272,7 @@ fn open_edit_file(path: &Path, access: EditAccess) -> std::io::Result<fs::File> 
 #[cfg(not(windows))]
 fn open_edit_file(path: &Path, access: EditAccess) -> std::io::Result<fs::File> {
     use std::os::unix::fs::OpenOptionsExt;
-    const O_NOFOLLOW: i32 = 0o400000;
-    const O_NONBLOCK: i32 = 0o4000;
+    use nix::libc::{O_NOFOLLOW, O_NONBLOCK};
     fs::OpenOptions::new().read(true).write(access == EditAccess::Write)
         .custom_flags(O_NOFOLLOW | O_NONBLOCK).open(path)
 }
@@ -3744,11 +3711,13 @@ fn index_markdown_file(path: &Path, root: &Path) -> std::result::Result<(VaultIt
             path: path.to_path_buf(),
             kind: ScanIssueKind::ReadFailed,
             reason: format!("read failed: {e}"),
+            recovery_id: None,
         })?;
         let meta = fs::metadata(path).map_err(|e| ScanIssue {
             path: path.to_path_buf(),
             kind: ScanIssueKind::ReadFailed,
             reason: format!("metadata failed: {e}"),
+            recovery_id: None,
         })?;
         (bytes, meta)
     };

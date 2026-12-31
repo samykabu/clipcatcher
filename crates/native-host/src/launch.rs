@@ -6,6 +6,9 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+#[cfg(unix)]
+const DESKTOP_EXE: &str = "clipperfeed-desktop";
+#[cfg(windows)]
 const DESKTOP_EXE: &str = "clipperfeed-desktop.exe";
 
 pub fn start_desktop_app() -> bool {
@@ -68,9 +71,17 @@ fn start(app: &Path) -> io::Result<()> {
     launch(CREATE_BREAKAWAY_FROM_JOB).or_else(|_| launch(0))
 }
 
-#[cfg(not(windows))]
-fn start(_: &Path) -> io::Result<()> {
-    Err(io::ErrorKind::Unsupported.into())
+#[cfg(unix)]
+fn start(app: &Path) -> io::Result<()> {
+    use std::os::unix::process::CommandExt;
+    use std::process::{Command, Stdio};
+    Command::new(app)
+        .process_group(0)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map(drop)
 }
 
 #[cfg(test)]

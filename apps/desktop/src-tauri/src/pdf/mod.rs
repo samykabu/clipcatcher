@@ -34,7 +34,9 @@ type Reply<T> = Result<T, ClipError>;
 const MAX_CLIPS: usize = 2000;
 const MAX_TITLE: usize = 200;
 /// The app is built with the hash of the plugin it comes with.
+#[cfg(any(windows, test))]
 pub(crate) const BUNDLED_HASH: &str = include_str!("../../../../../plugins/clip-to-pdf/dist/bundle.sha256");
+#[cfg(windows)]
 const BUNDLED_FOLDER: &str = "plugins/clip-to-pdf";
 
 /// How the document looks. Remembered for next time.
@@ -295,6 +297,7 @@ pub struct PdfJobs(Arc<Inner>);
 /// Install the bundled plugin and get ready to make PDFs. Called before the
 /// runtime loads plugins. A problem here never keeps the app from starting.
 pub fn setup(app: &tauri::AppHandle, data_dir: &Path, runtime: &Arc<PluginRuntime>) {
+    #[cfg(windows)]
     if let Err(error) = install_bundled(app, runtime) {
         eprintln!("[pdf] the bundled plugin could not be installed: {error}");
     }
@@ -314,6 +317,7 @@ pub fn setup(app: &tauri::AppHandle, data_dir: &Path, runtime: &Arc<PluginRuntim
     app.state::<crate::session::Slot<PdfJobs>>().set(jobs);
 }
 
+#[cfg(windows)]
 fn install_bundled(app: &tauri::AppHandle, runtime: &PluginRuntime) -> Result<(), String> {
     let folder = app
         .path()

@@ -913,7 +913,6 @@ pub(crate) fn test_windows_lock() {
 #[cfg(windows)]
 static ENDING: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
 
-#[cfg(windows)]
 pub fn watch_session(window: &tauri::WebviewWindow) -> tauri::Result<()> {
     use tauri::Listener;
     window.app_handle().listen("window-activity", |_| {
@@ -921,6 +920,13 @@ pub fn watch_session(window: &tauri::WebviewWindow) -> tauri::Result<()> {
             *last = Some(std::time::Instant::now());
         }
     });
+    #[cfg(windows)]
+    watch_windows_session(window)?;
+    Ok(())
+}
+
+#[cfg(windows)]
+fn watch_windows_session(window: &tauri::WebviewWindow) -> tauri::Result<()> {
     type Proc = unsafe extern "system" fn(isize, u32, usize, isize, usize, usize) -> isize;
     #[link(name = "wtsapi32")]
     extern "system" {
@@ -984,8 +990,8 @@ fn input_outside_clipperfeed_does_not_extend_unlock() {
     assert!(idle_seconds(now, Some(earlier)) < 5);
 }
 
-#[cfg(windows)]
 fn monitor(app: tauri::AppHandle) {
+    #[cfg(windows)]
     #[link(name = "user32")]
     extern "system" {
         fn OpenInputDesktop(flags: u32, inherit: i32, access: u32) -> isize;
@@ -1015,6 +1021,7 @@ fn monitor(app: tauri::AppHandle) {
             tick += 1;
             let idle = idle_seconds(unlocked, LAST_ACTIVITY.lock().ok().and_then(|last| *last));
             // A secure desktop is inaccessible to the interactive user. Treat it as locked.
+            #[cfg(windows)]
             let secure = unsafe {
                 let desk = OpenInputDesktop(0, 0, 0x0100);
                 if desk != 0 {
@@ -1022,6 +1029,7 @@ fn monitor(app: tauri::AppHandle) {
                 }
                 desk == 0
             };
+            #[cfg(windows)]
             let resumed = SESSION_STOP.swap(false, Ordering::AcqRel);
             let remaining = settings["lockAfterMinutes"]
                 .as_u64()
@@ -1031,6 +1039,9 @@ fn monitor(app: tauri::AppHandle) {
                 let _ = app.emit("lock-soon", json!({"vaultId":c.active(),"seconds":remaining}));
             }
             alerted = remaining <= 10;
+            #[cfg(not(windows))]
+            let windows = false;
+            #[cfg(windows)]
             let windows = (secure || resumed) && settings["lockWithWindows"] == true;
             let idle_since = (!windows && !pending).then_some(unlocked);
             if monitor_due(&mut pending, windows, remaining == 0, || lock_session(&app, "stop", &id, epoch, idle_since, true, "auto")) {
@@ -1040,8 +1051,6 @@ fn monitor(app: tauri::AppHandle) {
         }
     });
 }
-#[cfg(not(windows))]
-fn monitor(_: tauri::AppHandle) {}
 
 fn monitor_due(pending: &mut bool, windows: bool, idle: bool, attempt: impl FnOnce() -> Result<Value>) -> bool {
     if *pending || windows {

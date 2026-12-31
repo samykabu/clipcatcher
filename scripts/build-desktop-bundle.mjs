@@ -33,6 +33,25 @@ if (triple?.includes("-windows-")) {
   });
   copyFileSync(join(target, triple, "release", host), join(stage, host));
   writeFileSync(join(stage, "extension-ids.json"), JSON.stringify(ids, null, 2) + "\n");
+} else {
+  readExtensionIds();
+  const target = join(root, "target");
+  const universal = triple === "universal-apple-darwin";
+  const targets = universal ? ["aarch64-apple-darwin", "x86_64-apple-darwin"] : [triple];
+  const host = "clipperfeed-native-host";
+  for (const arch of targets) {
+    execFileSync("cargo", ["build", "--locked", "-p", host, "--release",
+      "--target-dir", target, ...(universal ? ["--target", arch] : [])], { cwd: root, stdio: "inherit" });
+  }
+  if (universal) {
+    mkdirSync(join(target, "release"), { recursive: true });
+    execFileSync("lipo", ["-create", ...targets.map(arch => join(target, arch, "release", host)),
+      "-output", join(target, "release", host)]);
+    execFileSync("codesign", ["--force", "--sign", "-", join(target, "release", host)]);
+  }
+  execFileSync(process.execPath, ["scripts/notices.mjs", join(target, "release", "THIRD-PARTY-NOTICES.txt")], {
+    cwd: root, stdio: "inherit", env: { ...process.env, TAURI_ENV_TARGET_TRIPLE: targets[0] },
+  });
 }
 
 execSync("npm run build -w @clipperfeed/desktop", { cwd: root, stdio: "inherit" });

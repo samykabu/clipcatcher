@@ -10,7 +10,7 @@ const ATTRS: Record<string, string[]> = { a: ["href", "title"], img: ["src", "al
 export const safeLink = (href: string) => /^(https?:|mailto:)/i.test(href.trim());
 /** Pictures only come from the app itself or are part of the text; never from the network. */
 export const safePicture = (src: string, origin: string) => /^data:image\/(png|jpeg|gif|webp|avif|svg\+xml)[;,]/i.test(src) || /^(asset|clipperfeed|tauri):/i.test(src)
-  || /^https?:\/\/(asset|clipperfeed|picture)\.localhost\//i.test(src) || (origin !== "" && src.startsWith(origin + "/")) || (src.startsWith("/") && !src.startsWith("//"));
+  || src.startsWith("picture://localhost/") || /^https?:\/\/(asset|clipperfeed|picture)\.localhost\//i.test(src) || (origin !== "" && src.startsWith(origin + "/")) || (src.startsWith("/") && !src.startsWith("//"));
 
 export interface Cleaned { html: string; headings: { level: number; text: string; id: string }[]; words: number }
 
@@ -39,6 +39,8 @@ export function cleanArticle(html: string, title: string, doc: Document, origin 
         else if (attr === "src") {
           const src = value.trim();
           if (safePicture(src, origin)) copy.setAttribute("src", src);
+          else if (location.protocol === "tauri:" && /^https?:\/\//i.test(src))
+            copy.setAttribute("src", "picture://localhost/" + encodeURIComponent(src));
           else if (/^https?:\/\/tauri\.localhost$/.test(origin) && /^https?:\/\//i.test(src))
             copy.setAttribute("src", "http://picture.localhost/" + encodeURIComponent(src));
         }

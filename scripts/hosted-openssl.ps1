@@ -15,6 +15,6 @@ if ($LASTEXITCODE) { throw 'OpenSSL extraction failed' }
 $base = New-Item -ItemType Directory -Force "$env:ProgramFiles/ClipperFeedBuild"
 Move-Item -LiteralPath "$stage/app" -Destination "$base/OpenSSL-Win64"
 . "$PSScriptRoot/cargo-static.ps1"
-foreach ($name in 'OPENSSL_DIR','OPENSSL_INCLUDE_DIR','OPENSSL_LIB_DIR','OPENSSL_STATIC') {
+foreach ($name in 'X86_64_PC_WINDOWS_MSVC_OPENSSL_INCLUDE_DIR','X86_64_PC_WINDOWS_MSVC_OPENSSL_LIB_DIR','OPENSSL_DIR','OPENSSL_INCLUDE_DIR','OPENSSL_LIB_DIR','OPENSSL_STATIC') {
     "$name=$([Environment]::GetEnvironmentVariable($name))" >> $env:GITHUB_ENV
 }

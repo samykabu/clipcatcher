@@ -19,9 +19,14 @@ function collect(dir, name, version, license, authors = []) {
   if (["age", "alloc-stdlib", "cookie-factory", "webview2-com"].includes(name)) {
     texts.push(read(new URL("./licenses/" + name + ".txt", import.meta.url)));
   }
+  if (["dlopen2", "dlopen2_derive"].includes(name)) texts.push(read(new URL("./licenses/dlopen2.txt", import.meta.url)));
+  if (["block2", "objc2", "objc2-encode", "objc2-foundation"].includes(name)) {
+    const mit = read(new URL("./licenses/age.txt", import.meta.url));
+    texts.push("Copyright Mads Marquart and the objc2 contributors\n" + mit.slice(mit.indexOf("Permission is hereby granted")));
+  }
   if (!texts.length) {
     if (license?.includes("Apache-2.0")) texts.push(license.startsWith("Apache-2.0 WITH") ?
-      "See the Apache 2.0 license with LLVM exceptions under wasmtime." : "See Apache 2.0 under OpenSSL.");
+      "See the Apache 2.0 license with LLVM exceptions under wasmtime." : "See Apache 2.0 under the Apache-2.0 license entry.");
     else if (license === "MPL-2.0") texts.push("Mozilla Public License Version 2.0. Source: https://crates.io/crates/" + name + "/" + version);
     else throw Error("Missing license text for " + key);
   }
@@ -55,12 +60,14 @@ function dependencies(path) {
   }
 }
 dependencies("apps/desktop");
-entries.set("OpenSSL 4.1.1", "Copyright The OpenSSL Project Authors. Apache-2.0\n" +
+if (process.platform === "win32") entries.set("OpenSSL 4.1.1", "Copyright The OpenSSL Project Authors. Apache-2.0\n" +
   read(join(process.env.OPENSSL_DIR, "license.txt")));
+entries.set("Apache-2.0 license", read("node_modules/typescript/LICENSE.txt"));
 entries.set("SQLite", "Public domain. https://www.sqlite.org/copyright.html");
-entries.set("Fonts", "The interface uses system fonts supplied by Windows. No separate font files are distributed.");
+entries.set("Fonts", "The interface uses system fonts supplied by the operating system. No separate font files are distributed.");
 const output = "ClipCatcher third-party notices (includes build and test dependencies)\n\n" +
   [...entries].sort(([a], [b]) => a.localeCompare(b, "en")).map(([key, text]) => key + "\n" + text).join("\n\n----------------------------------------\n\n");
-for (const required of ["OpenSSL", "SQLCipher BSD", "age ", "@codemirror/view", "SQLite", "Fonts", "LLVM Exceptions", "Mozilla Public License Version 2.0", "2019 Jack Grigg"]) assert(output.includes(required), required);
+if (process.platform === "win32") assert(output.includes("OpenSSL 4.1.1"));
+for (const required of ["SQLCipher BSD", "age ", "@codemirror/view", "SQLite", "Fonts", "LLVM Exceptions", "Mozilla Public License Version 2.0", "2019 Jack Grigg"]) assert(output.includes(required), required);
 writeFileSync(process.argv[2], output);
 console.log(entries.size, "third-party entries");
