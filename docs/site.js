@@ -33,8 +33,8 @@ const [research,clients] = document.querySelectorAll('.demo input')
 const result = document.querySelector('output')
 document.querySelector('.demo').onchange = () => {
   result.textContent = [
-    research.checked && 'Cedar demo — The example runs locally.',
-    clients.checked && 'Cedar decision — The client approved hosting.'
+    research.checked && 'Cedar demo — The scanner runs locally. Two scans of one parcel count once.',
+    clients.checked && 'Cedar decision — Cedar approved hosting so both shifts see the same count.'
   ].filter(Boolean).join(' ') || 'No matches. Neither folder is shared.'
   const capture = document.querySelector('.scope-capture')
   capture.hidden = !research.checked
