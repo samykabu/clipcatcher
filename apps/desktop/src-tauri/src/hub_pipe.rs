@@ -1,4 +1,4 @@
-//! Windows bridge server and the v1 request dispatcher.
+//! Local bridge server and the v1 request dispatcher.
 
 use clipperfeed_core::clip_save::{
     undo_clip_for_bridge, write_clip_for_bridge, BridgeClipSaveInput,
@@ -11,8 +11,10 @@ use serde_json::{json, Value};
 
 use crate::AppState;
 
+#[cfg(any(windows, test))]
 const HUB_PIPE_NAME: &str = r"\\.\pipe\clipperfeed-hub";
 
+#[cfg(any(windows, test))]
 pub(crate) fn pipe_name(profile: Option<&str>) -> String {
     profile.map_or_else(|| HUB_PIPE_NAME.into(), |name| format!("{HUB_PIPE_NAME}-{name}"))
 }
@@ -840,6 +842,63 @@ fn finish_feed(
     Ok(result)
 }
 
+async fn exchange(pipe: &mut (impl tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin), state: &AppState) -> std::io::Result<()> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let length = pipe.read_u32_le().await? as usize;
+    let reply = if length <= MAX_MESSAGE_BYTES {
+        let mut bytes = vec![0; length];
+        pipe.read_exact(&mut bytes).await?;
+        let reply = dispatch(state, &bytes).await.to_string();
+        if reply.len() > MAX_CHROME_HOST_RESPONSE_BYTES {
+            eprintln!("ClipCatcher hub reply exceeded the response byte limit");
+            let request = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+            error_reply(
+                request_id(&request),
+                ("internal", "The hub reply exceeded the response byte limit."),
+            )
+            .to_string()
+        } else {
+            reply
+        }
+    } else {
+        error_reply(None, INVALID).to_string()
+    };
+    pipe.write_u32_le(reply.len() as u32).await?;
+    pipe.write_all(reply.as_bytes()).await?;
+    // DisconnectNamedPipe discards unread bytes. The host closes after its reply.
+    let _ = pipe.read(&mut [0]).await;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[path = "../../../../crates/native-host/src/socket.rs"]
+mod socket;
+
+#[cfg(unix)]
+pub(crate) fn start(state: AppState, _: Option<&str>) {
+    tauri::async_runtime::spawn(async move {
+        if let Err(error) = serve_unix(state).await {
+            eprintln!("ClipCatcher hub socket stopped: {error}");
+        }
+    });
+}
+
+#[cfg(unix)]
+async fn serve_unix(state: AppState) -> std::io::Result<()> {
+    use std::os::unix::fs::FileTypeExt;
+    use tokio::net::UnixListener;
+    let path = socket::path()?;
+    // Single-instance startup has already excluded another running desktop.
+    if path.symlink_metadata().is_ok_and(|m| m.file_type().is_socket()) {
+        std::fs::remove_file(&path)?;
+    }
+    let listener = UnixListener::bind(path)?;
+    loop {
+        let (mut stream, _) = listener.accept().await?;
+        let _ = tokio::time::timeout(std::time::Duration::from_secs(10), exchange(&mut stream, &state)).await;
+    }
+}
+
 #[cfg(windows)]
 pub(crate) use windows::start;
 
@@ -851,7 +910,6 @@ mod windows {
     use std::os::windows::io::{FromRawHandle, OwnedHandle, RawHandle};
     use std::ptr::null_mut;
     use std::time::Duration;
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::windows::named_pipe::{NamedPipeServer, PipeMode, ServerOptions};
     use tokio::time::sleep;
 
@@ -921,33 +979,6 @@ mod windows {
             }
             pipe.disconnect()?;
         }
-    }
-
-    async fn exchange(pipe: &mut NamedPipeServer, state: &AppState) -> io::Result<()> {
-        let length = pipe.read_u32_le().await? as usize;
-        let reply = if length <= MAX_MESSAGE_BYTES {
-            let mut bytes = vec![0; length];
-            pipe.read_exact(&mut bytes).await?;
-            let reply = dispatch(state, &bytes).await.to_string();
-            if reply.len() > MAX_CHROME_HOST_RESPONSE_BYTES {
-                eprintln!("ClipCatcher hub reply exceeded the response byte limit");
-                let request = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
-                error_reply(
-                    request_id(&request),
-                    ("internal", "The hub reply exceeded the response byte limit."),
-                )
-                .to_string()
-            } else {
-                reply
-            }
-        } else {
-            error_reply(None, INVALID).to_string()
-        };
-        pipe.write_u32_le(reply.len() as u32).await?;
-        pipe.write_all(reply.as_bytes()).await?;
-        // DisconnectNamedPipe discards unread bytes. The host closes after its reply.
-        let _ = pipe.read(&mut [0]).await;
-        Ok(())
     }
 
     fn current_user_sid() -> io::Result<String> {

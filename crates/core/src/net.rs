@@ -181,10 +181,21 @@ fn read_adapters() -> std::io::Result<Vec<LocalAddress>> {
     Err(std::io::Error::other("the adapter list kept changing"))
 }
 
-/// Only the Windows app ships. Other systems keep the address-range rules alone.
-#[cfg(not(windows))]
+#[cfg(unix)]
 fn read_adapters() -> std::io::Result<Vec<LocalAddress>> {
-    Ok(Vec::new())
+    use nix::sys::socket::SockaddrStorage;
+    fn ip(addr: SockaddrStorage) -> Option<IpAddr> {
+        addr.as_sockaddr_in().map(|a| IpAddr::V4(a.ip()))
+            .or_else(|| addr.as_sockaddr_in6().map(|a| IpAddr::V6(a.ip())))
+    }
+    Ok(nix::ifaddrs::getifaddrs()?.filter_map(|adapter| {
+        let prefix = match adapter.netmask.and_then(ip) {
+            Some(IpAddr::V4(mask)) => u32::from(mask).leading_ones(),
+            Some(IpAddr::V6(mask)) => u128::from(mask).leading_ones(),
+            None => 0,
+        };
+        Some(LocalAddress { ip: ip(adapter.address?)?, prefix: prefix as u8 })
+    }).collect())
 }
 
 /// How long one reading of the adapters is used. Adapters come and go while

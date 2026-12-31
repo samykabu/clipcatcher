@@ -1,5 +1,10 @@
 //! One framed request and reply per connection to the desktop hub.
 
+#[cfg(unix)]
+#[path = "socket.rs"]
+mod socket;
+
+#[cfg(any(windows, test))]
 pub const HUB_PIPE_NAME: &str = r"\\.\pipe\clipperfeed-hub";
 
 #[derive(Debug, PartialEq, Eq)]
@@ -14,10 +19,22 @@ pub fn forward_to_hub(request: &[u8]) -> Result<Vec<u8>, HubError> {
     {
         windows::exchange(&pipe_name(std::env::var_os("CLIPPERFEED_PROFILE_DIR")), request)
     }
-    #[cfg(not(windows))]
+    #[cfg(unix)]
     {
-        let _ = (HUB_PIPE_NAME, request);
-        Err(HubError::Unavailable)
+        use crate::framing;
+        use std::os::unix::net::UnixStream;
+        let mut stream = socket::path().and_then(UnixStream::connect)
+            .map_err(|_| HubError::Unavailable)?;
+        let timeout = Some(std::time::Duration::from_secs(5));
+        stream.set_read_timeout(timeout).map_err(|_| HubError::PipeFailure)?;
+        stream.set_write_timeout(timeout).map_err(|_| HubError::PipeFailure)?;
+        framing::write_message_with_limit(&mut stream, request, framing::DEFAULT_MAX_MESSAGE_BYTES)
+            .map_err(|_| HubError::PipeFailure)?;
+        framing::read_message_with_limit(&mut stream, framing::MAX_OUTBOUND_MESSAGE_BYTES)
+            .map_err(|err| match err {
+                framing::FrameError::Io(e) if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => HubError::Timeout,
+                _ => HubError::PipeFailure,
+            })
     }
 }
 

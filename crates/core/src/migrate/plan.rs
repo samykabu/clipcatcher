@@ -445,6 +445,12 @@ pub fn scan_in(root: &Path, encrypted: bool, include: &[String], scope: Scope<'_
     plan.items.sort_by(|a, b| a.path.cmp(&b.path));
     Ok(plan)
 }
+#[cfg(unix)]
+pub fn space(root: &Path) -> io::Result<u64> {
+    let stats = nix::sys::statvfs::statvfs(root)?;
+    Ok((stats.blocks_available() as u64).saturating_mul(stats.fragment_size() as u64))
+}
+
 #[cfg(windows)]
 pub fn space(root: &Path) -> io::Result<u64> {
     #[link(name = "kernel32")]

@@ -172,7 +172,7 @@ fn folders_count_what_is_inside_them_and_moves_keep_read_state() {
     let read = answer(&hub.state, "clips_page", &json!({ "query": { "status": "read" } })).unwrap();
     let card = &read["items"][0];
     assert_eq!((card["folder"].as_str(), card["picture"].as_str()),
-        (Some(""), Some("http://picture.localhost/vault%3Aclips%2Fimg%2Fa.png")));
+        (Some(""), Some(if cfg!(windows) { "http://picture.localhost/vault%3Aclips%2Fimg%2Fa.png" } else { "picture://localhost/vault%3Aclips%2Fimg%2Fa.png" })));
     assert!(card["tags"] == json!(["kept"]) && card["category"] == "Design");
     assert_eq!(answer(&hub.state, "tags_list", &json!({})).unwrap(), json!([{ "tag": "kept", "clips": 2 }]));
     assert!(clip_ids(&hub, json!({ "folder": "Design" })).is_empty());
@@ -297,7 +297,7 @@ fn a_card_shows_words_and_the_linked_picture_of_a_web_article() {
     hub.state.library.vault_changed();
     let card = answer(&hub.state, "clips_page", &json!({ "query": {} })).unwrap()["items"][0].take();
     assert_eq!(card["excerpt"], "Sam Writer 11 min read Image: Lab First words.");
-    assert_eq!(card["picture"], "http://picture.localhost/clip%3Ahttps%3A%2F%2Fimg.example%2Ffit%3A875%2F1*new_x.png");
+    assert_eq!(card["picture"], if cfg!(windows) { "http://picture.localhost/clip%3Ahttps%3A%2F%2Fimg.example%2Ffit%3A875%2F1*new_x.png" } else { "picture://localhost/clip%3Ahttps%3A%2F%2Fimg.example%2Ffit%3A875%2F1*new_x.png" });
 }
 
 #[test]
@@ -342,7 +342,7 @@ fn regression_article_html() {
     .unwrap();
     let html = get();
     let html = html.as_str().unwrap();
-    assert!(!html.contains("bad") && html.contains("http://picture.localhost/"));
+    assert!(!html.contains("bad") && html.contains(if cfg!(windows) { "http://picture.localhost/" } else { "picture://localhost/" }));
     db.execute("UPDATE feed_entries SET content=NULL WHERE id='e00'", [])
         .unwrap();
     assert!(get().is_null());

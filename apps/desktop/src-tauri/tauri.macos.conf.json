@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "targets": ["dmg"],
+    "resources": [],
+    "macOS": {
+      "files": {
+        "MacOS/clipperfeed-native-host": "../../../target/release/clipperfeed-native-host",
+        "Resources/THIRD-PARTY-NOTICES.txt": "../../../target/release/THIRD-PARTY-NOTICES.txt"
+      },
+      "signingIdentity": "-",
+      "minimumSystemVersion": "12.0"
+    }
+  }
+}

@@ -537,7 +537,8 @@ fn bulk(s: &AppState, cmd: &str, r: &Value) -> Reply<Value> {
 
 pub(super) fn picture_url(target: Option<&str>) -> Value {
     json!(target.map(|t| format!(
-        "http://picture.localhost/{}",
+        "{}{}",
+        if cfg!(windows) { "http://picture.localhost/" } else { "picture://localhost/" },
         url::form_urlencoded::byte_serialize(t.as_bytes())
             .collect::<String>()
             .replace('+', "%20")

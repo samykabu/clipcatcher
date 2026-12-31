@@ -1,0 +1,21 @@
+{
+  "bundle": {
+    "targets": ["deb"],
+    "category": "Utility",
+    "shortDescription": "Local-first RSS reader and web clipper",
+    "resources": [],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/bin/clipperfeed-native-host": "../../../target/release/clipperfeed-native-host",
+          "/usr/share/doc/clipperfeed/THIRD-PARTY-NOTICES.txt": "../../../target/release/THIRD-PARTY-NOTICES.txt"
+        },
+        "depends": [
+          "libssl3",
+          "libxdo3",
+          "xdg-utils"
+        ]
+      }
+    }
+  }
+}

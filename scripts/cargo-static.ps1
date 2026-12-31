@@ -4,6 +4,8 @@ $env:OPENSSL_DIR = "$env:ProgramFiles\ClipperFeedBuild\OpenSSL-Win64"
 if (!(Test-Path $env:OPENSSL_DIR)) { $env:OPENSSL_DIR = "$env:ProgramFiles\OpenSSL-Win64" }
 $env:OPENSSL_INCLUDE_DIR = "$env:OPENSSL_DIR\include"
 $env:OPENSSL_LIB_DIR = (New-Item -Force -ItemType Directory "$PSScriptRoot\..\target\openssl").FullName
+$env:X86_64_PC_WINDOWS_MSVC_OPENSSL_INCLUDE_DIR = $env:OPENSSL_INCLUDE_DIR
+$env:X86_64_PC_WINDOWS_MSVC_OPENSSL_LIB_DIR = $env:OPENSSL_LIB_DIR
 $env:OPENSSL_STATIC = '1'
 foreach ($lib in 'libcrypto','libssl') {
     $source = "$env:OPENSSL_DIR\lib\VC\x64\MD\${lib}_static.lib"

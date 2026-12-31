@@ -227,9 +227,65 @@ fn browser(name: &str, cmd: &str) -> Reply<Value> {
         };
         return registration(name,cmd,&k,&path,reg);
     }
-    #[cfg(not(windows))]
-    Err(ClipError::new("unsupported", "Windows only."))
+    #[cfg(unix)]
+    {
+        let home = std::env::home_dir().ok_or_else(invalid)?;
+        #[cfg(target_os = "macos")]
+        let root = home.join("Library/Application Support").join(match name {
+            "chrome" => "Google/Chrome",
+            "edge" => "Microsoft Edge",
+            _ => return Err(invalid()),
+        });
+        #[cfg(target_os = "linux")]
+        let root = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from)
+            .filter(|path| path.is_absolute()).unwrap_or_else(|| home.join(".config"))
+            .join(match name {
+                "chrome" => "google-chrome",
+                "edge" => "microsoft-edge",
+                _ => return Err(invalid()),
+            });
+        let host = std::env::current_exe().map_err(failure)?.with_file_name("clipperfeed-native-host");
+        unix_registration(name, cmd, &root.join("NativeMessagingHosts"), &host)
+    }
 }
+
+#[cfg(unix)]
+fn unix_registration(name: &str, cmd: &str, dir: &Path, host: &Path) -> Reply<Value> {
+    let path = dir.join("com.clipperfeed.host.json");
+    let ids: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"), "/../../../scripts/extension-ids.json"
+    ))).map_err(failure)?;
+    let origins: Vec<_> = ids.as_object().ok_or_else(invalid)?.values()
+        .filter_map(Value::as_str).filter(|id| !id.is_empty())
+        .map(|id| format!("chrome-extension://{id}/")).collect();
+    let manifest = json!({"name":"com.clipperfeed.host","type":"stdio","path":host,
+        "description":"ClipCatcher browser bridge","allowed_origins":origins});
+    let existing = match std::fs::read(&path) {
+        Ok(bytes) => Some(serde_json::from_slice::<Value>(&bytes).map_err(failure)?),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(failure(e)),
+    };
+    let mut registered = existing.as_ref() == Some(&manifest) && host.is_file();
+    if cmd != "browser_connections" && existing.as_ref().is_some_and(|m|
+        m["name"] != manifest["name"] || m["path"] != manifest["path"]) {
+        return Err(ClipError::new("unsupported", "Another installation owns this browser connection."));
+    }
+    if cmd == "browser_connect" && !registered {
+        if !host.is_file() {
+            return Err(ClipError::new("unsupported", "Install the browser host first."));
+        }
+        std::fs::create_dir_all(dir).map_err(failure)?;
+        let temp = dir.join(uuid::Uuid::new_v4().to_string());
+        std::fs::write(&temp, manifest.to_string()).map_err(failure)?;
+        std::fs::rename(temp, path).map_err(failure)?;
+        registered = true;
+    } else if cmd == "browser_disconnect" && existing.is_some() {
+        std::fs::remove_file(path).map_err(failure)?;
+        registered = false;
+    }
+    Ok(json!({"browser":name,"registered":registered,"connected":false,"lastSeenAt":null,"extensionVersion":null}))
+}
+#[cfg(any(windows, test))]
 fn registration(name:&str,cmd:&str,k:&str,path:&Path,reg:impl Fn(&[&str])->Reply<bool>)->Reply<Value> {
         if cmd == "browser_connect" {
             if !path.is_file() {

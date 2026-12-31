@@ -50,7 +50,7 @@ fn worker() {
         let root = std::env::current_dir().unwrap();
         let scope = Scope { only: v[3].as_str(), skip: &[] };
         prepare(
-            &mut journal(&root.join("work.db")).unwrap(),
+            &mut journal(&if v[3].is_string() { root.join("work.db") } else { root.with_file_name("work.db") }).unwrap(),
             &scan_in(&root, v[2] != "encrypt", &[], scope).unwrap().items,
         )
         .unwrap();
@@ -63,13 +63,14 @@ fn worker() {
     }
     run(
         Path::new(".").canonicalize().unwrap().as_path(),
+        Path::new("../work.db"),
         &a,
         &b,
         v[2].as_str().unwrap(),
     )
     .unwrap();
 }
-fn run(root: &Path, a: &Vault, b: &Vault, mode: &str) -> Result<()> {
+fn run(root: &Path, work: &Path, a: &Vault, b: &Vault, mode: &str) -> Result<()> {
     let export = root.join("out");
     Run {
         root,
@@ -77,7 +78,7 @@ fn run(root: &Path, a: &Vault, b: &Vault, mode: &str) -> Result<()> {
         old: (mode != "encrypt").then_some(a),
         new: matches!(mode, "encrypt" | "rekey").then_some(b),
     }
-    .execute(&mut journal(&root.join("work.db"))?, |_, _| true)
+    .execute(&mut journal(work)?, |_, _| true)
 }
 fn note(i: usize) -> String {
     format!(
@@ -108,7 +109,9 @@ fn process_kills() {
                 continue;
             }
             let d = tempfile::tempdir().unwrap();
-            let root = d.path().canonicalize().unwrap();
+            // Match production. Scanning the open SQLite journal can drop POSIX locks.
+            let root = d.path().canonicalize().unwrap().join("vault");
+            fs::create_dir(&root).unwrap();
             fs::create_dir(root.join("clips")).unwrap();
             fs::create_dir(root.join("out")).unwrap();
             let text = note(12);
@@ -119,7 +122,8 @@ fn process_kills() {
             } else {
                 fs::write(&age, a.seal(text.as_bytes()).unwrap()).unwrap()
             }
-            let mut db = journal(&root.join("work.db")).unwrap();
+            let work = root.with_file_name("work.db");
+            let mut db = journal(&work).unwrap();
             prepare(&mut db, &scan(&root, mode != "encrypt", &[]).unwrap().items).unwrap();
             let mut cmd = Command::new(std::env::current_exe().unwrap());
             cmd.args(["--exact", "vault::migrate::tests::worker"])
@@ -155,7 +159,7 @@ fn process_kills() {
                     std::thread::sleep(Duration::from_millis(10));
                 }
                 if step != "planned" {
-                    assert!(run(&root, &a, &b, mode).is_err());
+                    assert!(run(&root, &work, &a, &b, mode).is_err());
                 }
                 child.kill().unwrap();
                 child.wait().unwrap();
@@ -170,7 +174,7 @@ fn process_kills() {
                 resume.reconcile(&mut db, scan(&root, mode != "encrypt", &[]).unwrap()).unwrap();
                 assert_eq!(db.query_row("SELECT count(*) FROM work", [], |r| r.get::<_, i64>(0)).unwrap(), 1, "{mode} {step}");
             }
-            run(&root, &a, &b, mode).unwrap();
+            run(&root, &work, &a, &b, mode).unwrap();
             assert_eq!(
                 db.query_row("select outcome from work", [], |r| r.get::<_, String>(0))
                     .unwrap(),
@@ -212,7 +216,7 @@ fn five_thousand() {
         let start = Instant::now();
         let mut db = journal(&root.join("work.db")).unwrap();
         prepare(&mut db, &scan(&root, mode == "decrypt", &[]).unwrap().items).unwrap();
-        run(&root, &key, &key, mode).unwrap();
+        run(&root, &root.join("work.db"), &key, &key, mode).unwrap();
         let elapsed = start.elapsed().as_secs_f64();
         eprintln!("{mode} {elapsed:.2}s {:.2} clips/s", 5000. / elapsed);
         assert_eq!(
@@ -415,12 +419,12 @@ fn review_moved_ciphertexts() {
     let p = scan(root, true, &[]).unwrap();
     assert_eq!(p.items.iter().filter(|i| i.reason.is_none()).count(), 3);
     prepare(&mut journal(&root.join("work.db")).unwrap(), &p.items).unwrap();
-    run(root, &a, &b, "rekey").unwrap();
+    run(root, &root.join("work.db"), &a, &b, "rekey").unwrap();
     for i in &p.items {
         assert!(b.open(&fs::read(root.join(&i.path)).unwrap()).is_ok());
     }
     prepare(&mut journal(&root.join("work.db")).unwrap(), &p.items).unwrap();
-    run(root, &b, &a, "decrypt").unwrap();
+    run(root, &root.join("work.db"), &b, &a, "decrypt").unwrap();
     for path in ["Other/a.md", "copy.bin.plain", "noext.plain"] {
         assert_eq!(fs::read(root.join(path)).unwrap(), b"data");
     }

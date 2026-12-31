@@ -1545,7 +1545,6 @@ fn initialize(app: &mut tauri::App, profile: Option<&clipperfeed_core::paths::Pr
     let settings = catalog::app_settings(&catalog, "app_settings_get", &serde_json::json!({}), false, Ok)
         .map_err(|e| e.message().to_owned())?;
     let _main=window.content_protected(settings["contentProtection"] == true).build()?;
-    #[cfg(windows)]
     privacy::watch_session(&_main)?;
     taskbar::watch(app.handle());
     // Windows is asked beside the start whether Windows Hello is set up; the window hears the answer.
@@ -1554,8 +1553,8 @@ fn initialize(app: &mut tauri::App, profile: Option<&clipperfeed_core::paths::Pr
     browser::watch(app);
     step.set("tray");
     setup_tray(app)?;
-    #[cfg(windows)]
     hub_pipe::start(bridge,profile.map(|profile| profile.name.as_str()));
+    #[cfg(windows)]
     update::begin(app.handle());
     Ok(())
 }

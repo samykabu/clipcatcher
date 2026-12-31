@@ -45,7 +45,9 @@ ClipCatcher is an open-source Obsidian alternative built around that choice. Cap
 
 ## Quick start
 
-Choose **x64** for Intel or AMD PCs and **ARM64** for Windows on Arm. [Windows releases](https://github.com/samykabu/clipcatcher/releases) include both installers. macOS and Linux are planned.
+Choose **x64** for Intel or AMD PCs and **ARM64** for Windows on Arm. [Windows releases](https://github.com/samykabu/clipcatcher/releases) include both installers. The universal Mac DMG supports Apple silicon and Intel. The Linux DEB targets Ubuntu 24.04 x64. Both are available as build artifacts after successful native builds. Mac builds use ad-hoc signing without Apple notarization.
+
+On macOS, drag ClipCatcher to Applications first. On Ubuntu, run `sudo apt install ./ClipCatcher_*_amd64.deb` from the download folder. Open Settings and connect Chrome or Edge before clipping. Disconnect before uninstalling. Windows Hello, session locking, PDF printing and signed in-app updates are Windows-only.
 
 To run the desktop app from source, install the [Windows prerequisites](CONTRIBUTING.md#windows-setup), then run these commands in PowerShell.
 
