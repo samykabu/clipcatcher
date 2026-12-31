@@ -56,8 +56,8 @@ async function updateInstallers() {
   const {tag_name, assets} = await response.json()
   const version = /^windows-v(\d+\.\d+\.\d+)$/.exec(tag_name)?.[1]
   if (!version) return
-  const links = [...document.querySelectorAll('#windows [data-arch]')]
-  const names = links.map(link => 'ClipCatcher_' + version + '_' + link.dataset.arch + '-setup.exe')
+  const links = [...document.querySelectorAll('#windows [data-arch], #windows [data-package]')]
+  const names = links.map(link => 'ClipCatcher_' + version + '_' + (link.dataset.package || link.dataset.arch + '-setup.exe'))
   if (![...names, 'SHA256SUMS.txt'].every(name => assets.some(asset => asset.name === name))) return
   const releases = 'https://github.com/' + repo + '/releases/'
   links.forEach((link, i) => link.href = releases + 'download/' + tag_name + '/' + names[i])
