@@ -29,13 +29,13 @@ for (const choice of choices) choice.onclick = () => {
   shot.firstChild.alt = choice.firstChild.textContent
   reveal(shot.firstChild)
 }
-const [guides,weather] = document.querySelectorAll('.demo input')
+const [research,clients] = document.querySelectorAll('.demo input')
 const result = document.querySelector('output')
 document.querySelector('.demo').onchange = () => {
   result.textContent = [
-    guides.checked && 'Find a spot away from city lights. Give your eyes twenty minutes to adjust.',
-    weather.checked && 'Clouds clear after 10 pm. Bring a warm layer.'
-  ].filter(Boolean).join(' ') || 'No folders shared. The agent has no trip notes to summarize.'
+    research.checked && 'Cedar demo — The example runs locally.',
+    clients.checked && 'Cedar decision — The client approved hosting.'
+  ].filter(Boolean).join(' ') || 'No matches. Neither folder is shared.'
   reveal(result)
 }
 const observer = new IntersectionObserver(entries => {
@@ -56,13 +56,18 @@ async function updateInstallers() {
   const {tag_name, assets} = await response.json()
   const version = /^windows-v(\d+\.\d+\.\d+)$/.exec(tag_name)?.[1]
   if (!version) return
-  const links = [...document.querySelectorAll('#windows [data-arch]')]
-  const names = links.map(link => 'ClipCatcher_' + version + '_' + link.dataset.arch + '-setup.exe')
-  if (![...names, 'SHA256SUMS.txt'].every(name => assets.some(asset => asset.name === name))) return
   const releases = 'https://github.com/' + repo + '/releases/'
-  links.forEach((link, i) => link.href = releases + 'download/' + tag_name + '/' + names[i])
+  if (!assets.some(a => a.name === 'SHA256SUMS.txt')) return
+  const links = [...document.querySelectorAll('#download [data-package]')]
+  const names = links.map(link => 'ClipCatcher_' + version + '_' + link.dataset.package)
+  if (!names.every(name => assets.some(a => a.name === name))) return
+  links.forEach((link,i) => {
+    link.href = releases + 'download/' + tag_name + '/' + names[i]
+    if (names[i].endsWith('.dmg')) link.textContent = 'Download DMG'
+    if (names[i].endsWith('.deb')) link.textContent = 'Download DEB'
+  })
   const release = document.querySelector('#release')
   release.href = releases + 'tag/' + tag_name
   release.textContent = 'v' + version + ' release page'
 }
-updateInstallers().catch(() => {}) // The HTML links point to a verified release.
+updateInstallers().catch(() => {}) // Keep the HTML links if the release API is unavailable.

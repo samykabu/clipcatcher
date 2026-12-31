@@ -71,9 +71,9 @@ output{display:block;font-size:17px;margin-top:10px}
 details{border-bottom:1px solid var(--line);padding:21px 0}
 summary{cursor:pointer;font-weight:650;font-size:21px}
 details[open] p{animation:arrive .4s}
-#windows{text-align:center;background:#f7e6cf;border-radius:30px;padding:65px 6%;margin-bottom:80px}
-#windows p{max-width:620px;margin:0 auto 27px}
-#windows .meta{justify-content:center}
+#download{text-align:center;background:#f7e6cf;border-radius:30px;padding:65px 6%;margin-bottom:80px}
+#download p{max-width:620px;margin:0 auto 27px}
+#download .meta{justify-content:center}
 footer{border-top:1px solid var(--line);padding:32px 0;font-size:15px;gap:20px;flex-wrap:wrap}
 .policy{max-width:830px;margin:70px auto}
 .policy h1{font-size:clamp(40px,6vw,72px);line-height:1.08}
@@ -148,10 +148,17 @@ header:has(.brand+nav){height:auto;flex-wrap:wrap;padding:15px 0;gap:12px}
 .install-note{font-size:16px;margin:20px 0 0}
 .stores{gap:10px;margin-top:14px}
 .stores .button{font-size:16px;padding:12px 18px}
-#windows .actions{justify-content:center;margin:16px 0 22px}
-#windows h3{font-size:23px;margin:32px 0 10px}
-#windows p{margin-bottom:12px}
+#download .actions{justify-content:center;margin:16px 0 22px}
+#download h3{font-size:23px;margin:32px 0 10px}
+#download p{margin-bottom:12px}
 @media(max-width:480px){
   .stores .button{font-size:14px;padding:12px}
-  #windows .button{width:100%;justify-content:center}
+  #download .button{width:100%;justify-content:center}
 }
+
+.platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+.platforms>div{padding:24px 14px;background:var(--paper);border-radius:20px;font-size:15px;display:flex;align-items:center;flex-direction:column;gap:12px}
+.platforms h4{font-size:28px;margin:0}
+.platforms p{flex:1}
+.platforms .button{justify-content:center}
+@media(max-width:900px){.platforms{grid-template-columns:1fr}}
