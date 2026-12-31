@@ -162,3 +162,8 @@ header:has(.brand+nav){height:auto;flex-wrap:wrap;padding:15px 0;gap:12px}
 .platforms p{flex:1}
 .platforms .button{justify-content:center}
 @media(max-width:900px){.platforms{grid-template-columns:1fr}}
+
+.shot-main{display:block;width:100%}
+.shot-main img,.scope-capture img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 35px #103f3521}
+.scope-capture{font-size:15px}
+.scope-capture img{margin:10px 0;box-shadow:none}

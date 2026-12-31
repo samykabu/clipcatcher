@@ -36,6 +36,10 @@ document.querySelector('.demo').onchange = () => {
     research.checked && 'Cedar demo — The example runs locally.',
     clients.checked && 'Cedar decision — The client approved hosting.'
   ].filter(Boolean).join(' ') || 'No matches. Neither folder is shared.'
+  const capture = document.querySelector('.scope-capture')
+  capture.hidden = !research.checked
+  capture.href = capture.firstChild.src = clients.checked ? 'cedar-both.png' : 'cedar-scoped.png'
+  capture.firstChild.alt = clients.checked ? 'New key with Cedar and Demos selected' : 'New key with only Demos selected'
   reveal(result)
 }
 const observer = new IntersectionObserver(entries => {
