@@ -145,3 +145,13 @@ header:has(.brand+nav){height:auto;flex-wrap:wrap;padding:15px 0;gap:12px}
 #compare td:last-child:before{content:"Obsidian"}
 #compare h2+p{font-size:18px}
 }
+.install-note{font-size:16px;margin:20px 0 0}
+.stores{gap:10px;margin-top:14px}
+.stores .button{font-size:16px;padding:12px 18px}
+#windows .actions{justify-content:center;margin:16px 0 22px}
+#windows h3{font-size:23px;margin:32px 0 10px}
+#windows p{margin-bottom:12px}
+@media(max-width:480px){
+  .stores .button{font-size:14px;padding:12px}
+  #windows .button{width:100%;justify-content:center}
+}

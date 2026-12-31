@@ -47,3 +47,22 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal,.rail a').forEach(el => observer.observe(el))
 if (location.hash === '#limits') document.querySelector('#limits').open = true
 document.querySelector('a[href="#limits"]').onclick = () => document.querySelector('#limits').open = true
+
+// Keep direct downloads available even if GitHub's public API is rate-limited.
+async function updateInstallers() {
+  const repo = 'samykabu/clipcatcher'
+  const response = await fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+  if (!response.ok) return
+  const {tag_name, assets} = await response.json()
+  const version = /^windows-v(\d+\.\d+\.\d+)$/.exec(tag_name)?.[1]
+  if (!version) return
+  const links = [...document.querySelectorAll('#windows [data-arch]')]
+  const names = links.map(link => 'ClipCatcher_' + version + '_' + link.dataset.arch + '-setup.exe')
+  if (![...names, 'SHA256SUMS.txt'].every(name => assets.some(asset => asset.name === name))) return
+  const releases = 'https://github.com/' + repo + '/releases/'
+  links.forEach((link, i) => link.href = releases + 'download/' + tag_name + '/' + names[i])
+  const release = document.querySelector('#release')
+  release.href = releases + 'tag/' + tag_name
+  release.textContent = 'v' + version + ' release page'
+}
+updateInstallers().catch(() => {}) // The HTML links point to a verified release.
