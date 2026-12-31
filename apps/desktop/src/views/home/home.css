@@ -33,7 +33,7 @@
 .home .cont .grow{min-width:200px}
 .home .prog{height:6px;border-radius:3px;background:var(--bg3);overflow:hidden;margin-top:10px;max-width:320px}
 .home .prog i{display:block;height:100%;background:var(--accent)}
-.home .cont-more{flex-basis:100%;border-top:1px solid var(--line);padding-top:6px}
+.home .cont-more{flex-basis:100%;min-width:0;border-top:1px solid var(--line);padding-top:6px}
 
 /* rows */
 .home .lrow{display:flex;align-items:center;gap:10px;height:auto;padding:6px;border-radius:7px;width:100%;min-width:0;text-align:start}

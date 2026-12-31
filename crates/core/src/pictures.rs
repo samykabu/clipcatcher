@@ -26,7 +26,49 @@ pub struct Picture {
     pub bytes: Vec<u8>,
 }
 
-/// The type of a picture by its first bytes. SVG is refused: it can hold code.
+impl Picture {
+    /// Only raster bytes may reach the webview or picture cache.
+    pub fn for_display(bytes: Vec<u8>) -> Option<Self> {
+        use resvg::{tiny_skia, usvg};
+        if let Some(mime) = picture_type(&bytes) {
+            return Some(Self { mime, bytes });
+        }
+        if bytes.len() > 1024 * 1024 {
+            return None;
+        }
+        let svg = std::str::from_utf8(&bytes).ok()?;
+        if !svg.contains("<svg") || svg.contains("<!DOCTYPE") {
+            return None;
+        }
+        static FONTS: std::sync::LazyLock<usvg::FontdbResolver> = std::sync::LazyLock::new(|| {
+            usvg::FontdbResolver::new(|| {
+                let mut db = usvg::fontdb::Database::new();
+                db.load_system_fonts();
+                db
+            })
+        });
+        let resolvers = usvg::Resolvers {
+            font: &*FONTS,
+            image_href: usvg::ImageHrefResolver {
+                // Badges embed their icons as data URLs. Never resolve file paths.
+                resolve_string: Box::new(|_, _, _| None),
+                ..Default::default()
+            },
+        };
+        let tree = usvg::Tree::from_str(svg, &usvg::Options::default(), &resolvers).ok()?;
+        let size = tree.size().to_int_size();
+        let (w, h) = (size.width(), size.height());
+        if w > 4096 || h > 4096 || w * h > 4_194_304 || tree.root().children().is_empty() {
+            return None;
+        }
+        let mut pixmap = tiny_skia::Pixmap::new(w, h)?;
+        resvg::render(&tree, tiny_skia::Transform::identity(), &mut pixmap.as_mut());
+        let bytes = pixmap.encode_png().ok()?;
+        (bytes.len() <= MAX_PICTURE_BYTES).then_some(Self { mime: "image/png", bytes })
+    }
+}
+
+/// The type of a raster picture by its first bytes.
 pub fn picture_type(bytes: &[u8]) -> Option<&'static str> {
     match bytes {
         [0x89, b'P', b'N', b'G', ..] => Some("image/png"),
@@ -201,7 +243,7 @@ impl PictureStore {
         use futures_util::StreamExt;
         let refused = |reason: &str| Error::NotSupported(format!("picture: {reason}"));
         let response = self.client.get(url)?
-            .header("accept", "image/avif,image/webp,image/png,image/jpeg,image/gif,*/*;q=0.5")
+            .header("accept", "image/avif,image/webp,image/png,image/jpeg,image/gif,image/svg+xml,*/*;q=0.5")
             .send().await.map_err(|_| refused("unreachable"))?;
         if !response.status().is_success() {
             return Err(refused("not found"));
@@ -217,8 +259,7 @@ impl PictureStore {
                 return Err(refused("too large"));
             }
         }
-        let mime = picture_type(&bytes).ok_or_else(|| refused("not a picture"))?;
-        Ok(Picture { mime, bytes })
+        Picture::for_display(bytes).ok_or_else(|| refused("not a picture"))
     }
 
     /// Drop the oldest copies once the folder is over its limit.
@@ -378,6 +419,22 @@ mod tests {
         assert_eq!(store.stored(&url).unwrap().mime, "image/webp");
         assert_eq!(server.join().unwrap(),
             ["GET /v2/resize:fit:875/1*a_B-c.jpeg?q=80&n=%20x HTTP/1.1", "GET /v2/format:webp/1*a_B-c HTTP/1.1"]);
+    }
+
+    #[tokio::test]
+    async fn svg_badges_are_cached_as_pixels_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = PictureStore::open_with(dir.path(), NetworkAccess::Any).unwrap();
+        let (url, _) = serve(br#"<svg xmlns="http://www.w3.org/2000/svg" width="91" height="20">
+            <script>alert(1)</script><rect width="91" height="20" fill="green"/></svg>"#);
+        let badge = store.get(&url).await.unwrap();
+        assert_eq!(badge.mime, "image/png");
+        assert_eq!(store.stored(&url).unwrap().bytes, badge.bytes);
+        let pixels = resvg::tiny_skia::Pixmap::decode_png(&badge.bytes).unwrap();
+        assert_eq!((pixels.width(), pixels.height()), (91, 20));
+        assert_eq!(pixels.pixel(0, 0).unwrap().green(), 128);
+        let huge = br#"<svg xmlns="http://www.w3.org/2000/svg" width="9000" height="9000"><rect width="1" height="1"/></svg>"#;
+        assert!(Picture::for_display(huge.to_vec()).is_none());
     }
 
     #[tokio::test]
