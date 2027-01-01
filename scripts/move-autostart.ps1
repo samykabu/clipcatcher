@@ -30,7 +30,7 @@ function Get-Value($key, $name) {
 
 $old = Get-Value $RunKey $OldName
 if ($null -ne $old) {
-    # The same form the app itself writes: the quoted path, no arguments.
+    # The quoted path. The app adds its own argument to the entry at its next start.
     Set-ItemProperty -LiteralPath $RunKey -Name $NewName -Value ('"' + $ExePath + '"') -Type String
     Remove-ItemProperty -LiteralPath $RunKey -Name $OldName
     Write-Host "Autostart moved from $OldName to $NewName"

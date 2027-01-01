@@ -13,6 +13,7 @@ mod inbox;
 pub mod services;
 mod browser;
 mod startup;
+mod login;
 mod agents;
 mod library;
 mod catalog;
@@ -1376,7 +1377,12 @@ pub fn run() {
     let browser_stays = stays.clone();
     tauri::Builder::default()
         // First, so a second start hands over before it opens the database.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main_window(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            // The start at sign-in finds the app running: nobody asked for its window.
+            if !login::by_system(args) {
+                show_main_window(app);
+            }
+        }))
         // Second, so it only waits when no other instance is running.
         .plugin(
             tauri::plugin::Builder::<_, ()>::new("browser-ended")
@@ -1392,7 +1398,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_autostart::init(Default::default(), None))
+        .plugin(tauri_plugin_autostart::init(Default::default(), Some(vec![login::HIDDEN])))
         // Only for update.rs: the window has no permission for the plugin's own commands.
         .plugin(update::plugin(updates.as_ref()))
         .manage(update::Updates::new(updates, separate_copy))
@@ -1449,6 +1455,11 @@ pub fn run() {
             std::process::exit(2)
         })
         .run(|app, event| {
+            // A click on the Dock icon while the window is hidden.
+            #[cfg(target_os = "macos")]
+            if matches!(event, tauri::RunEvent::Reopen { has_visible_windows: false, .. }) {
+                show_main_window(app);
+            }
             // Tray Quit calls AppHandle::exit and reaches the same exit event.
             if matches!(event, tauri::RunEvent::Exit) {
                 if let Some(c) = app.try_state::<catalog::Catalog>() { c.forget(); }
@@ -1544,6 +1555,8 @@ fn initialize(app: &mut tauri::App, profile: Option<&clipperfeed_core::paths::Pr
     let window=window.with_environment(browser::environment(&windows::core::HSTRING::from(app.path().app_local_data_dir()?.as_os_str()))?);
     let settings = catalog::app_settings(&catalog, "app_settings_get", &serde_json::json!({}), false, Ok)
         .map_err(|e| e.message().to_owned())?;
+    let hidden = login::hidden(&catalog, login::by_system(std::env::args_os()));
+    let window=window.visible(!hidden);
     let _main=window.content_protected(settings["contentProtection"] == true).build()?;
     privacy::watch_session(&_main)?;
     taskbar::watch(app.handle());
@@ -1553,6 +1566,11 @@ fn initialize(app: &mut tauri::App, profile: Option<&clipperfeed_core::paths::Pr
     browser::watch(app);
     step.set("tray");
     setup_tray(app)?;
+    // Without a tray icon there would be no way to the window.
+    if hidden && app.tray_by_id("desktop").is_none() {
+        show_main_window(app.handle());
+    }
+    login::renew(app.handle(), &catalog);
     hub_pipe::start(bridge,profile.map(|profile| profile.name.as_str()));
     #[cfg(windows)]
     update::begin(app.handle());
@@ -1569,6 +1587,9 @@ pub(crate) fn probing() -> bool {
 }
 
 fn restart_after_migration(app: &tauri::AppHandle) {
+    if let Some(catalog) = app.try_state::<catalog::Catalog>() {
+        login::show_next(&catalog);
+    }
     // The test parent must own every replacement PID and allocate a fresh CDP port.
     #[cfg(debug_assertions)]
     if probing() {

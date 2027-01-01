@@ -92,7 +92,7 @@ export function Settings({ initial, catalog, vault, info, listed, features, open
     if (id === "appearance") return <>
       <Row title="Theme"><Segmented label="Theme" value={a.theme} options={[{ id:"system", label:"System" },{ id:"light", label:"Light" },{ id:"dark", label:"Dark" }]} onChange={theme => change({ theme })}/></Row>
       <Row title="Show pictures" hint="When off, lists, articles and clips show no pictures, and the app fetches none from the web."><Switch label="Show pictures" on={a.pictures} onChange={pictures => change({ pictures })}/></Row>
-      <Row title="Open at startup" hint="Start quietly with Windows so the browser button can save."><Switch label="Open at startup" on={a.openAtStartup} onChange={openAtStartup => change({ openAtStartup })}/></Row></>;
+      <Row title="Open at startup" hint={`Starts hidden in the ${navigator.platform.startsWith("Mac") ? "menu bar" : "tray"} when you sign in, so the browser button can save.`}><Switch label="Open at startup" on={a.openAtStartup} onChange={openAtStartup => change({ openAtStartup })}/></Row></>;
     if (id === "editor") return <>
       <Row title="Properties on a clip" hint="How properties start when you open a clip or note."><Segmented label="Properties" value={a.propertiesDefault}
         options={[{ id:"open", label:"Always open" },{ id:"closed", label:"Always closed" },{ id:"left", label:"As I left them" }]} onChange={propertiesDefault => change({ propertiesDefault })}/></Row>
