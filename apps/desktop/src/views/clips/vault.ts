@@ -70,6 +70,7 @@ function start() {
     if (change.kinds.includes("categories")) categoryList.set(null);
     touch(...change.kinds);
   }).catch(quiet);
+  window.addEventListener("focus", lookForFolders);
   listen("app-settings-changed", () => { void app.appSettingsGet().then((value) => appSettings.set(value), quiet); }).catch(quiet);
 }
 
@@ -143,7 +144,21 @@ function shared<T>(load: (vaultId: string) => Promise<T>) {
     return answer;
   };
 }
-const treeOf = shared((vaultId) => folders.foldersTree({ vaultId }));
+let knownFolders: { vaultId: string; paths: string } | null = null;
+onReset(() => { knownFolders = null; });
+const pathsOf = (tree: FolderTree) => tree.folders.map((folder) => folder.path).join("\n");
+const treeOf = shared((vaultId) => folders.foldersTree({ vaultId }).then((tree) => {
+  if (openVaultId() === vaultId) knownFolders = { vaultId, paths: pathsOf(tree) };
+  return tree;
+}));
+/** Folders made, renamed or removed in Explorer or by a sync send no event: looked for when the person comes back. */
+function lookForFolders() {
+  const known = knownFolders;
+  if (!known || openVaultId() !== known.vaultId) return;
+  folders.foldersTree({ vaultId: known.vaultId }).then((tree) => {
+    if (knownFolders === known && pathsOf(tree) !== known.paths) touch("folders");
+  }, () => {});
+}
 const tagsOf = shared((vaultId) => clips.tagsList({ vaultId }));
 const canvasesOf = shared((vaultId) => canvas.canvasesList({ vaultId }));
 /** Every folder with its counts, the default folder and the recent ones. */

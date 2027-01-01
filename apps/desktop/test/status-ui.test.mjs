@@ -231,6 +231,16 @@ describe("vault state and file work", { concurrency: 3 }, () => {
     await page.getByRole("heading", { name: /Personal.*is locked/ }).waitFor();
   });
 
+  scenario("coming back to the window does not bring back the state the vault had at the start", async (page) => {
+    const words = entry(page).locator(".vs-words");
+    const first = await words.innerText();
+    await world(page, (mock) => Object.assign(mock.world.vaults.find((v) => v.name === "Personal"), { encryption: "partial", encryptedPercent: 46 }));
+    await words.filter({ hasText: /^partly encrypted, 46%$/ }).waitFor();
+    await page.evaluate(() => { window.dispatchEvent(new Event("focus")); });
+    await page.waitForTimeout(600);
+    assert.equal(await words.innerText(), "partly encrypted, 46%", `not "${first}" again`);
+  });
+
   scenario("the status card of a vault that is not encrypted, partly encrypted, or read-only", async (page) => {
     await page.locator(".vaultsw").click();
     await page.getByRole("menuitemradio", { name: "Company" }).click();

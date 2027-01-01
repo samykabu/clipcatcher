@@ -475,6 +475,25 @@ run("the sidebar lists the views and the folders with their files, and folders c
   assert.ok(await page.evaluate(() => document.activeElement?.closest('[aria-label="Clip folders"]')));
 });
 
+run("an empty folder shows at once: made below closed folders, or outside the app", async (open) => {
+  const page = await open();
+  await ready(page);
+  const tree = page.getByRole("tree", { name: "Clip folders" });
+  const row = (name) => tree.locator(".tr", { has: page.locator(".lbl", { hasText: new RegExp(`^${name}$`) }) });
+  await page.locator("#left").getByRole("button", { name: "New folder" }).click();
+  await page.locator(".dialog input").fill("Outer/Middle/Hollow");
+  await page.locator(".dialog").getByRole("button", { name: "Create folder" }).click();
+  await row("Hollow").waitFor();
+  // Explorer or a sync makes a folder and says nothing; the window looks when the person comes back to it.
+  await page.evaluate(() => {
+    const mock = window.__CF_MOCK__;
+    for (const { data } of mock.world.vaults) if (data?.folders.includes("Outer")) data.folders.push("Explorer made this");
+  });
+  assert.equal(await row("Explorer made this").count(), 0);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await row("Explorer made this").waitFor();
+});
+
 run("a card dragged onto a folder of the tree moves the file; a board column takes it too", async (open) => {
   const page = await open();
   await ready(page);

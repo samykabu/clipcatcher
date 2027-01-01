@@ -140,6 +140,7 @@ export function VaultWindow({ children }: { children?: ReactNode }) {
   const startup = useRef<number | null>();
   const active = useRef<Session>();
   const holding = useRef(false);
+  const begun = useRef(false);
   function accept(s: Session, changed = true) {
     const old = active.current;
     // Only the first settled session can prompt. A later vault switch may also pass through opening.
@@ -240,7 +241,10 @@ export function VaultWindow({ children }: { children?: ReactNode }) {
   // The theme chosen with the ribbon's button or the palette is the app's setting, so Settings shows it and the next start keeps it.
   useEffect(() => { setThemeKeeper(theme => { void app.appSettingsSet({ change: { theme } }).catch(problem); }); return () => setThemeKeeper(null); }, []);
   useEffect(() => {
-    if (!data.value) return;
+    // Once: what was read at the start is old by the time the window comes back to the front and only
+    // `info` is read again. Taking it again would show the vault as it was then, such as locked.
+    if (!data.value || begun.current) return;
+    begun.current = true;
     const { prefs, listed, session } = data.value;
     setTheme(prefs.theme);
     list(listed);
