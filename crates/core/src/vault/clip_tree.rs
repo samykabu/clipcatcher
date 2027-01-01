@@ -253,7 +253,7 @@ impl ClipsReader {
 
 /// Reading a cloud placeholder would download it, so those are left alone.
 #[cfg(windows)]
-fn is_online_only(meta: &fs::Metadata) -> bool {
+pub(super) fn is_online_only(meta: &fs::Metadata) -> bool {
     use std::os::windows::fs::MetadataExt;
     const OFFLINE: u32 = 0x1000;
     const RECALL_ON_OPEN: u32 = 0x0004_0000;
@@ -262,7 +262,7 @@ fn is_online_only(meta: &fs::Metadata) -> bool {
 }
 
 #[cfg(not(windows))]
-fn is_online_only(_: &fs::Metadata) -> bool {
+pub(super) fn is_online_only(_: &fs::Metadata) -> bool {
     false
 }
 
@@ -278,7 +278,7 @@ fn read_head(vault: &Path, path: &Path, modified: i64, len: u64) -> Option<Cache
     let fm = Frontmatter::parse_preserving_body(text).map(|(fm, _, _)| fm).unwrap_or_default();
     let relative_path = relative_path(vault, path);
     let title = if fm.title.trim().is_empty() {
-        path.file_stem().unwrap_or_default().to_string_lossy().into_owned()
+        super::note_name(path)
     } else {
         fm.title
     };

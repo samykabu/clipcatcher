@@ -96,6 +96,59 @@ export interface VaultAdd {
   duplicate?: "moved" | "copied";
 }
 
+// --- Import from Obsidian --------------------------------------------------
+export interface ObsidianVault {
+  path: string;
+  name: string;
+  /** The folder cannot be found. */
+  missing: boolean;
+  /** Obsidian runs and has it open. */
+  openNow: boolean;
+  lastOpenedAt: UnixSeconds | null;
+  notes: number | null;
+  attachments: number | null;
+}
+export interface ObsidianScan {
+  path: string;
+  name: string;
+  /** It has a `.obsidian` folder. */
+  isObsidian: boolean;
+  openNow: boolean;
+  notes: number;
+  attachments: number;
+  folders: number;
+  /** Of the attachments. */
+  canvases: number;
+  onlineOnly: number;
+  sizeBytes: number;
+  saveIn: string;
+  freeBytes: number | null;
+  fits: boolean;
+}
+export type ImportReason = "online_only" | "not_text" | "in_use" | "too_large" | "too_long" | "link" | "taken" | "gone" | "name" | "no_space" | "stopped" | "changed_during" | "unreadable";
+export interface ObsidianImport {
+  /** "interrupted": the app ended, or `problem` stands in the way; it goes on with `obsidian_import_resume`. */
+  phase: "copying" | "paused" | "stopping" | "done" | "interrupted";
+  vaultId: VaultId;
+  name: string;
+  encrypted: boolean;
+  /** A later round that only brings what was missed. */
+  again: boolean;
+  done: number;
+  total: number;
+  notes: number;
+  attachments: number;
+  /** At most 200; `missedCount` counts all. */
+  missed: { path: string; reason: ImportReason; note: boolean }[];
+  missedCount: number;
+  /** Links that led nowhere in Obsidian either. At most 200. */
+  brokenLinks: { note: string; link: string }[];
+  brokenCount: number;
+  problem: "source_gone" | "no_space" | "not_removed" | null;
+  /** To go on or try again the passphrase of the new vault is needed. */
+  needsPassphrase: boolean;
+}
+
 export type SwitchWhenBusy =
   /** Fail with `vault_busy` and its blockers, so the window can ask. */
   | "ask"

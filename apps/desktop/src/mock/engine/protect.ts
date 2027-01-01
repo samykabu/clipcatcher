@@ -68,6 +68,7 @@ export function showFolder(w: World, v: VaultRec, d: VaultData, p: ProtectedRec)
   const h = p.hidden;
   p.hidden = null;
   p.locked = false;
+  p.arrived = 0;
   const filed: string[] = [];
   if (h) {
     const swap = (f: string): string => (f === h.at ? p.path : `${p.path}${f.slice(h.at.length)}`);

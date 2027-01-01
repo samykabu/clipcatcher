@@ -160,3 +160,20 @@
 .folder-symbol{margin:auto;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--bg2)}
 .folder-gate h2{font-size:20px}
 .folder-gate p{line-height:1.5}
+
+/* Notes that are being encrypted (arrivals.tsx). */
+.toasts .stay{display:contents}
+.arr-ok{color:var(--accent-text);display:inline-flex}.arr-held{color:var(--warn);display:inline-flex}
+.status .si.arr-si{color:var(--accent-text)}.status .si.arr-si.arr-held{color:var(--warn)}.arr-si .spin{width:11px;height:11px}
+.arr-bar{appearance:none;-webkit-appearance:none;border:0;display:block;width:100%;height:7px;background:var(--bg3);border-radius:9px;overflow:hidden}
+.arr-bar::-webkit-progress-bar{background:transparent}.arr-bar::-webkit-progress-value{background:var(--accent);border-radius:9px;transition:width .2s}.arr-bar::-moz-progress-bar{background:var(--accent);border-radius:9px}
+.arr-sub{color:var(--text2);align-items:flex-end;font-variant-numeric:tabular-nums}.arr-sub .grow{min-width:0;overflow-wrap:anywhere}
+.arr-list{flex:0 1 auto;max-height:60%;overflow:auto;padding:4px 20px;border-bottom:1px solid var(--line)}
+.arr-row{display:flex;align-items:center;gap:10px;min-height:38px;border-bottom:1px solid var(--line)}.arr-row:last-child{border-bottom:0}
+.arr-row b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arr-st{margin-inline-start:auto;flex:none;font-size:12px;color:var(--text3)}.arr-ic{width:16px;flex:none;display:grid;place-items:center;color:var(--text3)}
+.arr-row.done .arr-ic,.arr-row.done .arr-st{color:var(--accent-text)}.arr-row.working{background:var(--accent-soft);margin:0 -8px;padding:0 8px;border-radius:var(--r)}.arr-row.working .arr-st{color:var(--accent-text);font-weight:600}
+.arr-row.held .arr-ic,.arr-row.held .arr-st{color:var(--warn)}.arr-row.next b{font-weight:400;color:var(--text2)}
+.arr-live{display:grid;gap:8px}.arr-live .row{justify-content:center}
+.arr-state{display:flex;gap:12px;align-items:center}.arr-state b{font-weight:600}
+.arr-past>div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.arr-past small{display:block;font-size:12px;color:var(--text3)}.arr-past>.btn{margin-top:8px}.arr-end{justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){.arr-bar::-webkit-progress-value{transition:none}}

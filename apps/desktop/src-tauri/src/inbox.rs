@@ -29,6 +29,19 @@ use tauri::{Emitter, Manager};
 use vault_crypto::VaultInfo;
 type Result<T> = std::result::Result<T, ClipError>;
 const MAX: usize = 3 * 1024 * 1024;
+/// The same for the inbox of a folder with its own key: a whole note or picture may wait there.
+const LARGE: usize = 24 * 1024 * 1024;
+fn limit(folder: Option<&str>) -> usize {
+    if folder.is_some() { LARGE } else { MAX }
+}
+/// The largest file that fits into the inbox of a locked folder ([`arrive`]).
+pub(crate) const ARRIVAL_MAX: usize = 16 * 1024 * 1024;
+/// A note that another program put into a locked folder, and a picture such a note shows.
+const NOTE: &str = "note.arrived";
+const FILE: &str = "file.arrived";
+fn arrival(kind: &str) -> bool {
+    matches!(kind, NOTE | FILE)
+}
 /// The message of an article filed from the app, as the folder's inbox keeps it.
 const ARTICLE: &str = "article.clip";
 const NOT_READY: &str = "Unlock this folder once in ClipCatcher on this computer, then save again.";
@@ -40,6 +53,10 @@ fn notify<R: tauri::Runtime>(app: &tauri::AppHandle<R>, c: &Catalog, e: &Entry, 
         "waiting-clips",
         json!({"vaultId":e.vault_id,"waiting":c.waiting(e),"unknownOrigin":unknown}),
     );
+}
+/// Something more waits in a locked folder: the window reads again what it shows of it.
+pub(crate) fn tell(app: &tauri::AppHandle, c: &Catalog, e: &Entry) {
+    notify(app, c, e, 0);
 }
 /// The receipt of a save that waits in the vault's own inbox.
 fn receipt(c: &Catalog, e: &Entry, id: &str) -> Result<Option<(String, String, String)>> {
@@ -212,7 +229,7 @@ fn store(
     if known(c)?.is_some() {
         reconcile(c, e, dir, None, folder.map(|f| f.id.as_str()))?;
         if let Some((name, hash, state)) = known(c)? {
-            if state != "waiting" || digest(&dir.read(&name, MAX).map_err(failed)?) != hash {
+            if state != "waiting" || digest(&dir.read(&name, limit(folder.map(|f| f.id.as_str()))).map_err(failed)?) != hash {
                 return Err(changed());
             }
             return Ok(());
@@ -229,7 +246,7 @@ fn store(
         Some(pin) => pin.seal_inbox(&bytes).map_err(failed)?,
         None => bytes,
     };
-    if sealed.len() > MAX {
+    if sealed.len() > limit(folder.map(|f| f.id.as_str())) {
         return Err(changed());
     }
     let token = uuid::Uuid::new_v4();
@@ -445,7 +462,7 @@ pub(crate) fn folder_bridge<R: tauri::Runtime>(
                 let dir = service.folder_inbox(&place).map_err(failed)?;
                 if known.state != "waiting"
                     || !dir
-                        .read(&known.name, MAX)
+                        .read(&known.name, LARGE)
                         .is_ok_and(|data| digest(&data) == known.digest)
                 {
                     return Err(changed());
@@ -750,6 +767,65 @@ fn waits(c: &Catalog, e: &Entry, service: &VaultService, place: &str, id: Option
     receipts || on_disk()
 }
 
+/// What waits in the inbox of `folder`: how many notes other programs put into it while it was
+/// locked, and whether anything else waits there too. Needs no key.
+pub(crate) fn folder_arrived(c: &Catalog, e: &Entry, folder: &str) -> (u64, bool) {
+    let waits = folder_waits(c, e, folder);
+    let Some((id, names)) = c.service(e).ok().filter(|_| waits).and_then(|service| {
+        let found = service.keyed_folder_of(Some(folder)).ok()??;
+        let id = stated_id(&found)?;
+        let names = service.folder_inbox(&found.folder).and_then(|dir| dir.names()).ok()?;
+        Some((id, names.len() as u64))
+    }) else {
+        return (0, waits);
+    };
+    let count = |kinds: [&str; 2]| -> u64 {
+        c.db.lock().ok().and_then(|db| db.query_row(
+            "SELECT count(*) FROM inbox JOIN inbox_meta USING(vault,request) WHERE vault=? AND folder=? AND state!='filed' AND kind IN (?,?)",
+            params![e.vault_id, id, kinds[0], kinds[1]], |r| r.get::<_, i64>(0)).ok()).unwrap_or(0) as u64
+    };
+    (count([NOTE, NOTE]), names > count([NOTE, FILE]))
+}
+
+/// Seal a file that another program put into a locked folder into that folder's inbox. It needs no
+/// key. `file` is its path in the folder. When this answers, the sealed copy is on the disk and was
+/// read back, and the readable one may go. The same file said twice waits once. The caller holds
+/// the inbox lock. `folder_locked`: this computer has never opened the folder.
+pub(crate) fn arrive(
+    c: &Catalog,
+    e: &Entry,
+    service: &VaultService,
+    folder: &str,
+    file: &str,
+    data: &[u8],
+) -> Result<()> {
+    use base64::Engine;
+    let found = service.keyed_folder_of(Some(folder)).map_err(failed)?.ok_or_else(changed)?;
+    let (sub, name) = file.rsplit_once('/').unwrap_or(("", file));
+    let target = if sub.is_empty() { found.folder.clone() } else { format!("{}/{sub}", found.folder) };
+    let note = name.to_lowercase().ends_with(".md");
+    let mut hash = Sha256::new();
+    for part in [stated_id(&found).unwrap_or_default().as_bytes(), file.as_bytes(), data] {
+        hash.update((part.len() as u64).to_le_bytes());
+        hash.update(part);
+    }
+    let id = uuid::Builder::from_random_bytes(hash.finalize()[..16].try_into().map_err(failed)?).into_uuid().to_string();
+    let title = name.rsplit_once('.').map_or(name, |(stem, _)| stem);
+    let message = json!({"requestId":id,"targetFolder":target,"name":name,"title":title,
+        "data":base64::engine::general_purpose::STANDARD.encode(data)});
+    let keyed = match store_in_folder(c, e, service, &found, if note { NOTE } else { FILE }, &id, &message) {
+        Ok(keyed) => keyed,
+        Err(Refused::NotReady) => return Err(ClipError::new("folder_locked", NOT_READY)),
+        Err(Refused::Failed(error)) => return Err(error),
+    };
+    let known = folder_receipt(c, e, &id)?.filter(|known| known.state == "waiting").ok_or_else(changed)?;
+    let there = service.folder_inbox(&keyed.place).and_then(|dir| dir.read(&known.name, LARGE)).map_err(failed)?;
+    if digest(&there) != known.digest {
+        return Err(changed());
+    }
+    Ok(())
+}
+
 /// For the step that takes a folder's key away for good (removing its protection, or deleting
 /// it). What waits is filed first; if anything still waits, `then` is not run and the answer is
 /// `conflict`. `then` runs while no save can arrive, so none is lost with the key files.
@@ -786,6 +862,7 @@ pub(crate) fn clear_folder_receipts(tx: &rusqlite::Transaction<'_>, vault: &str,
     tx.execute("DELETE FROM inbox_meta WHERE vault=?1 AND request IN (SELECT request FROM inbox WHERE vault=?1 AND folder=?2)",
         params![vault, id]).map_err(failed)?;
     tx.execute("DELETE FROM inbox WHERE vault=? AND folder=?", params![vault, id]).map_err(failed)?;
+    tx.execute("DELETE FROM arrivals WHERE vault=? AND folder=?", params![vault, id]).map_err(failed)?;
     Ok(())
 }
 
@@ -889,6 +966,34 @@ fn file_keyed(
     filed.outcome.ok.then_some(())?;
     point("clip_written");
     Some((filed.outcome.item_id?, filed.sha256?))
+}
+
+/// Put a file that waited in the inbox of the folder `from` where it was dropped, sealed with the
+/// folder's key. Answers its path in the folder now, and whether its own name was taken.
+fn file_arrival(
+    state: &AppState,
+    service: &VaultService,
+    from: &Keyed,
+    key: &vault_crypto::Vault,
+    id: &str,
+    p: &Value,
+) -> Option<(String, bool)> {
+    use base64::Engine;
+    let folder = p["targetFolder"].as_str()?;
+    let found = service.keyed_folder_of(Some(folder)).ok()??;
+    if stated_id(&found)? != from.id || !is_open(service, &found.folder) {
+        return None;
+    }
+    let name = p["name"].as_str().filter(|name| !name.contains('/') && !name.to_lowercase().ends_with(".age"))?;
+    let data = base64::engine::general_purpose::STANDARD.decode(p["data"].as_str()?).ok()?;
+    let at = format!("{CLIPS_DIR}/{folder}/{name}");
+    let token = uuid::Uuid::parse_str(id).unwrap_or_else(|_| uuid::Uuid::new_v4());
+    let vault = state.vault.lock().ok()?;
+    let placed = clipperfeed_core::migrate::place(service.vault_path()?, &at, &data, key, token).ok()?;
+    drop(vault);
+    state.library.vault_changed();
+    let inside = placed.strip_prefix(&format!("{CLIPS_DIR}/{}/", found.folder))?.to_owned();
+    Some((inside, placed != at))
 }
 
 /// File an article that waited in the inbox of the folder `from`.
@@ -1009,7 +1114,7 @@ fn run<R: tauri::Runtime>(
             if c.locked() {
                 return Err(changed());
             }
-            let bytes = match dir.read(&name, MAX) {
+            let bytes = match dir.read(&name, limit(scope)) {
                 Ok(bytes) => bytes,
                 Err(_) => {
                     let id = format!("unreadable-{name}");
@@ -1102,7 +1207,13 @@ fn run<R: tauri::Runtime>(
             }
             let mut item = json!({"requestId":id,"state":if trusted{"failed"}else{"unknown_origin"},"title":p["title"],"folder":p[folder_key],"arrivedAt":at,"sizeBytes":bytes.len(),"clipId":null});
             if cmd == "waiting_clip_get" {
-                item["markdown"] = p["markdown"].clone();
+                item["markdown"] = if arrival(&kind) {
+                    use base64::Engine;
+                    let data = base64::engine::general_purpose::STANDARD.decode(p["data"].as_str().unwrap_or_default());
+                    json!(if kind == NOTE { String::from_utf8_lossy(&data.unwrap_or_default()).into_owned() } else { String::new() })
+                } else {
+                    p["markdown"].clone()
+                };
                 item["claimedUrl"] = p["url"].clone();
                 item["pictures"] = json!(0);
                 return Ok(item);
@@ -1115,6 +1226,29 @@ fn run<R: tauri::Runtime>(
             if (trusted && cmd == "resume") || cmd == "waiting_clip_accept" {
                 if !p.is_object() {
                     return Err(changed());
+                }
+                if arrival(&kind) {
+                    if let Some(folder) = r.get("folder") {
+                        p[folder_key] = folder.clone();
+                    }
+                    let filed = within.zip(place.key.as_ref())
+                        .and_then(|(from, key)| file_arrival(&state, &service, from, key, &id, &p).map(|done| (from, done)));
+                    if let Some((from, (now, taken))) = filed {
+                        if taken {
+                            crate::migration::folder_job::arrivals::kept_both(c, e, &from.id, &now)?;
+                        }
+                        // Nothing is kept of it: the same note may be dropped again.
+                        let _ = remove(c, e, dir, &name, Some(&hash), scope);
+                        state.ui.changed("clips");
+                        if cmd == "waiting_clip_accept" {
+                            item["state"] = json!("filed");
+                            notify(app, c, e, unknown);
+                            return Ok(item);
+                        }
+                        continue;
+                    }
+                    items.push(item);
+                    continue;
                 }
                 p[claim_key] = json!(id);
                 if let Some(folder) = r.get("folder") {
@@ -1271,7 +1405,7 @@ fn remove(
     let removal = match hash {
         Some(hash) => dir.discard(name, hash).map_err(failed),
         None => dir
-            .discard_unreadable(name, MAX)
+            .discard_unreadable(name, limit(folder))
             .map_err(|_| ClipError::new("storage_failure", UNREADABLE)),
     };
     if let Err(error) = removal {
@@ -1333,7 +1467,7 @@ fn reconcile(
                 if !owned && state != "pending" {
                     continue;
                 }
-                let Ok(data) = dir.read(&stage, MAX) else {
+                let Ok(data) = dir.read(&stage, limit(folder)) else {
                     continue;
                 };
                 let actual = digest(&data);
@@ -1348,7 +1482,7 @@ fn reconcile(
                 names.retain(|n| n != &stage);
             }
             if names.contains(&name) {
-                if dir.read(&name, MAX).is_ok_and(|data| digest(&data) == hash) {
+                if dir.read(&name, limit(folder)).is_ok_and(|data| digest(&data) == hash) {
                     set_state(c, e, &name, "waiting", folder)?;
                 }
             } else if !names.iter().any(|n| n.starts_with(&prefix)) {
@@ -1570,6 +1704,86 @@ mod tests {
             storage::forget_folder(&e.path.join("clips/Private"));
             storage::bind(&e.path, &db, None);
         }
+    }
+
+    /// Notes that another program put into a locked folder: sealed without a key, filed by the unlock.
+    #[test]
+    fn notes_dropped_into_a_locked_folder() {
+        let tmp = tempfile::tempdir().unwrap();
+        let base = tmp.path();
+        let c = Catalog::open(base).unwrap();
+        let e = c.register(&base.join("vault"), None).unwrap();
+        let app = mock(c, &e, base);
+        let h = app.handle();
+        let c = h.state::<Catalog>();
+        let key = Arc::new(Vault::generate(uuid::Uuid::new_v4()).unwrap());
+        marker(&e, &key);
+        let root = e.path.join("clips/Private");
+        let drop_in = |notes: &[(&str, &[u8])]| {
+            for (note, data) in notes {
+                fs::create_dir_all(root.join(note).parent().unwrap()).unwrap();
+                fs::write(root.join(note), data).unwrap();
+            }
+            let names: Vec<String> = notes.iter().map(|(note, _)| note.to_string()).filter(|n| n.ends_with(".md")).collect();
+            crate::migration::folder_job::arrivals::seal_dropped(&c, &e, "Private", &names).unwrap()
+        };
+        // A folder this computer never opened: whose key it has is not known.
+        assert_eq!(drop_in(&[("n.md", b"one")]), [("n.md".to_string(), Some("needs_unlock"))]);
+        assert_eq!(fs::read(root.join("n.md")).unwrap(), b"one");
+        crate::sealed_folders::remember(&c, &e.vault_id, "Private", key.info()).unwrap();
+
+        let big = vec![b'x'; 4 * 1024 * 1024];
+        let done = drop_in(&[("n.md", b"one"), ("Sub/deep.md", b"deep ![](p.png)"), ("Sub/p.png", b"picture"), ("big.md", &big)]);
+        assert!(done.len() == 3 && done.iter().all(|(_, left)| left.is_none()), "{done:?}");
+        for gone in ["n.md", "Sub/deep.md", "Sub/p.png", "big.md"] {
+            assert!(!root.join(gone).exists(), "{gone}");
+        }
+        assert_eq!(folder_arrived(&c, &e, "Private"), (3, false));
+        // The same name again, with other text and with the same.
+        drop_in(&[("n.md", b"two")]);
+        drop_in(&[("n.md", b"one")]);
+        assert_eq!(folder_arrived(&c, &e, "Private"), (4, false));
+        // Nothing of them can be read before the unlock.
+        let dir = c.service(&e).unwrap().folder_inbox("Private").unwrap();
+        for name in dir.names().unwrap() {
+            let bytes = dir.read(&name, LARGE).unwrap();
+            assert!(!bytes.windows(7).any(|part| part == b"picture"));
+        }
+        let items = command(h, &e, "waiting_clips", &Value::Null).unwrap();
+        assert!(items.as_array().unwrap().iter().all(|item| item["title"].is_null()));
+
+        let keys = root.join(".clipperfeed/keys");
+        fs::create_dir_all(&keys).unwrap();
+        let (recovery, wrap) = key.wrap_recovery().unwrap();
+        fs::write(keys.join("recovery.age"), wrap).unwrap();
+        fs::write(keys.join("passphrase.age"), key.wrap_passphrase("violet orange red yellow green").unwrap()).unwrap();
+        let state = h.state::<AppStateHandle>().clone_state().unwrap();
+        let request = json!({"vaultId":e.vault_id,"generation":c.epoch(),"path":"Private",
+            "with":{"kind":"recovery","recoveryKey":recovery.as_str()}});
+        crate::sealed_folders::run(h, &c, &state, "folder_unlock", &request).unwrap();
+        let opened = |name: &str| match key.open(&fs::read(root.join(name)).unwrap()).unwrap() {
+            vault_crypto::Opened::Verified(data) => data.to_vec(),
+            _ => panic!("not sealed by this folder"),
+        };
+        let mut both = vec![opened("n.md.age"), opened("n 2.md.age")];
+        both.sort();
+        assert_eq!(both, [b"one".to_vec(), b"two".to_vec()]);
+        assert_eq!(opened("Sub/deep.md.age"), b"deep ![](p.png)");
+        assert_eq!(opened("Sub/p.png.age"), b"picture");
+        assert_eq!(opened("big.md.age"), big);
+        assert_eq!(folder_arrived(&c, &e, "Private"), (0, false));
+        assert!(dir.names().unwrap().is_empty());
+        let status = crate::sealed_folders::run(h, &c, &state, "folder_protection_status", &request).unwrap();
+        assert_eq!(status["recent"][0]["kind"], "kept_both");
+        assert_eq!(status["recent"][0]["name"], "n 2.md");
+        // Notes without an id of this app are clips of the folder they were put in.
+        state.library.vault_changed();
+        let rows = state.library.rows(&state.vault.lock().unwrap()).unwrap();
+        let mut found: Vec<_> = rows.iter().map(|row| (row.folder.clone().unwrap_or_default(), row.title.clone())).collect();
+        found.sort();
+        let of = |folder: &str, title: &str| (folder.to_string(), title.to_string());
+        assert_eq!(found, [of("Private", "big"), of("Private", "n"), of("Private", "n 2"), of("Private/Sub", "deep")]);
+        storage::forget_folder(&root);
     }
 
     #[test]

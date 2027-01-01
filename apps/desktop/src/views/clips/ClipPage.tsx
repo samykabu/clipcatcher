@@ -39,7 +39,16 @@ export async function resolveNote(vaultId: string, target: string, doc: ClipDocu
   }
   name = name.trim();
   if (!name) return null;
-  const hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath });
+  let hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath });
+  // Obsidian writes a path from the top of the vault, and a heading after the name.
+  if (!hit && relativePath && !/^\.{1,2}[\\/]/.test(target)) {
+    const top = "clips/" + decodeURIComponent(target.split("#")[0]!).replace(/\\/g, "/").replace(/(?:\.md(?:\.age)?)?$/i, ".md");
+    hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath: top });
+  }
+  if (!hit && !relativePath && name.includes("#")) {
+    const note = name.split("#")[0]!.trim();
+    if (note) hit = await linksApi.clipByTitle({ vaultId, title: note });
+  }
   if (hit || relativePath) return hit?.id ?? null;
   const slug = (text: string) => text.toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-/, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
   return doc?.links.from.find((ref) => slug(ref.title) === slug(name))?.id ?? null;

@@ -203,15 +203,24 @@ fn status(s: &AppState, c: &Catalog, e: &Entry, v: &VaultService, path: &str) ->
     let done = job["done"].as_u64().unwrap_or(0);
     let percent = (total > 0).then(|| done.saturating_mul(100) / total);
     let readable = if job.is_null() {
-        result["skipped"].as_u64().unwrap_or(0)
+        let arrived = match f["folderId"].as_str() {
+            Some(id) if f["protection"] == "open" => migration::folder_job::arrived(c, e, path, id)?,
+            _ => 0,
+        };
+        result["skipped"].as_u64().unwrap_or(0) + arrived
     } else if job["kind"] == "folder_unprotect" {
         done
     } else {
         total.saturating_sub(done)
     };
+    let (arrived, waiting) = crate::inbox::folder_arrived(c, e, path);
+    let recent = match f["folderId"].as_str() {
+        Some(id) if f["protection"] == "open" => migration::folder_job::arrivals::recent(c, e, id)?,
+        _ => Vec::new(),
+    };
     Ok(
         json!({"state":f["protection"],"job":job,"percent":percent,"lastResult":result,
-        "notProtected":readable,"hello":enabled,"waiting":crate::inbox::folder_waits(c, e, path)}),
+        "notProtected":readable,"hello":enabled,"waiting":waiting,"arrived":arrived,"recent":recent}),
     )
 }
 

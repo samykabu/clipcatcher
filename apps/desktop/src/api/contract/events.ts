@@ -1,7 +1,9 @@
 // Events the hub sends to the window. Each is a Tauri event with this name and payload.
-// An event says "this changed, ask again"; it never carries clip text or titles.
+// An event says "this changed, ask again"; it never carries clip text or titles. One exception:
+// `folder-arrivals` names the files of a folder that is open, and only then.
 import type { ClipId, FlushReason, FolderPath, Job, PluginId, VaultId } from "./common";
-import type { Session, VaultSummary } from "./vaults";
+import type { FolderArrivals } from "./clips";
+import type { ObsidianImport, Session, VaultSummary } from "./vaults";
 import type { FeedCounts } from "./feeds";
 import type { BrowserConnection, UpdateState } from "./settings";
 import type { CatalogStatus } from "./plugins";
@@ -32,6 +34,10 @@ export interface EventMap {
   "feeds-counts": { vaultId: VaultId; counts: FeedCounts };
   /** A job started, moved on, paused or ended. For `folder_protect` and `folder_unprotect`, `current` stays null. */
   "job-changed": { job: Job };
+  /** Notes another program put into a protected folder are encrypted. Progress, the end, and what waits. */
+  "folder-arrivals": FolderArrivals;
+  /** The whole state; null when it ended and left nothing to say. */
+  "obsidian-import": ObsidianImport | null;
   /** Clips saved while locked were filed or need a decision. A number only. */
   "waiting-clips": { vaultId: VaultId; waiting: number; unknownOrigin: number };
   /** The app will lock this vault in `seconds`. */
@@ -76,6 +82,8 @@ export const EVENTS: Record<EventName, EventMeta> = {
   "clip-changed-outside": e("encrypt", "", "A clip's file changed on disk"),
   "feeds-counts": e("vaults", "library-changed", "Unread numbers and feed check state"),
   "job-changed": e("vaults", "pdf-job-changed", "Progress of PDF, migration, export, feed check, install"),
+  "obsidian-import": e("vaults", "", "The import of a vault from Obsidian moved on, waits or ended"),
+  "folder-arrivals": e("encrypt", "", "Notes put into a protected folder are being encrypted"),
   "waiting-clips": e("encrypt", "", "Clips saved while locked"),
   "lock-soon": e("encrypt", "", "Automatic lock is about to happen"),
   "flush-now": e("encrypt", "", "Write what is unsaved now: the vault is about to close"),

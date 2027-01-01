@@ -58,7 +58,7 @@ npm ci
 npm run tauri -w apps/desktop -- dev
 ```
 
-Start with a new vault and a few sample notes. Keep an independent backup before trying an existing collection. Importing and restoring an entire Obsidian vault with all link targets intact has yet to be verified.
+Start with a new vault and a few sample notes. Keep an independent backup before trying an existing collection. “Import from Obsidian” in Manage vaults copies an Obsidian vault into a new one and leaves the original as it is; it lists what was not copied and which links were already broken. It has been tested with sample vaults, not yet with large real ones.
 
 See [developer setup](CONTRIBUTING.md) for browser integration, the mock UI, checks and packaging.
 

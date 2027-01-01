@@ -1,0 +1,34 @@
+/* Import from Obsidian: the steps, the two columns of the review, and the result. */
+.obs-steps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 14px;padding:0;list-style:none;color:var(--text3)}
+.obs-steps li{display:flex;align-items:center;gap:6px}
+.obs-steps span{width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-size:12px}
+.obs-steps [aria-current]{color:var(--text);font-weight:600}
+.obs-steps [aria-current] span{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.obs-steps .past span{background:var(--accent-soft);border-color:transparent;color:var(--accent-text)}
+.obs-pick{cursor:pointer}
+.obs-pick input{accent-color:var(--accent);width:16px;height:16px;margin:0;flex:none}
+.obs-pick:hover{border-color:var(--line2)}
+.obs-pick:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.obs-pick:has(:disabled){cursor:default;opacity:.7}
+.obs-else{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.obs-form{display:grid;gap:14px;margin-top:14px}
+.obs-form .lab{max-width:460px}
+.obs-path{flex:1;min-width:0;overflow-wrap:anywhere;padding:6px 8px;background:var(--bg2);border-radius:var(--r)}
+.obs-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:12px}
+.obs-cols h3,.obs-h{font:600 13px var(--ui);margin:4px 0}
+.obs-h{margin-top:16px}
+.obs-cols+.pref-note,.pref-note+.pref-note{margin-top:8px}
+.obs-line{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.obs-line>svg{flex:none;margin-top:2px;color:var(--text3)}
+.obs-line b{font-weight:600}
+.obs-line small{display:block;font-size:12px;color:var(--text3)}
+.obs-line>span{font-variant-numeric:tabular-nums}
+.obs-ok{display:flex;gap:12px;align-items:center}
+.obs-det{border-top:1px solid var(--line);padding:8px 0}
+.obs-det summary{cursor:pointer;font-weight:600}
+.obs-list{max-height:min(240px,34vh);overflow:auto}
+.obs-file{padding:6px 0 6px 16px;color:var(--text2);overflow-wrap:anywhere}
+.obs-file .mono{display:block;color:var(--text)}
+.obs-det>.btn{margin:4px 0 4px 16px}
+.obs-unlock{margin-top:12px;max-width:420px}
+@media(max-width:640px){.obs-cols{grid-template-columns:minmax(0,1fr)}}

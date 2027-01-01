@@ -23,6 +23,13 @@ export function savedOn(savedAt: number | null, now: number): string {
   const then = new Date(savedAt * 1000);
   return then.getFullYear() === new Date(now * 1000).getFullYear() ? dayMonth.format(then) : dayMonthYear.format(then);
 }
+const clockTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+/** "Today, 10:42", "Yesterday, 18:05", then "22 Dec, 09:12". For a list of what happened. */
+export function whenSaid(at: number, now: number): string {
+  const days = daysAgo(at, now), day = days <= 0 ? "Today" : days === 1 ? "Yesterday" : savedOnDate(at, now);
+  return `${day}, ${clockTime.format(new Date(at * 1000))}`;
+}
+const savedOnDate = (at: number, now: number): string => (new Date(at * 1000).getFullYear() === new Date(now * 1000).getFullYear() ? dayMonth : dayMonthYear).format(new Date(at * 1000));
 /** "24 Dec 2026", for a table cell or a property. */
 export const dateOf = (seconds: number | null): string => seconds === null ? "" : dayMonthYear.format(new Date(seconds * 1000));
 /** A date as written in a file ("2026-12-21" or a full date-time) in the same words. Anything else is shown as it is. */

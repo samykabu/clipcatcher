@@ -593,6 +593,9 @@ fn blockers(app: &tauri::AppHandle) -> Vec<&'static str> {
     if crate::migration::running() {
         found.push("migration");
     }
+    if app.try_state::<crate::obsidian_import::Import>().is_some_and(|import| import.running()) {
+        found.push("import");
+    }
     // SEAM for protected folders (part/cm-folders): when protecting or unprotecting a folder has a
     // job in the app, ask it here and push "folder", or an update could cut it off.
     if crate::session::Current::<crate::pdf::PdfJobs>::get(app).is_some_and(|pdf| pdf.status().is_some_and(|job| job.running())) {
@@ -618,6 +621,7 @@ fn busy(blockers: &[&'static str]) -> ClipError {
         .iter()
         .map(|blocker| match *blocker {
             "migration" => "A vault's files are being converted.",
+            "import" => "A vault is being imported from Obsidian.",
             "folder" => "A folder is being protected or unprotected.",
             "pdf" => "A PDF is being prepared.",
             "saving" => "Something is still being saved.",

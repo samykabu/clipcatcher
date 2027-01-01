@@ -67,6 +67,7 @@ impl Catalog {
         CREATE TABLE IF NOT EXISTS inbox_meta(vault TEXT,request TEXT,kind TEXT,saved TEXT,PRIMARY KEY(vault,request));
         CREATE TABLE IF NOT EXISTS inbox(vault TEXT, request TEXT, name TEXT, digest TEXT, state TEXT, PRIMARY KEY(vault,request));
         CREATE TABLE IF NOT EXISTS session(singleton INTEGER PRIMARY KEY CHECK(singleton=1), active TEXT, generation INTEGER NOT NULL, migration TEXT);
+        CREATE TABLE IF NOT EXISTS arrivals(vault TEXT NOT NULL,folder TEXT NOT NULL,at INTEGER NOT NULL,kind TEXT NOT NULL,count INTEGER NOT NULL,locked INTEGER NOT NULL,name TEXT);
         INSERT OR IGNORE INTO session VALUES(1,NULL,0,NULL);
         CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS folders(vault TEXT NOT NULL, id TEXT NOT NULL, path TEXT NOT NULL, state TEXT NOT NULL, job TEXT, PRIMARY KEY(vault,id));
@@ -503,7 +504,9 @@ fn pass(next: &impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool, invoke: tauri::i
             | "vault_remove_undo" | "app_settings_get" | "app_settings_set" | "app_info"
             | "app_pick_folder" | "app_pick_file" | "app_open_address" | "vault_reveal"
             | "update_state" | "update_check" | "update_download" | "update_cancel" | "update_later"
-            | "update_install" | "whats_new" | "whats_new_seen")
+            | "update_install" | "whats_new" | "whats_new_seen"
+            | "obsidian_vaults" | "obsidian_scan" | "obsidian_import_state" | "obsidian_import_start" | "obsidian_import_pause" | "obsidian_import_resume"
+            | "obsidian_import_stop" | "obsidian_import_retry" | "obsidian_import_dismiss" | "obsidian_import_report")
             && invoke.message.webview().try_state::<Catalog>().is_some_and(|c| c.locked()) {
             // Locked, or about to be (a lock that is owed): the second says so, not "locked".
             let refusal = invoke.message.webview().try_state::<Catalog>().map(|c| c.refusal()).unwrap_or_else(crate::privacy::locked);
@@ -527,6 +530,8 @@ fn pass(next: &impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool, invoke: tauri::i
                 | "app_settings_set"
                 | "update_state" | "update_check" | "update_download" | "update_cancel" | "update_later"
                 | "update_install" | "whats_new" | "whats_new_seen"
+                | "obsidian_vaults" | "obsidian_scan" | "obsidian_import_state" | "obsidian_import_start" | "obsidian_import_pause" | "obsidian_import_resume"
+                | "obsidian_import_stop" | "obsidian_import_retry" | "obsidian_import_dismiss" | "obsidian_import_report"
                 | "app_info"
                 | "app_open_address"
                 | "app_reveal_data_folder"
@@ -642,6 +647,9 @@ pub(crate) fn manage(app: &tauri::AppHandle, c: &Catalog, cmd: &str, r: Value) -
         if !c.list()?.iter().any(|e| e.vault_id == id) {
             return Err(ClipError::new("not_found", "Vault not listed."));
         }
+        if app.try_state::<crate::obsidian_import::Import>().is_some_and(|import| import.holds(id)) {
+            return Err(ClipError::new("vault_busy", "This vault is still being imported. It can be opened when the import has finished."));
+        }
         let policy = r["whenBusy"].as_str().unwrap_or("ask");
         if !matches!(policy, "ask" | "stop" | "wait") {
             return Err(changed());
@@ -690,6 +698,9 @@ pub(crate) fn manage(app: &tauri::AppHandle, c: &Catalog, cmd: &str, r: Value) -
         switch_to(app, c, id, r["unsaved"] == "close")?;
         session(c)
     } else {
+        if cmd == "vault_remove" && app.try_state::<crate::obsidian_import::Import>().zip(r["vaultId"].as_str()).is_some_and(|(import, id)| import.holds(id)) {
+            return Err(ClipError::new("vault_busy", "This vault is still being imported. Stop the import first."));
+        }
         vault_record(c, cmd, r)
     }
 }
@@ -1051,12 +1062,15 @@ pub(crate) fn app_settings(
         )
         .optional()
         .map_err(failed)?;
-    let mut v = json!({"theme":"system","pictures":true,"openAtStartup":startup,"propertiesDefault":"left","editorStartsIn":"visual","slashMenu":true,"contentProtection":false,"catalogDailyCheck":true,"setupDone":false,"updateCheck":true});
+    let mut v = json!({"theme":"system","pictures":true,"openAtStartup":startup,"propertiesDefault":"left","editorStartsIn":"visual","slashMenu":true,"contentProtection":false,"catalogDailyCheck":true,"setupDone":false,"updateCheck":true,"arrivalNotices":true});
     // Settings that came after 0.2.2 live in rows of their own. A build that does not know a key
     // of the 'window' row refuses to start, so someone who goes back to an older version must
     // never meet one there.
     if let Some(on) = kept_in(&db, UPDATE_CHECK)? {
         v["updateCheck"] = json!(on != "off");
+    }
+    if let Some(on) = kept_in(&db, ARRIVAL_NOTICES)? {
+        v["arrivalNotices"] = json!(on != "off");
     }
     for changes in [
         raw.map(|s| serde_json::from_str(&s))
@@ -1089,6 +1103,7 @@ pub(crate) fn app_settings(
         let mut window = v.clone();
         if let Some(fields) = window.as_object_mut() {
             fields.remove("updateCheck");
+            fields.remove("arrivalNotices");
         }
         db.execute(
             "INSERT OR REPLACE INTO app_settings VALUES('window',?1)",
@@ -1096,15 +1111,25 @@ pub(crate) fn app_settings(
         )
         .map_err(failed)?;
         keep_in(&db, UPDATE_CHECK, Some(if v["updateCheck"] == true { "on" } else { "off" }))?;
+        keep_in(&db, ARRIVAL_NOTICES, Some(if v["arrivalNotices"] == true { "on" } else { "off" }))?;
     }
     Ok(v)
 }
 /// The row of "Check for updates automatically": "on" or "off".
 const UPDATE_CHECK: &str = "update_check";
+/// The row of "Show a notification when notes are encrypted": "on" or "off".
+pub(crate) const ARRIVAL_NOTICES: &str = "arrival_notices";
 fn kept_in(db: &Connection, key: &str) -> Result<Option<String>> {
     db.query_row("SELECT value FROM app_settings WHERE key=?1", [key], |row| row.get(0))
         .optional()
         .map_err(failed)
+}
+impl Catalog {
+    /// Whether the person wants to hear of notes that were encrypted. Problems are always said.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    pub(crate) fn arrival_notices(&self) -> bool {
+        self.db.lock().ok().and_then(|db| kept_in(&db, ARRIVAL_NOTICES).ok()).flatten().is_none_or(|on| on != "off")
+    }
 }
 fn keep_in(db: &Connection, key: &str, value: Option<&str>) -> Result<()> {
     match value {

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { errorText, folders, lock, vaults, type Features, type Unlock, type VaultSummary, type WaitingClipDetail } from "../../api/index";
 import { ask, Button, Chip, confirm, Dialog, Icon, IconButton, Labeled, Mark, openMenu, toast, vaultLook, VaultSymbol, workWords } from "../../ui/index";
 import { Setup } from "../setup";
+import { ObsidianButton } from "../obsidian";
 import { problem, Row, useAction, useEvent, useLoad } from "../settings/shared";
 import { Migration, type Operation } from "./Migration";
 import { Secret } from "./Secrets";
@@ -47,7 +48,8 @@ export function Vaults({ listed, features, open, close }: VaultActions & { close
     <Setup listed={listed} features={features} existing={form === "existing"} protect={protect} finish={v => open(v)} cancel={() => show(undefined)}/></Dialog>;
   return <Dialog title="Manage vaults" icon="vault" width={640} onClose={close}
     footer={<><div className="pref-actions"><Button icon="folder" onClick={() => show("existing")}>Open folder as vault</Button>
-      {features.encryption && <Button icon="plus" onClick={() => show("new")}>New vault</Button>}</div><span className="grow"/><Button kind="primary" onClick={close}>Done</Button></>}>
+      {features.encryption && <Button icon="plus" onClick={() => show("new")}>New vault</Button>}
+      <ObsidianButton before={close}/></div><span className="grow"/><Button kind="primary" onClick={close}>Done</Button></>}>
     <p>Each vault has its own clips, folders, tags, feeds and settings. One is open at a time.</p>
     {listed.map(v => <div className="pref-vault" key={v.id} data-open={v.open}>
       <VaultSymbol tile kind={vaultLook(v).kind}/>

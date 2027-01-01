@@ -6,6 +6,9 @@ use clipperfeed_core::{
 };
 use uuid::Uuid;
 
+#[path = "folder_arrivals.rs"]
+pub(crate) mod arrivals;
+
 struct Setup {
     vault: String,
     generation: i64,
@@ -794,6 +797,8 @@ fn work(app: &tauri::AppHandle, c: &Catalog, e: &Entry, t: &mut Task, epoch: i64
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 static CLOSING: AtomicBool = AtomicBool::new(false);
+/// Counts the calls of [`stop`], for work that is not a job and so never clears `CLOSING`.
+static STOPS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 pub(super) fn running() -> bool {
     ACTIVE.load(Ordering::Acquire)
@@ -802,6 +807,7 @@ pub(super) fn running() -> bool {
 // Signal before the session waits for the inbox or vault held by the worker.
 pub(crate) fn stop() {
     CLOSING.store(true, Ordering::Release);
+    STOPS.fetch_add(1, Ordering::AcqRel);
 }
 fn launch_task(app: &tauri::AppHandle, e: Entry, mut t: Task) -> Result<Value> {
     let c = app.state::<Catalog>();
@@ -857,6 +863,11 @@ pub(crate) fn current(c: &Catalog) -> Result<Option<Value>> {
         return Ok(None);
     };
     Ok(lookup(c, &id, None)?.map(|t| t.job))
+}
+
+/// Notes that came into an unlocked folder and are not sealed yet, or could not be.
+pub(crate) fn arrived(c: &Catalog, e: &Entry, path: &str, id: &str) -> Result<u64> {
+    Ok(arrivals::readable(c, e, path, id.parse().map_err(failed)?)? as u64)
 }
 
 /// The session combines this with its own lock, Hello and waiting-save state.

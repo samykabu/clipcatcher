@@ -84,7 +84,8 @@ function status(w: World, p: ProtectedRec): FolderProtectionStatus {
     : p.files.filter((f) => f.outcome !== "converted").length;
   return {
     state: stateOf(w, p), percent: rec && unfinished ? Math.round((rec.job.done / rec.job.total) * 100) : null,
-    job: rec && isActive(rec) ? publicJob(w, rec) : null, lastResult: p.lastResult, notProtected: open, hello: p.hello, waiting: p.waiting,
+    job: rec && isActive(rec) ? publicJob(w, rec) : null, lastResult: p.lastResult, notProtected: open + (p.locked ? 0 : p.held), hello: p.hello, waiting: p.waiting,
+    arrived: p.arrived, recent: p.locked ? [] : p.recent.slice(0, 20),
   };
 }
 
@@ -151,7 +152,7 @@ export const protectedFolders = {
     const p: ProtectedRec = {
       path, folderId: uuid(`${v.id}/folder/${path}/${w.seq += 1}`), locked: false, damaged: false, password: setup.password,
       recoveryKey: setup.recoveryKey, pendingRecoveryKey: null, hello: setup.hello, hidden: null, jobId: null, lastResult: null,
-      files: [], waiting: false, gone: false,
+      files: [], waiting: false, arrived: 0, held: 0, recent: [], gone: false,
     };
     d.protected.push(p);
     const rec = run(w, v, d, p, "folder_protect", input.include ?? []);
@@ -241,6 +242,10 @@ export const protectedFolders = {
     const rec = run(w, v, d, p, "folder_unprotect", []);
     changed(w, ["folders"], { folder: p.path });
     return publicJob(w, rec);
+  },
+  folder_arrivals_retry(_i, w) {
+    w.freed?.();
+    return null;
   },
   folder_job_files(input, w) {
     const { v, d } = open(w);

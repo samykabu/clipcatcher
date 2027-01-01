@@ -177,7 +177,8 @@ export function useCanvases(): CanvasSummary[] {
 const noTags: TagCount[] = [], noCanvases: CanvasSummary[] = [];
 
 /* ---------- settings ---------- */
-const fallback: AppSettings = { theme: "system", pictures: true, openAtStartup: false, propertiesDefault: "left", editorStartsIn: "visual", slashMenu: true, catalogDailyCheck: false, setupDone: true, contentProtection: false, updateCheck: true };
+const fallback: AppSettings = { theme: "system", pictures: true, openAtStartup: false, propertiesDefault: "left", editorStartsIn: "visual", slashMenu: true, catalogDailyCheck: false, setupDone: true, contentProtection: false, updateCheck: true, arrivalNotices: true };
+export const appSettingsNow = (): AppSettings => { start(); return appSettings.get() ?? fallback; };
 export function useAppSettings(): [AppSettings, (change: Partial<AppSettings>) => void] {
   start();
   const value = useStore(appSettings) ?? fallback;

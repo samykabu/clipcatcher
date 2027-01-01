@@ -99,7 +99,12 @@ export function Reading({ markdown, links = {}, pictures = true, anchor = "", ti
   const inline = (node: MarkdownNode, key: number): ReactNode => {
     const kids = () => node.children?.map(inline);
     switch (node.kind) {
-      case "text": case "opaque": case "soft": return node.text;
+      case "opaque": {
+        // `![[picture.png|200]]`, as Obsidian writes a picture. Any other file it shows is named.
+        const shown = /^!\[\[([^\]|#\n]+)(?:[|#]([^\]\n]*))?\]\]$/.exec(node.text ?? "");
+        return shown ? picture({ ...node, kind: "image", target: shown[1]!.trim(), text: /^\d*(?:x\d+)?$/.test(shown[2] ?? "") ? shown[1]!.trim() : shown[2] }, key) : node.text;
+      }
+      case "text": case "soft": return node.text;
       case "break": return <br key={key} />;
       case "em": return <em key={key}>{kids()}</em>;
       case "strong": return <strong key={key}>{kids()}</strong>;

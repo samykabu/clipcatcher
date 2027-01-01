@@ -135,6 +135,16 @@ Feeds do not travel with the folder: copying a vault folder to another PC brings
 | `vault_scan` | app | `{ path: string }` | `FolderScan` | vault_unavailable | vaults | new | Look at a folder before adding it: files found, already a vault, synced |
 | `vault_create` | app | `VaultCreate` | `VaultCreated` | already_exists, weak_passphrase, name_too_long | vaults | grows from `vault_choose` | Make a new vault, encrypted when a passphrase is given |
 | `vault_add` | app | `VaultAdd` | `VaultSummary` | already_exists, vault_unavailable | vaults | grows from `vault_choose` | List an existing folder as a vault. Never converts or encrypts anything |
+| `obsidian_vaults` | app | nothing | `ObsidianVault[]` | - | vaults | new | The vaults Obsidian knows on this computer, with their number of notes |
+| `obsidian_scan` | app | `{ path: string; /** The folder the new vault is made in, for its free space. */ saveIn?: string }` | `ObsidianScan` | vault_unavailable | vaults | new | What an import from Obsidian would bring over, before anything is written |
+| `obsidian_import_state` | app | nothing | `ObsidianImport \| null` | - | vaults | new | The import that runs, waits or has just finished; null when there is none |
+| `obsidian_import_start` | any listed vault | `{ vaultId } & { path: string; passphrase?: string }` | `ObsidianImport \| null` | not_found, vault_busy, vault_unavailable, wrong_secret | vaults | new | Copy a vault of Obsidian into a new, empty vault. Answers at once; progress follows as `obsidian-import` |
+| `obsidian_import_pause` | app | nothing | `ObsidianImport \| null` | - | vaults | new | Pause between two files |
+| `obsidian_import_resume` | app | `{ passphrase?: string }` | `ObsidianImport \| null` | not_found, wrong_secret | vaults | new | Go on, also after a restart of the app. An encrypted vault then needs its passphrase |
+| `obsidian_import_stop` | app | nothing | `ObsidianImport \| null` | - | vaults | new | Stop, and remove the unfinished copy. Obsidian's vault is never touched |
+| `obsidian_import_retry` | app | `{ passphrase?: string }` | `ObsidianImport \| null` | not_found, wrong_secret | vaults | new | Try the files again that were not copied |
+| `obsidian_import_dismiss` | app | nothing | `ObsidianImport \| null` | - | vaults | new | The result was read: forget it |
+| `obsidian_import_report` | app | `{ path: string }` | `null` | not_found | vaults | new | Save the result as a text file, outside encrypted vaults |
 | `vault_rename` | any listed vault | `{ vaultId } & { name: string }` | `VaultSummary` | not_found, already_exists | vaults | new | New name in the list; the folder on disk keeps its name |
 | `vault_remove` | any listed vault | `{ vaultId } & { deleteAppData?: boolean }` | `{ undo: Undo \| null }` | not_found, conflict | vaults | new | Take a vault off the list. Files stay; refused for the open vault |
 | `vault_remove_undo` | app | `{ token: string }` | `VaultSummary` | not_found | vaults | new | Put a removed vault back on the list |
@@ -209,6 +219,7 @@ Feeds do not travel with the folder: copying a vault folder to another PC brings
 | `folder_recovery_cancel` | open vault | `{ vaultId } & { path: FolderPath }` | `null` | not_found | encrypt | new | Keep the folder's old recovery key |
 | `folder_hello_set` | open vault | `{ vaultId } & { path: FolderPath; enabled: boolean; current?: Unlock }` | `FolderProtectionStatus` | not_found, wrong_secret, unsupported, cancelled, folder_locked, folder_damaged | migrate | new | Turn Windows Hello on or off for this folder on this computer |
 | `folder_unprotect_start` | open vault | `{ vaultId } & { path: FolderPath; current: Unlock }` | `Job` | not_found, wrong_secret, vault_busy, folder_locked, folder_damaged, vault_read_only | migrate | new | Remove the protection as a job: the folder must be open and its secret is asked again |
+| `folder_arrivals_retry` | app | nothing | `null` | - | encrypt | new | Try the notes that wait to be encrypted again now |
 | `folder_job_files` | open vault | `{ vaultId } & PageRequest & { path: FolderPath; group: MigrationOutcome }` | `Page<MigrationFile>` | not_found, stale_cursor, folder_locked | migrate | new | Files of the folder's last run by outcome, with the reason |
 
 ### Clips: lists with paging, reading and editing, properties
@@ -406,6 +417,8 @@ Tauri events from the hub to the window. An event says that something changed; t
 | `clip-changed-outside` | `{ vaultId: VaultId; id: ClipId }` | encrypt | new | A clip's file changed on disk |
 | `feeds-counts` | `{ vaultId: VaultId; counts: FeedCounts }` | vaults | grows from `library-changed` | Unread numbers and feed check state |
 | `job-changed` | `{ job: Job }` | vaults | grows from `pdf-job-changed` | Progress of PDF, migration, export, feed check, install |
+| `obsidian-import` | `ObsidianImport \| null` | vaults | new | The import of a vault from Obsidian moved on, waits or ended |
+| `folder-arrivals` | `FolderArrivals` | encrypt | new | Notes put into a protected folder are being encrypted |
 | `waiting-clips` | `{ vaultId: VaultId; waiting: number; unknownOrigin: number }` | encrypt | new | Clips saved while locked |
 | `lock-soon` | `{ vaultId: VaultId; seconds: number }` | encrypt | new | Automatic lock is about to happen |
 | `flush-now` | `{ token: number; reason?: FlushReason; /** The closing goes on whatever the answer ("Close anyway"). */ anyway?: boolean }` | encrypt | new | Write what is unsaved now: the vault is about to close |

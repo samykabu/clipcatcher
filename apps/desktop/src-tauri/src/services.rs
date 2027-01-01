@@ -504,11 +504,7 @@ pub(crate) fn document(vault: &VaultService, item: VaultItem) -> ClipResult<Clip
         .map_or("", |(folder, _)| folder)
         .to_owned();
     let title = if item.synthetic_id && item.title.trim().is_empty() {
-        item.path
-            .file_stem()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned()
+        clipperfeed_core::vault::note_name(&item.path)
     } else {
         item.title
     };

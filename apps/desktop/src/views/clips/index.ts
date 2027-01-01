@@ -6,6 +6,7 @@ import { toast } from "../../ui/index";
 import { registerCanvas } from "../canvas/index";
 import { registerHome } from "../home/index";
 import { PAGES, newClipView, newFolder, newNote, openClip, openLibrary } from "./actions";
+import { ArrivalsStatus } from "./arrivals";
 import { NextFolderStatus, TagsPanel } from "./FrameParts";
 import { ClipPage } from "./ClipPage";
 import type { ClipParams } from "./ClipPage";
@@ -43,6 +44,7 @@ export function registerLibrary() {
   sidebarSections.add({ id: "clips", panel: "lib", order: 10, title: "Clips", component: ClipsSection, actions: ClipsActions });
   leftPanels.add({ id: "tags", order: 40, icon: "tag", label: "Tags", component: TagsPanel });
   statusItems.add({ id: "clips.next", order: 10, side: "left", component: NextFolderStatus });
+  statusItems.add({ id: "clips.arrivals", order: 12, side: "left", component: ArrivalsStatus });
   // The same two panels the reader fills for an article; whichever part registers last leaves them as they are.
   rightPanels.add({ id: "props", order: 10, icon: "props", label: "Properties", empty: "Open an article or a clip to see its properties here." });
   rightPanels.add({ id: "outline", order: 20, icon: "outline", label: "Outline and links", empty: "Open an article or a clip to see its outline and links here." });
