@@ -596,6 +596,48 @@ fn attachment(s: &AppState, vault: &VaultService, row: &ClipRow, cmd: &str, r: &
         json!({"target":target,"sizeBytes":bytes.len(),"url":picture_url(Some(&format!("vault:{folder}/{target}")))}),
     )
 }
+/// `![[picture.png]]` and `![[picture.png|200]]`, as Obsidian writes them.
+fn embedded(body: &str) -> impl Iterator<Item = (usize, &str)> {
+    body.match_indices("![[").filter_map(|(at, _)| {
+        let target = body[at + 3..].split_once("]]")?.0.split(['|', '#']).next()?.trim();
+        (!target.is_empty() && !target.contains(['\n', ':'])).then_some((at, target))
+    })
+}
+/// Obsidian finds such a picture beside the note, by its path from the top, or by its name alone
+/// wherever it is.
+fn embedded_picture(vault: &VaultService, folder: &str, target: &str) -> Option<(String, crate::library::Picture)> {
+    clipperfeed_core::vault::picture_name(target).then_some(())?;
+    for path in [resolve_link(folder, target), resolve_link("clips", target), resolve_link("", target)].into_iter().flatten() {
+        if let Some(pic) = vault_picture(vault, &path) {
+            return Some((path, pic));
+        }
+    }
+    if target.contains('/') {
+        return None;
+    }
+    let root = crate::services::vault_root(vault).ok()?;
+    let mut dirs = vec![root.join("clips")];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let Ok(kind) = entry.file_type() else { continue };
+            if kind.is_dir() {
+                dirs.push(entry.path());
+                continue;
+            }
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let name = name.strip_suffix(".age").unwrap_or(name);
+            if kind.is_file() && name.to_lowercase() == target.to_lowercase() {
+                let path = entry.path().with_file_name(name);
+                let path = path.strip_prefix(&root).ok()?.to_str()?.replace('\\', "/");
+                if let Some(pic) = vault_picture(vault, &path) {
+                    return Some((path, pic));
+                }
+            }
+        }
+    }
+    None
+}
 pub(super) fn attachments(vault: &VaultService, row: &ClipRow, body: &str) -> Vec<Value> {
     let folder = row.relative_path.rsplit_once('/').map_or("", |p| p.0);
     // A picture still on the web is shown through the app's guarded picture service, like the ones on cards,
@@ -611,6 +653,10 @@ pub(super) fn attachments(vault: &VaultService, row: &ClipRow, body: &str) -> Ve
         let path = resolve_link(folder, &percent_decoded(&target))?;
         let pic = vault_picture(vault, &path)?;
         Some((spot.start, json!({"target":target,"sizeBytes":pic.bytes.len(),"url":picture_url(Some(&format!("vault:{path}")))})))
+    }));
+    found.extend(embedded(body).filter_map(|(at, target)| {
+        let (path, pic) = embedded_picture(vault, folder, target)?;
+        Some((at, json!({"target":target,"sizeBytes":pic.bytes.len(),"url":picture_url(Some(&format!("vault:{path}")))})))
     }));
     found.sort_by_key(|(at, _)| *at);
     found.into_iter().map(|(_, picture)| picture).collect()

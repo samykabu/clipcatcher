@@ -148,7 +148,7 @@ test("unlock with the password, the recovery key or Hello; a wrong secret is ref
   assert.equal((await call("clip_get", { vaultId, id: outside.id })).sealed, undefined);
   assert.equal((await call("search_page", { vaultId, text: "tag:private" })).total, 7);
   const status = await call("folder_protection_status", { vaultId, path: PRIVATE });
-  assert.deepEqual(status, { state: "open", percent: null, job: null, lastResult: null, notProtected: 0, hello: false, waiting: false });
+  assert.deepEqual(status, { state: "open", percent: null, job: null, lastResult: null, notProtected: 0, hello: false, waiting: false, arrived: 0, recent: [] });
 
   // The recovery key opens it too, typed in small letters; and Hello once it is turned on.
   await call("folder_lock", { vaultId, path: PRIVATE });

@@ -53,5 +53,7 @@ export const folderRecoveryCancel = (input: In<"folder_recovery_cancel">) => cal
 export const folderHelloSet = (input: In<"folder_hello_set">) => call("folder_hello_set", input);
 /** Remove the protection as a job: the folder must be open and its secret is asked again. */
 export const folderUnprotectStart = (input: In<"folder_unprotect_start">) => call("folder_unprotect_start", input);
+/** Notes that wait to be encrypted, for example because another program has them open, are tried now. */
+export const folderArrivalsRetry = () => call("folder_arrivals_retry", {});
 /** Files of the folder's last run by outcome, with the reason. */
 export const folderJobFiles = (input: In<"folder_job_files">) => call("folder_job_files", input);

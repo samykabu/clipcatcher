@@ -1,6 +1,7 @@
 // The clip library: one collection seen through saved views. Cards, board, table and timeline over the
 // same question; filters, sorting and grouping; search inside the folder; selection with bulk actions.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrivalRows } from "./arrivals";
 import { UnlockCard, isLocked } from "./Protection";
 import { sessionEpoch } from "../../api/session";
 import { clips, views as viewsApi } from "../../api/index";
@@ -355,6 +356,7 @@ export function LibraryPage({ params }: PageProps<LibraryParams>) {
       {!readOnly && <Button size="sm" kind="danger" icon="trash" disabled={!sel.length} onClick={() => void bulkDelete()}>Delete</Button>}
       <span className="grow" />{sel.length < total && <Button size="sm" kind="quiet" onClick={() => void selectAll()}>Select all {total.toLocaleString("en")}</Button>}
       <Button size="sm" kind="quiet" onClick={clear}>{sel.length ? "Clear" : "Done"}</Button></div>}
+    {folder && <ArrivalRows path={folder} />}
     {body()}
     {peekId && <PeekNav index={paged ? at : rows().findIndex((el) => el.dataset.id === peekId)} total={paged ? list.total : rows().length} onStep={(by) => void step(by)} />}
     <StatusItem>{listCount(shown, total, "clips")}</StatusItem>

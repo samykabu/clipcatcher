@@ -1248,7 +1248,7 @@ impl VaultService {
             let modified = original.meta.modified().map_err(|e| Error::io(&existing.path, e))?;
             let modified: DateTime<Utc> = modified.into();
             Ok(Frontmatter {
-                title: existing.path.file_stem().unwrap_or_default().to_string_lossy().into_owned(),
+                title: note_name(&existing.path),
                 date: modified.to_rfc3339_opts(SecondsFormat::AutoSi, true),
                 ..Frontmatter::default()
             })
@@ -3817,6 +3817,15 @@ fn index_markdown_file(path: &Path, root: &Path) -> std::result::Result<(VaultIt
     ))
 }
 
+/// The title of a note that gives none: its file name, without the endings
+/// of Markdown and of encryption.
+pub fn note_name(path: &Path) -> String {
+    let sealed = path.extension().is_some_and(|end| end.eq_ignore_ascii_case("age"));
+    let stem = path.file_stem().unwrap_or_default();
+    let stem = if sealed { Path::new(stem).file_stem().unwrap_or(stem) } else { stem };
+    stem.to_string_lossy().into_owned()
+}
+
 /// Comparison key only. Keep the actual spelling for display and file access.
 pub fn path_key(path: &str) -> String {
     if !cfg!(windows) { return path.to_owned(); }
@@ -4333,6 +4342,10 @@ const PICTURE_TYPES: &[(&str,&str)] = &[
 ];
 pub fn picture_suffix(mime: &str) -> Option<&'static str> {
     PICTURE_TYPES.iter().find(|(kind,_)| *kind == mime).map(|(_,ext)| *ext)
+}
+/// A file name with the ending of a picture this app shows.
+pub fn picture_name(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, ext)| picture_extension(ext))
 }
 fn picture_extension(ext: &str) -> bool {
     PICTURE_TYPES.iter().any(|(_,suffix)| ext.eq_ignore_ascii_case(suffix))

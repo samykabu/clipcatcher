@@ -1,4 +1,5 @@
 // What the mock keeps in memory. Nothing here is part of the contract.
+import type { ArrivalLine } from "../../api/contract/clips";
 import type {
   ArticleId, CategoryId, ClipId, FeedId, FolderPath, Job, JobId, PluginId, Revision, UnixSeconds, VaultId,
 } from "../../api/contract/common";
@@ -122,6 +123,10 @@ export interface ProtectedRec {
   files: MigrationFile[];
   /** A clip was saved into it while it was locked. Filed at the next unlock. */
   waiting: boolean;
+  /** Notes of other programs that came while it was locked (engine/arrive.ts), and one that is still readable. */
+  arrived: number;
+  held: number;
+  recent: ArrivalLine[];
   /** The protection was removed. The record stays for the result list of that run. */
   gone: boolean;
 }
@@ -255,6 +260,10 @@ export interface UndoRec {
 }
 
 export interface World {
+  /** A note another program has open is free again (engine/arrive.ts). */
+  freed?: (() => void) | null;
+  /** The import from Obsidian (handlers/obsidian.ts). */
+  obsidian?: import("../handlers/obsidian").ObsidianMock;
   bus: Bus;
   clock: Clock;
   /** The live switches. */

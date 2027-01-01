@@ -1,6 +1,6 @@
 // Clips, folders, tags, saved views, canvases, properties and links between clips.
 import type {
-  CategoryId, ClipId, FolderPath, InVault, Job, Page, PageRequest, ReadStatus, Revision, Undo, UnixSeconds,
+  CategoryId, ClipId, FolderPath, InVault, Job, Page, PageRequest, ReadStatus, Revision, Undo, UnixSeconds, VaultId,
 } from "./common";
 import type { MigrationResult } from "./vaults";
 
@@ -89,6 +89,49 @@ export interface FolderProtectionStatus {
   hello: boolean;
   /** Clips saved while it was locked wait to be filed. Never a number or a title. */
   waiting: boolean;
+  /** Notes that other programs put into the folder while it was locked. They are encrypted and come in at the unlock. */
+  arrived: number;
+  /** What was encrypted by itself lately, newest first, at most 20. Empty while the folder is locked. */
+  recent: ArrivalLine[];
+}
+/** One line of a folder's past. `name` only for "kept_both": the note's path in the folder, under its new name. */
+export interface ArrivalLine {
+  at: UnixSeconds;
+  kind: "encrypted" | "kept_both";
+  count: number;
+  /** The folder was locked. */
+  locked: boolean;
+  name: string | null;
+}
+/** Why a note is still readable: open in another program, not on this computer, too big for a locked folder, … */
+export type ArrivalReason = "in_use" | "online_only" | "needs_unlock" | "too_long" | "unreadable" | "changed_during";
+/** One note, by its path in the protected folder. */
+export interface ArrivalItem {
+  path: string;
+  state: "done" | "working" | "next" | "held";
+  reason: ArrivalReason | null;
+  /** The name was taken, so both notes were kept: what this one is called now. */
+  keptAs: string | null;
+}
+/**
+ * Notes that another program put into a protected folder are being encrypted.
+ * - "working": `done` of `total`.
+ * - "done": all of them.
+ * - "held": `held` of them wait for something; the app keeps trying.
+ * - "idle": nothing is left to say, for example because a waiting note was deleted.
+ */
+export interface FolderArrivals {
+  vaultId: VaultId;
+  /** The protected folder. */
+  path: FolderPath;
+  folderId: string;
+  locked: boolean;
+  phase: "working" | "done" | "held" | "idle";
+  done: number;
+  total: number;
+  held: number;
+  /** At most 200, and none while the folder is locked. */
+  items: ArrivalItem[];
 }
 
 

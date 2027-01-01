@@ -8,6 +8,7 @@ import type { ClipCard, Folder } from "../../api/index";
 import { curLoc, shell, useLayout } from "../../shell/index";
 import { IconButton, LoadingRows, Tree, openMenu } from "../../ui/index";
 import type { IconName, MenuItem, TreeNode } from "../../ui/index";
+import { arrivalMark, useArrivals } from "./arrivals";
 import { PAGES, failed, newClipView, moveClips, moveFolder, newCanvas, newFolder, newNote, openClip, openLibrary, removeClips, removeFolder, renameFolder, setDefaultFolder } from "./actions";
 import { pluginItems, useContributions } from "./plugins";
 import { useLoad, useTree, useVault, useVaultSettings, useVersion } from "./vault";
@@ -35,7 +36,7 @@ export function ClipsSection() {
   const at = useLayout((l) => { const now = curLoc(l); return now.view === PAGES.library || now.view === PAGES.clip || now.view === PAGES.note ? now : null; });
   const [renaming, setRenaming] = useState<string | null>(null);
   const [files, setFiles] = useState<Record<string, { version: number; cards: ClipCard[]; total: number }>>({});
-  const data = tree.data;
+  const data = tree.data, arriving = useArrivals();
   const isOpen = (path: string) => open[openKey(path)] ?? false;
   const openPaths = (data?.folders ?? []).filter((folder) => isOpen(folder.path) && folder.direct > 0).map((folder) => folder.path).join("\n");
 
@@ -64,10 +65,10 @@ export function ClipsSection() {
       const rows = (mine?.cards ?? []).map((card): TreeNode => ({ id: "clip:" + card.id, label: card.title || "Untitled", icon: card.sealed ? "lock" : card.own ? "note" : "file", className: "filerow" + (card.read ? "" : " unread"), drag: "clip:" + card.id }));
       return { id: folder.path, label: folder.name, icon: closed ? "lock" : folder.protection ? "unlock" : "folder", count: closed ? "Locked" : folder.protection ? folder.clips + (folder.protection === "converting" ? ", working" : ", open") : folder.clips, pad: true, lazy: folder.direct > 0 || below.length > 0, children: below.length || rows.length ? [...below, ...rows] : undefined,
         showAll: mine && mine.total > mine.cards.length ? mine.total : undefined, accepts: readOnly ? [] : ["clip", "folder"], drag: readOnly ? undefined : "folder:" + folder.path, canRename: !readOnly,
-        extra: folder.path === data.defaultFolder ? <span className="def" data-tip="The next clip goes here">next clip</span> : undefined };
+        extra: folder.path === data.defaultFolder ? <span className="def" data-tip="The next clip goes here">next clip</span> : undefined, ...arrivalMark(arriving.get(folder.path)) };
     });
     return build("");
-  }, [data, files, readOnly]);
+  }, [data, files, readOnly, arriving]);
 
   if (locked) return <div className="empty-s">Locked. Unlock the vault to see its folders.</div>;
   if (!vaultId) return <div className="empty-s">No vault is open.</div>;

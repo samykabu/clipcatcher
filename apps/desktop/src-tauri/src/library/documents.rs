@@ -182,9 +182,17 @@ pub(super) fn targets(markdown: &str, folder: &str) -> BTreeSet<String> {
     }
     links
 }
+/// What `[[…]]` may call a clip beside its title, as in Obsidian: the name of its file, or its path
+/// below the clips.
+fn file_names(row: &ClipRow) -> [&str; 2] {
+    let path = row.relative_path.strip_suffix(".age").unwrap_or(&row.relative_path);
+    let path = path.strip_suffix(".md").unwrap_or(path);
+    [path.rsplit('/').next().unwrap_or(path), path.strip_prefix("clips/").unwrap_or(path)]
+}
 fn points_to(source: &ClipRow, target: &ClipRow) -> bool {
     let relative = target.relative_path.strip_suffix(".age").unwrap_or(&target.relative_path);
     source.links.contains(&format!("wiki:{}", target.title))
+        || file_names(target).iter().any(|name| source.links.contains(&format!("wiki:{name}")))
         || source.links.contains(relative)
         || source.links.contains(&target.id)
         || relative
@@ -772,6 +780,13 @@ fn page_inner(rows:&Rows,read:&BTreeSet<String>,cmd:&str,r:&Value,indexed:bool)-
 fn reference(row: &ClipRow) -> Value {
     json!({"id":row.id,"title":row.title,"folder":row.folder.as_deref().unwrap_or_default(),"relativePath":row.relative_path})
 }
+/// A name with the ending of a picture or another file that Obsidian shows in a note.
+fn shown_file(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, end)| {
+        ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "pdf", "mp3", "m4a", "wav", "ogg", "flac", "mp4", "webm", "mov", "mkv", "canvas"]
+            .iter().any(|known| end.eq_ignore_ascii_case(known))
+    })
+}
 fn links(rows: &Rows, here: &ClipRow) -> Value {
     let mut to = Vec::new();
     let mut from = Vec::new();
@@ -779,9 +794,12 @@ fn links(rows: &Rows, here: &ClipRow) -> Value {
         .links
         .iter()
         .filter_map(|v| v.strip_prefix("wiki:"))
+        // `![[picture.png]]` shows a file and names no clip.
+        .filter(|name| !shown_file(name))
         .collect();
     for row in rows.iter() {
         unresolved.remove(row.title.as_str());
+        file_names(row).iter().for_each(|name| { unresolved.remove(name); });
         if row.id == here.id {
             continue;
         }
@@ -842,6 +860,7 @@ fn clip_command(s: &AppState, cmd: &str, r: &Value, marked: &mut bool, metadata:
                 })
             } else {
                 rows.iter().find(|row| row.title == title)
+                    .or_else(|| rows.iter().find(|row| file_names(row)[0].to_lowercase() == title.to_lowercase()))
             };
             return Ok(hit.map_or(Value::Null, |row| reference(row)));
         }
@@ -1098,6 +1117,32 @@ mod tests {
         assert!(!layout.to_string().contains("secret"));
         assert_eq!(layout["panes"][0]["active"], "b");
         assert_eq!(layout["panes"][0]["tabs"][0]["pos"], 0);
+    }
+
+    #[test]
+    fn links_and_pictures_as_obsidian_writes_them_are_found() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = crate::build_state(dir.path().join("vault.db"), Some(dir.path().join("config.json"))).unwrap();
+        let root = dir.path().join("notes");
+        state.vault.lock().unwrap().choose_vault(&root, None).unwrap();
+        let note = |n: u8, title: &str, body: &str| format!("---\nid: 3b241101-e2bb-4255-8caf-4136c566a96{n}\ntitle: {title}\n---\n{body}");
+        let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0";
+        for (path, data) in [
+            ("clips/Work/Start.md", note(1, "Start", "[[Plan B]] [[Home/List]] [[Nowhere]] ![[Shot.png|200]] ![[Files/deep.png]] ![[doc.pdf]]").into_bytes()),
+            ("clips/Plans/Plan B.md", note(2, "Another title", "x").into_bytes()),
+            ("clips/Home/List.md", note(3, "Shopping", "x").into_bytes()),
+            ("clips/Attachments/shot.png", png.to_vec()), ("clips/Files/deep.png", png.to_vec()),
+        ] {
+            std::fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
+            std::fs::write(root.join(path), data).unwrap();
+        }
+        let start = clip(&state, "clip_get", &json!({"id":"3b241101-e2bb-4255-8caf-4136c566a961"})).unwrap();
+        let from: Vec<_> = start["links"]["from"].as_array().unwrap().iter().map(|link| link["title"].as_str().unwrap()).collect();
+        assert_eq!((from.len(), from.contains(&"Shopping"), from.contains(&"Another title")), (2, true, true), "{start}");
+        assert_eq!(start["links"]["unresolved"], json!(["Nowhere"]));
+        let shown: Vec<_> = start["attachments"].as_array().unwrap().iter().map(|item| item["target"].as_str().unwrap()).collect();
+        assert_eq!(shown, ["Shot.png", "Files/deep.png"]);
+        assert_eq!(clip(&state, "clip_by_title", &json!({"title":"plan b"})).unwrap()["id"], "3b241101-e2bb-4255-8caf-4136c566a962");
     }
 
     #[test]

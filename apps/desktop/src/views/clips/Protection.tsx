@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { clips, encryption, folders, type Folder, type Job, type Unlock } from "../../api/index";
+import { clips, encryption, folders, type Folder, type FolderProtectionStatus, type Job, type Unlock } from "../../api/index";
 import { acceptSession, announceLock, sealedRoot } from "../../api/session";
-import { Button, Checkbox, Dialog, Icon, showDialog, toast, type MenuItem } from "../../ui/index";
+import { Button, Checkbox, Chip, Dialog, Icon, Switch, VaultSymbol, showDialog, toast, type MenuItem } from "../../ui/index";
 import { problem, toggle, useAction, useEvent, useLoad } from "../settings/shared";
 import { Password, Recovery } from "../vaults/Secrets";
 import { FileProgress, Result } from "../vaults/Migration";
-import { leaf } from "./words";
+import { GateArrivals, retry, useArrivals } from "./arrivals";
+import { heldWhy, noteName } from "./arrivalWords";
+import { useAppSettings } from "./vault";
+import { count, leaf, nowSeconds, whenSaid } from "./words";
 
 type Target = { vaultId: string; path: string };
 type Action = "Protect" | "Change password" | "New recovery key" | "Windows Hello" | "Remove protection" | "Protection status";
@@ -26,6 +29,9 @@ export function protectionItems(target: Target, folder: Folder | undefined, read
   return [{ label: "Lock", icon: "lock", run: () => void lockFolder(target) }, item("Protection status"),
     ...(!readOnly && folder.protection === "open" ? [item("Change password"), item("New recovery key"), item("Windows Hello"), item("Remove protection")] : [])];
 }
+
+/** The protection status of a folder that is open. */
+export const showProtection = (target: Target) => showDialog(close => <Protection target={target} action="Protection status" close={close}/>);
 
 export function unlockFirst(target: Target, retry: () => void) {
   showDialog(close => <Dialog title="Unlock folder" onClose={close} width={430}>
@@ -48,6 +54,7 @@ export function UnlockCard({ vaultId, path, done }: Target & { done?: () => void
     <h2>{leaf(path)} is locked</h2>
     {!info ? status.pending : info.state === "damaged" ? <p role="alert">The key files are missing or damaged. Restore them from a backup.</p> : <>
       <p className="muted">New clips can still be saved here after the first unlock on this computer. They wait encrypted.</p>
+      <GateArrivals path={path} waiting={info.arrived}/>
       {info.waiting && <p role="status">Clips are waiting in {path}. Unlock it to file them.</p>}
       {info.job && <p>Unlock to continue. {info.notProtected} files are still readable.</p>}
       {info.hello && !manual ? <>
@@ -155,6 +162,7 @@ function Progress({ target, initial, close }: { target: Target; initial?: Job; c
   const status = useLoad(() => folders.folderProtectionStatus(target));
   const [job, set] = useState(initial);
   const { busy, run } = useAction();
+  const [settings, change] = useAppSettings();
   const current = job ?? status.value?.job;
   useEvent("job-changed", ({ job }) => {
     if (job.id !== current?.id) return;
@@ -164,6 +172,7 @@ function Progress({ target, initial, close }: { target: Target; initial?: Job; c
       status.reload();
     } else set(job);
   });
+  useEvent("folder-arrivals", e => { if (e.vaultId === target.vaultId && e.path === target.path && e.phase !== "working") status.reload(); });
   const info = status.value;
   if (current?.phase === "failed" || current?.phase === "cancelled") return <p role="alert">{current.error?.message ?? "Conversion stopped. Check the folder before relying on its protection."}</p>;
   if (current?.phase === "done" && current.kind === "folder_unprotect") return <>
@@ -182,9 +191,25 @@ function Progress({ target, initial, close }: { target: Target; initial?: Job; c
   }
   if (!info) return status.pending;
   return <>
-    <p role="status">{info.notProtected} files are not protected.</p>
-    {info.lastResult && <Result {...target} result={info.lastResult} done={close} headingRef={focusStep}/>}
+    <State target={target} info={info}/>
+    {info.recent.length > 0 && <><h3>Recent</h3><div className="arr-past" role="list">{info.recent.slice(0, 8).map((line, index) => <div key={index} role="listitem">
+      <div className="grow">{line.kind === "kept_both" ? <><bdi>{line.name}</bdi>, name was taken</> : <>{count(line.count, "note")} added{line.locked && " while locked"}</>}<small>{whenSaid(line.at, nowSeconds())}</small></div>
+      <Chip on>{line.kind === "kept_both" ? "Kept both" : "Encrypted"}</Chip></div>)}</div></>}
+    <Switch label="Show a notification when notes are encrypted" hint="Problems are always shown." on={settings.arrivalNotices} onChange={arrivalNotices => change({ arrivalNotices })}/>
+    {info.lastResult && (initial || info.notProtected > 0) ? <Result {...target} result={info.lastResult} done={close} headingRef={focusStep}/>
+      : <div className="row arr-end"><Button kind="primary" onClick={close}>Done</Button></div>}
   </>;
+}
+
+/** The first line: everything is encrypted, or what is not and why. */
+function State({ target, info }: { target: Target; info: FolderProtectionStatus }) {
+  const event = useArrivals().get(target.path), waits = event?.items.filter(item => item.state === "held") ?? [], name = leaf(target.path);
+  const fine = info.notProtected === 0;
+  return <><div className="arr-state" role="status"><VaultSymbol tile kind={fine ? "open" : "partial"}/><div>
+    <b>{fine ? <>Everything in <bdi>{name}</bdi> is encrypted</> : <>{count(info.notProtected, "file")} in <bdi>{name}</bdi> {info.notProtected === 1 ? "is" : "are"} still readable</>}</b>
+    <div className="muted">New notes are encrypted automatically.</div></div></div>
+    {waits.length > 0 && <div className="arr-past" role="list" aria-label="Waiting">{waits.slice(0, 8).map(item => <div key={item.path} role="listitem"><div className="grow"><bdi>{noteName(item.path)}</bdi><small>{heldWhy(item.reason)}</small></div></div>)}
+      <Button size="sm" onClick={retry}>Try now</Button></div>}</>;
 }
 
 // After removal there is no protection status. The result pages remain available.

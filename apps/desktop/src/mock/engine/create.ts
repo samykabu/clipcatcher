@@ -54,7 +54,7 @@ export function fillWorld(w: World, sw: Switches): void {
   w.openVaultId = sw.firstRun ? null : PERSONAL_ID;
   w.app = {
     theme: "system", pictures: true, openAtStartup: false, propertiesDefault: "left", editorStartsIn: "visual",
-    slashMenu: true, contentProtection: false, catalogDailyCheck: true, setupDone: !sw.firstRun, updateCheck: true,
+    slashMenu: true, contentProtection: false, catalogDailyCheck: true, setupDone: !sw.firstRun, updateCheck: true, arrivalNotices: true,
   };
   // With `update` the check shortly after the start has already found the newer version.
   w.update = { state: freshUpdate(sw.update), timer: null, stepMs: 400, busy: [] };

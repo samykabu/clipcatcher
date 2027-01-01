@@ -8,6 +8,7 @@ import { Shell, shell, startShell } from "./shell/index";
 import { toast } from "./ui/index";
 import { addClipsToCanvas } from "./views/canvas/index";
 import { newCanvas } from "./views/clips/actions";
+import { Arrivals } from "./views/clips/arrivals";
 import { registerLibrary } from "./views/clips/index";
 import { touch, useCanvases, useVault } from "./views/clips/vault";
 import { setCanvasPath } from "./views/feeds/actions";
@@ -60,5 +61,5 @@ function Joins() {
 }
 
 export default function App() {
-  return <VaultWindow><Shell home={HOME} /><Joins /></VaultWindow>;
+  return <VaultWindow><Shell home={HOME} /><Joins /><Arrivals /></VaultWindow>;
 }

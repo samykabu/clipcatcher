@@ -8,7 +8,7 @@ import type {
 } from "./common";
 import type {
   EncryptCheck, EncryptStart, EncryptionStatus, FolderScan, LockSettings, MigrationFile, MigrationFilesRequest, MigrationOutcome,
-  PassphraseCheck, PlanPage, PlanRequest, Session, SwitchWhenBusy, Unlock, VaultAdd, VaultCreate, VaultCreated,
+  ObsidianImport, ObsidianScan, ObsidianVault, PassphraseCheck, PlanPage, PlanRequest, Session, SwitchWhenBusy, Unlock, VaultAdd, VaultCreate, VaultCreated,
   VaultSummary, WaitingClip, WaitingClipDetail,
 } from "./vaults";
 import type {
@@ -63,6 +63,18 @@ export interface CommandMap {
   vault_scan: Cmd<{ path: string }, FolderScan>;
   vault_create: Cmd<VaultCreate, VaultCreated>;
   vault_add: Cmd<VaultAdd, VaultSummary>;
+  /** The vaults in Obsidian's own list. Numbers are null when counting took too long. */
+  obsidian_vaults: Cmd<None, ObsidianVault[]>;
+  obsidian_scan: Cmd<{ path: string; /** The folder the new vault is made in, for its free space. */ saveIn?: string }, ObsidianScan>;
+  obsidian_import_state: Cmd<None, ObsidianImport | null>;
+  /** The vault is a new, empty one, made with `vault_create`; an encrypted one needs its passphrase. */
+  obsidian_import_start: Cmd<V<{ path: string; passphrase?: string }>, ObsidianImport | null>;
+  obsidian_import_pause: Cmd<None, ObsidianImport | null>;
+  obsidian_import_resume: Cmd<{ passphrase?: string }, ObsidianImport | null>;
+  obsidian_import_stop: Cmd<None, ObsidianImport | null>;
+  obsidian_import_retry: Cmd<{ passphrase?: string }, ObsidianImport | null>;
+  obsidian_import_dismiss: Cmd<None, ObsidianImport | null>;
+  obsidian_import_report: Cmd<{ path: string }, null>;
   vault_rename: Cmd<V<{ name: string }>, VaultSummary>;
   vault_remove: Cmd<V<{ deleteAppData?: boolean }>, { undo: Undo | null }>;
   vault_remove_undo: Cmd<{ token: string }, VaultSummary>;
@@ -132,6 +144,7 @@ export interface CommandMap {
   folder_recovery_cancel: Cmd<V<{ path: FolderPath }>, null>;
   folder_hello_set: Cmd<V<{ path: FolderPath; enabled: boolean; current?: Unlock }>, FolderProtectionStatus>;
   folder_unprotect_start: Cmd<V<{ path: FolderPath; current: Unlock }>, Job>;
+  folder_arrivals_retry: Cmd<None, null>;
   folder_job_files: Cmd<V<PageRequest & { path: FolderPath; group: MigrationOutcome }>, Page<MigrationFile>>;
 
   // --- clips ---
@@ -340,6 +353,16 @@ export const COMMANDS: Record<CommandName, CommandMeta> = {
   vault_scan: m("vaults", "app", "vaults", "", "vault_unavailable", "Look at a folder before adding it: files found, already a vault, synced"),
   vault_create: m("vaults", "app", "vaults", "vault_choose", "already_exists, weak_passphrase, name_too_long", "Make a new vault, encrypted when a passphrase is given"),
   vault_add: m("vaults", "app", "vaults", "vault_choose", "already_exists, vault_unavailable", "List an existing folder as a vault. Never converts or encrypts anything"),
+  obsidian_vaults: m("vaults", "app", "vaults", "", "", "The vaults Obsidian knows on this computer, with their number of notes"),
+  obsidian_scan: m("vaults", "app", "vaults", "", "vault_unavailable", "What an import from Obsidian would bring over, before anything is written"),
+  obsidian_import_state: m("vaults", "app", "vaults", "", "", "The import that runs, waits or has just finished; null when there is none"),
+  obsidian_import_start: m("vaults", "named", "vaults", "", "not_found, vault_busy, vault_unavailable, wrong_secret", "Copy a vault of Obsidian into a new, empty vault. Answers at once; progress follows as `obsidian-import`"),
+  obsidian_import_pause: m("vaults", "app", "vaults", "", "", "Pause between two files"),
+  obsidian_import_resume: m("vaults", "app", "vaults", "", "not_found, wrong_secret", "Go on, also after a restart of the app. An encrypted vault then needs its passphrase"),
+  obsidian_import_stop: m("vaults", "app", "vaults", "", "", "Stop, and remove the unfinished copy. Obsidian's vault is never touched"),
+  obsidian_import_retry: m("vaults", "app", "vaults", "", "not_found, wrong_secret", "Try the files again that were not copied"),
+  obsidian_import_dismiss: m("vaults", "app", "vaults", "", "", "The result was read: forget it"),
+  obsidian_import_report: m("vaults", "app", "vaults", "", "not_found", "Save the result as a text file, outside encrypted vaults"),
   vault_rename: m("vaults", "named", "vaults", "", "not_found, already_exists", "New name in the list; the folder on disk keeps its name"),
   vault_remove: m("vaults", "named", "vaults", "", "not_found, conflict", "Take a vault off the list. Files stay; refused for the open vault"),
   vault_remove_undo: m("vaults", "app", "vaults", "", "not_found", "Put a removed vault back on the list"),
@@ -402,6 +425,7 @@ export const COMMANDS: Record<CommandName, CommandMeta> = {
   folder_recovery_cancel: m("folders", "vault", "encrypt", "", "not_found", "Keep the folder's old recovery key"),
   folder_hello_set: m("folders", "vault", "migrate", "", "not_found, wrong_secret, unsupported, cancelled, folder_locked, folder_damaged", "Turn Windows Hello on or off for this folder on this computer"),
   folder_unprotect_start: m("folders", "vault", "migrate", "", "not_found, wrong_secret, vault_busy, folder_locked, folder_damaged, vault_read_only", "Remove the protection as a job: the folder must be open and its secret is asked again"),
+  folder_arrivals_retry: m("folders", "app", "encrypt", "", "", "Try the notes that wait to be encrypted again now"),
   folder_job_files: m("folders", "vault", "migrate", "", "not_found, stale_cursor, folder_locked", "Files of the folder's last run by outcome, with the reason"),
 
   clips_page: m("clips", "vault", "vaults", "clips_query, clips_cards, clips_list", "stale_cursor", "One page of clips, filtered, searched and sorted, with counts"),

@@ -14,6 +14,7 @@
 //   update     A newer version of the app is on offer.
 //   whatsNew   This is the first start after an update: "What's new" shows.
 import type { EventMap, EventName } from "../api/contract/events";
+import { arrive, type ArriveOptions } from "./engine/arrive.ts";
 import { createBus } from "./engine/bus.ts";
 import type { Clock } from "./engine/clock.ts";
 import { realClock } from "./engine/clock.ts";
@@ -37,6 +38,7 @@ import { search } from "./handlers/search.ts";
 import { store } from "./handlers/store.ts";
 import { update } from "./handlers/update.ts";
 import { vaults } from "./handlers/vaults.ts";
+import { obsidianImport } from "./handlers/obsidian.ts";
 import { MOCK_MARKER } from "./marker.ts";
 
 export { manualClock, realClock, MOCK_EPOCH_MS } from "./engine/clock.ts";
@@ -46,7 +48,7 @@ export type { Clock, SwitchChange, Switches };
 
 /** One handler for every command of the contract. A command without one does not compile. */
 export const HANDLERS: Handlers = {
-  ...app, ...vaults, ...encryption, ...folders, ...protectedFolders, ...clips, ...library, ...feeds, ...search, ...plugins, ...store, ...update,
+  ...app, ...vaults, ...obsidianImport, ...encryption, ...folders, ...protectedFolders, ...clips, ...library, ...feeds, ...search, ...plugins, ...store, ...update,
 };
 
 export interface MockOptions {
@@ -79,6 +81,8 @@ export interface MockControl {
   payLock(silent?: boolean): void;
   /** Quit from the tray. True when the app has quit; false when unwritten changes keep it open. */
   quitFromTray(): Promise<boolean>;
+  /** Another program puts notes into a protected folder. `busy`: one it still has open, until "Try now". */
+  arrive(path: string, names: string[], options?: ArriveOptions): void;
   /** The mock's memory, for tests. */
   world: World;
 }
@@ -173,6 +177,7 @@ export function installMock(target: Target = (globalThis as unknown as { window?
     oweLock: async () => { const v = findVault(w, w.openVaultId); if (v) await oweLock(w, v); },
     payLock: (silent) => { const v = findVault(w, w.openVaultId); if (v) payLock(w, v, silent); },
     quitFromTray: () => quit(w, undefined),
+    arrive: (path, names, options) => arrive(w, path, names, options),
     world: w,
   };
   target.__CF_MOCK__ = control;

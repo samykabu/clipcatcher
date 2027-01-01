@@ -21,6 +21,7 @@ pub mod home;
 pub mod home_store;
 pub mod home_wire;
 pub mod library;
+pub mod obsidian;
 pub mod opml;
 pub mod paths;
 pub mod pictures;

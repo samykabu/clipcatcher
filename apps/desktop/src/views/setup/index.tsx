@@ -3,6 +3,7 @@ import { app, clips, feeds, lock, vaults, type Features, type FolderScan, type V
 import { Button, Field, Icon, Labeled, Mark, toast } from "../../ui/index";
 import { Browser } from "../settings/Browser";
 import { useAction } from "../settings/shared";
+import { ObsidianButton } from "../obsidian";
 import { Password, Recovery } from "../vaults/Secrets";
 
 const steps = ["Choose your vault", "Set a passphrase", "Save the recovery key", "Connect your browser", "Follow a site", "Make your first clip"];
@@ -57,7 +58,7 @@ export function Setup({ features, first, finish, existing = false, cancel, prote
     <Labeled label="Name of the vault"><input className="input" dir="auto" maxLength={60} value={name} onChange={e => rename(e.target.value)}/></Labeled>
     <div className="pref-actions"><code className="grow">{path || "No folder chosen yet"}</code>
       {!existing && features.encryption && <Button disabled={busy} kind="primary" onClick={() => folder(false)}>Create a new folder</Button>}
-      <Button disabled={busy} onClick={() => folder(true)}>Choose a folder I have</Button></div>
+      <Button disabled={busy} onClick={() => folder(true)}>Choose a folder I have</Button>{first && <ObsidianButton/>}</div>
     {scan ? <><p>Found {scan.markdownFiles} Markdown files. {scan.encryption === "none" ? "This folder and new clips stay plain until you encrypt it separately in Settings." : "Existing encryption stays in place."}
       {!scan.writable && " This folder is read-only."}{scan.synced && " This folder is synced."}</p>
       {known && <p>Already listed as <bdi>{known.name}</bdi> at <bdi>{known.path}</bdi>.</p>}

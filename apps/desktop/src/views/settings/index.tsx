@@ -5,6 +5,7 @@ import { app, isCommandError, listen, lock, vaults, type Session, type VaultSumm
 import { flushLayout, flushPending, markDiscard, registerCommand, unmarkDiscard, ribbonActions, setShellStore, setTheme, setThemeKeeper, setVaultSlot, Shell, shell, statusItems, type VaultInfo } from "../../shell/index";
 import { Button, confirm, Dialog, endDrag, ErrorState, Icon, Layer, resetOverlays, Spinner, toast, vaultLook, type MenuItem } from "../../ui/index";
 import { Setup } from "../setup";
+import { ObsidianHost } from "../obsidian";
 import { Locked, Locking, state, Vaults, Waiting } from "../vaults";
 import { forgetOldLayouts, vaultLayoutStore } from "../vaults/layoutStore";
 import { StatusEntry, VaultStatus } from "../vaults/Status";
@@ -364,15 +365,17 @@ export function VaultWindow({ children }: { children?: ReactNode }) {
   if (!info || !features) return data.pending;
   if (!session) return <Spinner/>;
   const actions = { features, listed, open };
+  /** The end of first run: this vault opens, and it is not asked again. */
+  const begin = async (v: VaultSummary) => {
+    const now = await vaults.sessionGet();
+    const next = now.state === "open" && now.vault?.id === v.id ? now : await vaults.vaultOpen({ vaultId: v.id });
+    await app.appSettingsSet({ change: { setupDone: true } });
+    acceptSession(next);
+    setup(false);
+  };
   return <>
     {workspace ? <div key={workspace.id + ":" + session.generation} className="pref-host">{children ?? <Shell/>}</div> : <Layer/>}
-    {first ? <Setup first listed={listed} features={features} hold={on => { holding.current = on; }} finish={async v => {
-      const now = await vaults.sessionGet();
-      const next = now.state === "open" && now.vault?.id === v.id ? now : await vaults.vaultOpen({ vaultId: v.id });
-      await app.appSettingsSet({ change: { setupDone: true } });
-      acceptSession(next);
-      setup(false);
-    }}/> : session.state === "locked" && vault ? <Locked startup={session.generation === startup.current} offer={offer} key={session.generation} vault={vault} manage={manage} features={features}/>
+    {first ? <Setup first listed={listed} features={features} hold={on => { holding.current = on; }} finish={begin}/> : session.state === "locked" && vault ? <Locked startup={session.generation === startup.current} offer={offer} key={session.generation} vault={vault} manage={manage} features={features}/>
       : isLocking(session) ? <Locking vault={vault} message={session.problem?.message}/>
       : session.state === "unavailable" || session.state === "none" ? <main className="pref-mat"><ErrorState title="Choose a vault"
         message={session.problem?.message} actions={<Button onClick={manage}>Manage vaults</Button>}/></main>
@@ -390,6 +393,11 @@ export function VaultWindow({ children }: { children?: ReactNode }) {
         <Button onClick={() => again("ask")}>Try again</Button>
         <Button kind="danger" onClick={() => again("close")}>Close anyway</Button></div>
     </Dialog>}
+    {features.vaults && <ObsidianHost features={features} listed={listed} open={async v => {
+      if (first) return begin(v);
+      close();
+      await open(v);
+    }}/>}
     <UpdateHost corner={!workspace && !first}/>
     {workspace && !panel && !stuck && !busy && info.setupDone && news?.length ? <WhatsNew releases={news} close={() => { tell(undefined); void app.whatsNewSeen().catch(problem); }}/> : null}
     {busy && <Dialog title="Work is still running" onClose={() => ask(undefined)} width={540}>

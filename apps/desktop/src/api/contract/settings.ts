@@ -43,6 +43,8 @@ export interface AppSettings {
   setupDone: boolean;
   /** Ask GitHub shortly after the start and about once a day whether a newer version is published. On unless the person turned it off. */
   updateCheck: boolean;
+  /** Say when notes put into a protected folder were encrypted. Problems are always said. */
+  arrivalNotices: boolean;
 }
 
 /**

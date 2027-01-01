@@ -997,7 +997,7 @@ run("switching Personal → Company changes tabs, sidebars and status; nothing o
   // Manage vaults, from the same menu.
   await vaultMenu(page, "Manage vaults");
   await dialog(page, "Manage vaults").waitFor();
-  assert.match(clean(await dialog(page, "Manage vaults").innerText()), /Personal .*Encrypted.*Company Open now Not encrypted .*Archive Encrypted, locked .*Open folder as vault New vault Done/);
+  assert.match(clean(await dialog(page, "Manage vaults").innerText()), /Personal .*Encrypted.*Company Open now Not encrypted .*Archive Encrypted, locked .*Open folder as vault New vault Import from Obsidian Done/);
   await shot(page, "d-vaults");
   await button(page, "Done").click();
   // Encrypting a plain vault is its own step, from its settings.

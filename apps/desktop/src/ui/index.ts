@@ -4,7 +4,7 @@ export { Icon, Mark } from "./Icon";
 export type { IconName } from "./Icon";
 export { ICONS } from "./icons";
 export { Button, Card, Checkbox, Chip, Field, IconButton, Keys, Labeled, Pic, Segmented, Switch, Tag, cx } from "./controls";
-export { Dialog, Layer, ask, closeMenu, confirm, dismissToast, openMenu, resetOverlays, showDialog, say, toast } from "./overlays";
+export { Dialog, Layer, ask, closeMenu, confirm, dismissToast, openMenu, resetOverlays, showDialog, say, toast, toastShown } from "./overlays";
 export type { MenuItem, ToastOptions } from "./overlays";
 export { Banner, Boundary, EmptyState, ErrorState, LoadingCards, LoadingRows, Spinner } from "./states";
 export { InfiniteList, forgetPlaces, listCount, plural, usePaging } from "./InfiniteList";

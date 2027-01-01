@@ -179,7 +179,7 @@ export function buildPersonal(now: number): VaultData {
   d.clips = clips(now);
   d.protected = [{
     path: PRIVATE_FOLDER, folderId: uuid(`${V}/folder/${PRIVATE_FOLDER}`), locked: true, damaged: false, password: PRIVATE_PASSWORD,
-    recoveryKey: PRIVATE_RECOVERY, pendingRecoveryKey: null, hello: false, jobId: null, lastResult: null, files: [], waiting: true, gone: false,
+    recoveryKey: PRIVATE_RECOVERY, pendingRecoveryKey: null, hello: false, jobId: null, lastResult: null, files: [], waiting: true, arrived: 0, held: 0, recent: [], gone: false,
     hidden: {
       at: PRIVATE_FOLDER, folders: ["Private/Taxes"],
       clips: PRIVATE_TITLES.map(([folder, title], i) => makeClip({

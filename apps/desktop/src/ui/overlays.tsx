@@ -15,7 +15,8 @@ export type MenuItem = "-" | false | null | undefined | { head: string } | {
 };
 type At = Element | { x: number; y: number };
 interface MenuState { at: At; items: Exclude<MenuItem, false | null | undefined>[]; right?: boolean; side?: boolean; back: Element | null; label?: string }
-export interface ToastOptions { undo?: () => void; action?: [string, () => void]; ms?: number; bad?: boolean }
+export interface ToastOptions { undo?: () => void; action?: [string, () => void]; ms?: number; bad?: boolean;
+  /** Stays until dismissToast(), and draws its own frame (`.toast`) and close button. */ sticky?: boolean }
 interface ToastState extends ToastOptions { id: number; message: ReactNode }
 interface AskState {
   id: number; title: string; body?: ReactNode; action: string; danger?: boolean; icon?: IconName;
@@ -49,10 +50,13 @@ export const say = (text: string) => set({ said: text });
 /** A short message at the bottom right. `undo` adds an Undo button; at most three show at once. */
 export function toast(message: ReactNode, options: ToastOptions = {}) {
   const id = ++nextId;
-  set({ toasts: [...state.toasts, { id, message, ...options }].slice(-3) });
-  timers.set(id, setTimeout(() => dismissToast(id), options.ms ?? (options.undo || options.action ? 10_000 : options.bad ? 8_000 : 5_000)));
+  // What stays is not pushed out by three short messages.
+  const short = [...state.toasts.filter((item) => !item.sticky), ...(options.sticky ? [] : [{ id, message, ...options }])].slice(-3);
+  set({ toasts: [...state.toasts, { id, message, ...options }].filter((item) => item.sticky || short.some((kept) => kept.id === item.id)) });
+  if (!options.sticky) timers.set(id, setTimeout(() => dismissToast(id), options.ms ?? (options.undo || options.action ? 10_000 : options.bad ? 8_000 : 5_000)));
   return id;
 }
+export const toastShown = (id: number) => state.toasts.some((item) => item.id === id);
 export function dismissToast(id: number) {
   clearTimeout(timers.get(id));
   timers.delete(id);
@@ -295,7 +299,7 @@ export function Layer() {
   if (!host) return null;
   return <>{createPortal(<>
     {now.menu && <Menu menu={now.menu} />}
-    <div className="toasts" ref={stack}>{now.toasts.map((item) => <div key={item.id} className={cx("toast", item.bad && "bad")} role={item.bad ? "alert" : "status"}>
+    <div className="toasts" ref={stack}>{now.toasts.map((item) => item.sticky ? <div key={item.id} className="stay">{item.message}</div> : <div key={item.id} className={cx("toast", item.bad && "bad")} role={item.bad ? "alert" : "status"}>
       {item.bad && <Icon name="warn" />}<span className="msg">{item.message}</span>
       {item.undo && <Button size="sm" onClick={() => { dismissToast(item.id); item.undo!(); }}>Undo</Button>}
       {item.action && <Button size="sm" onClick={() => { dismissToast(item.id); item.action![1](); }}>{item.action[0]}</Button>}

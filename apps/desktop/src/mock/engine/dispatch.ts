@@ -13,10 +13,11 @@ import { LOCKING, findVault } from "./world.ts";
  */
 const READS: readonly CommandName[] = [
   "app_info", "app_settings_get", "app_open_address", "app_reveal_data_folder", "app_pick_folder", "app_pick_file",
-  "browser_connections", "vaults_list", "session_get", "vault_scan", "vault_reveal", "vault_open", "vault_lock",
+  "browser_connections", "vaults_list", "session_get", "vault_scan", "obsidian_vaults", "obsidian_scan", "obsidian_import_state", "obsidian_import_start", "obsidian_import_pause", "obsidian_import_resume",
+  "obsidian_import_stop", "obsidian_import_retry", "obsidian_import_dismiss", "obsidian_import_report", "vault_reveal", "vault_open", "vault_lock",
   "vault_unlock", "flush_done", "flush_state", "app_quit", "passphrase_check", "lock_settings_get", "waiting_clips", "waiting_clip_get", "encryption_status",
   "encrypt_check", "encrypt_plan", "migration_files", "jobs_list", "job_pause", "job_resume", "job_cancel",
-  "folders_tree", "folder_reveal", "folder_protect_check", "folder_unlock", "folder_lock", "folder_protection_status", "folder_job_files", "clips_page", "clips_groups", "clip_get", "clip_show_in_folder", "trash_reveal",
+  "folders_tree", "folder_reveal", "folder_protect_check", "folder_unlock", "folder_lock", "folder_protection_status", "folder_arrivals_retry", "folder_job_files", "clips_page", "clips_groups", "clip_get", "clip_show_in_folder", "trash_reveal",
   "tags_list", "other_notes", "other_note_get", "clip_titles", "clip_links", "clip_by_title", "views_list",
   "canvases_list", "canvas_get", "categories_list", "feeds_list", "feeds_counts", "feed_find", "opml_preview",
   "articles_page", "articles_groups", "article_get", "home_overview", "home_plan", "search_page", "search_words",

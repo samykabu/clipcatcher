@@ -4,6 +4,8 @@ mod hub_pipe;
 mod privacy;
 mod device;
 mod taskbar;
+mod notice;
+mod obsidian_import;
 mod flush;
 mod migration;
 mod hello;
@@ -1408,6 +1410,7 @@ pub fn run() {
         .manage(AppStateHandle(Default::default()))
         .manage(agents::AgentAccess::default())
         .manage(flush::Flush::default())
+        .manage(obsidian_import::Import::default())
         .manage(session::Slot::<plugin_commands::PluginHostState>::default())
         .manage(session::Slot::<pdf::PdfJobs>::default())
         .manage(Mutex::<Option<SchedulerHandle>>::default())
@@ -1560,6 +1563,8 @@ fn initialize(app: &mut tauri::App, profile: Option<&clipperfeed_core::paths::Pr
     let _main=window.content_protected(settings["contentProtection"] == true).build()?;
     privacy::watch_session(&_main)?;
     taskbar::watch(app.handle());
+    migration::folder_job::arrivals::watch(app.handle());
+    obsidian_import::resume(app.handle());
     // Windows is asked beside the start whether Windows Hello is set up; the window hears the answer.
     hello::watch(app.handle());
     #[cfg(windows)]
