@@ -479,7 +479,12 @@ fn scan(c: &Catalog, settings: Option<&Path>, r: &Value) -> Result<Value> {
     let save = r["saveIn"].as_str().filter(|path| !path.is_empty()).map(PathBuf::from)
         .or_else(|| c.list().ok().and_then(|list| list.first().and_then(|e| e.path.parent().map(Path::to_owned))))
         .or_else(|| path.parent().map(Path::to_owned)).unwrap_or_default();
-    if save.starts_with(path) {
+    // Compared as the disk spells them: the list of vaults has Windows paths in their long form.
+    let inside = match (standing(&save).map(Path::canonicalize), path.canonicalize()) {
+        (Some(Ok(save)), Ok(path)) => save.starts_with(path),
+        _ => save.starts_with(path),
+    };
+    if inside {
         return Err(refused("invalid_input", "Save the new vault outside the Obsidian vault."));
     }
     let free = standing(&save).and_then(|path| migrate::space(path).ok());
@@ -487,7 +492,7 @@ fn scan(c: &Catalog, settings: Option<&Path>, r: &Value) -> Result<Value> {
         "openNow":known(settings).iter().any(|vault| vault.open && same_folder(&vault.path, path)),
         "notes":survey.notes(),"attachments":survey.files.len() - survey.notes(),"folders":survey.folders.len(),"canvases":survey.canvases(),
         "onlineOnly":survey.files.iter().filter(|file| file.online).count(),"sizeBytes":survey.bytes(),
-        "saveIn":save,"freeBytes":free,"fits":free.is_none_or(|free| free > survey.bytes().saturating_add(64 << 20))}))
+        "saveIn":crate::services::shown_path(&save),"freeBytes":free,"fits":free.is_none_or(|free| free > survey.bytes().saturating_add(64 << 20))}))
 }
 
 fn key_for(c: &Catalog, entry: &Entry, r: &Value) -> Result<Option<Arc<Vault>>> {
@@ -641,7 +646,8 @@ mod tests {
     struct Set { _tmp: tempfile::TempDir, c: Catalog, source: PathBuf, import: Import }
     fn set(sealed: bool) -> (Set, Entry) {
         let tmp = tempfile::tempdir().unwrap();
-        let base = tmp.path().canonicalize().unwrap();
+        // Not canonicalized: SQLite does not open the `\\?\` paths this gives on Windows.
+        let base = tmp.path().to_owned();
         let source = base.join("Second brain");
         for (path, text) in [
             (".obsidian/app.json", &b"{}"[..]), (".trash/old.md", b"gone"),
@@ -775,5 +781,10 @@ mod tests {
         let found = scan(&s.c, Some(&settings), &json!({"path":s.source})).unwrap();
         assert_eq!((&found["openNow"], &found["isObsidian"], &found["folders"], &found["canvases"], &found["fits"]), (&json!(true), &json!(true), &json!(3), &json!(0), &json!(true)));
         assert!(scan(&s.c, None, &json!({"path":s.source.parent().unwrap().join("New")})).is_err());
+        // The folder of the first vault is proposed, written as people write it.
+        assert!(!found["saveIn"].as_str().unwrap().starts_with(r"\\?\"), "{found}");
+        for inside in [s.source.clone(), s.source.canonicalize().unwrap().join("Work")] {
+            assert!(scan(&s.c, None, &json!({"path":s.source,"saveIn":inside})).is_err());
+        }
     }
 }
