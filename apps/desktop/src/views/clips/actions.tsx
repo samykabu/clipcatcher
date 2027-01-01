@@ -130,7 +130,8 @@ export async function newFolder(vaultId: string, parent: string): Promise<string
   try {
     await folders.folderAdd({ vaultId, path });
     touch("folders");
-    if (parent) shell.setOpen("tree:clips:" + parent, true);
+    // Every folder above it opens, so the new one is in sight although it holds no clip.
+    for (let above = parentOf(path); above; above = parentOf(above)) shell.setOpen("tree:clips:" + above, true);
     toast(<>Made the folder {bold(folderLabel(path))}.</>);
     return path;
   } catch (error) { failed(error); return null; }

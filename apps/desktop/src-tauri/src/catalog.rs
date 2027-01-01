@@ -599,7 +599,7 @@ pub(crate) fn field<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
 }
 pub(crate) fn summary(e: &Entry, c: &Catalog) -> Value {
     let percent=crate::migration::partial(c,e);
-    json!({"id":e.vault_id,"name":e.name,"path":services::shown_path(&e.path),"open":c.active().as_ref()==Some(&e.vault_id),"encryption":if percent.is_some(){"partial"}else if c.protected(e){"full"}else{"none"},"encryptedPercent":percent,"locked":c.entry_locked(e),"hello":crate::migration::hello_enabled(c,&e.vault_id),"deviceUnlock":crate::device::enabled(c,&e.vault_id),"missing":!e.path.is_dir(),"readOnly":e.path.metadata().is_ok_and(|m|m.permissions().readonly()),"lastOpenedAt":null,"fileCount":null,"waiting":c.waiting(e)})
+    json!({"id":e.vault_id,"name":e.name,"path":services::shown_path(&e.path),"open":c.active().as_ref()==Some(&e.vault_id),"encryption":if percent.is_some(){"partial"}else if c.protected(e){"full"}else{"none"},"encryptedPercent":percent,"locked":c.entry_locked(e),"hello":crate::migration::hello_enabled(c,&e.vault_id),"deviceUnlock":crate::device::enabled(c,&e.vault_id),"missing":!e.path.is_dir(),"readOnly":clipperfeed_core::vault::folder_read_only(&e.path),"lastOpenedAt":null,"fileCount":null,"waiting":c.waiting(e)})
 }
 #[tauri::command]
 pub(crate) fn vaults_list(catalog: tauri::State<'_, Catalog>) -> Result<Vec<Value>> {
@@ -721,7 +721,7 @@ pub(crate) fn vault_record(c: &Catalog, cmd: &str, r: Value) -> Result<Value> {
                 })
                 .map(|e| e.vault_id);
             return Ok(
-                json!({"path":path,"knownAs":known,"isVault":meta.is_file(),"markdownFiles":count_notes(path),"encryption":if meta.metadata().is_ok_and(|m|m.len()<=4096)&&fs::read(&meta).is_ok_and(|b|vault_crypto::VaultInfo::parse(&b).is_ok()){"full"}else{"none"},"writable":path.metadata().is_ok_and(|m|!m.permissions().readonly()),"synced":path.to_string_lossy().to_lowercase().contains("onedrive")}),
+                json!({"path":path,"knownAs":known,"isVault":meta.is_file(),"markdownFiles":count_notes(path),"encryption":if meta.metadata().is_ok_and(|m|m.len()<=4096)&&fs::read(&meta).is_ok_and(|b|vault_crypto::VaultInfo::parse(&b).is_ok()){"full"}else{"none"},"writable":path.is_dir()&&!clipperfeed_core::vault::folder_read_only(path),"synced":path.to_string_lossy().to_lowercase().contains("onedrive")}),
             );
         }
         if (r["hello"] == true && r["passphrase"].as_str().is_none()) || (cmd!="vault_create" && r.get("passphrase").is_some()) {

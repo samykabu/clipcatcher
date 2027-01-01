@@ -3218,6 +3218,26 @@ fn edit_open_error(id: &str, path: &Path, error: std::io::Error, write: bool) ->
     }
 }
 
+/// Whether nothing can be written into this folder. Windows does not enforce the read-only attribute
+/// of a folder, and OneDrive sets it on the folders it syncs, so there the access itself is asked for.
+pub fn folder_read_only(path: &Path) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_SHARE_DELETE: u32 = 0x0000_0004;
+        fs::OpenOptions::new()
+            .access_mode(crate::winfs::FILE_ADD_FILE)
+            .share_mode(crate::winfs::FILE_SHARE_MODE | FILE_SHARE_DELETE)
+            .custom_flags(crate::winfs::FILE_FLAG_BACKUP_SEMANTICS)
+            .open(path)
+            .is_err_and(|error| edit_write_denied(&error))
+    }
+    #[cfg(not(windows))]
+    {
+        path.metadata().is_ok_and(|meta| meta.permissions().readonly())
+    }
+}
+
 #[cfg(windows)]
 fn check_edit_parent(parent: &ValidatedDirectory) -> std::io::Result<()> {
     use std::os::windows::fs::OpenOptionsExt;
@@ -3931,6 +3951,27 @@ pub fn index_by_id(items: &[VaultItem]) -> std::result::Result<HashMap<String, V
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// OneDrive sets the attribute on the folders it syncs, and files are written there all the same.
+    #[cfg(windows)]
+    #[test]
+    fn the_read_only_attribute_of_a_folder_does_not_make_it_read_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let attribute = |on: bool| {
+            let mut permissions = fs::metadata(dir.path()).unwrap().permissions();
+            permissions.set_readonly(on);
+            fs::set_permissions(dir.path(), permissions).unwrap();
+        };
+        attribute(true);
+        assert!(fs::metadata(dir.path()).unwrap().permissions().readonly());
+        let read_only = folder_read_only(dir.path());
+        let written = fs::write(dir.path().join("note.md"), "text");
+        attribute(false);
+        assert!(!read_only);
+        written.unwrap();
+        // Gone is not read-only: the vault is then told as missing.
+        assert!(!folder_read_only(&dir.path().join("gone")));
+    }
 
     #[test]
     fn a_new_file_is_named_after_the_local_day() {
