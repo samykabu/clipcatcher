@@ -994,13 +994,13 @@ pub(crate) fn startup_get(app: tauri::AppHandle) -> bool {
 
 pub(crate) fn startup_set(app: tauri::AppHandle, enabled: bool) -> Reply<bool> {
     use tauri_plugin_autostart::ManagerExt;
-    // The entry in Windows belongs to the user's own app.
+    // The entry in the system belongs to the user's own app.
     if !matches!(clipperfeed_core::paths::profile(), Ok(None)) {
-        return Err(ClipError::new("startup_failed", "A separate profile cannot start with Windows."));
+        return Err(ClipError::new("startup_failed", "A separate profile cannot open at startup."));
     }
     let startup = app.autolaunch();
     if enabled { startup.enable() } else { startup.disable() }
-        .map_err(|_| ClipError::new("startup_failed", "Windows did not accept this change."))?;
+        .map_err(|_| ClipError::new("startup_failed", "The system did not accept this change."))?;
     Ok(startup.is_enabled().unwrap_or(enabled))
 }
 

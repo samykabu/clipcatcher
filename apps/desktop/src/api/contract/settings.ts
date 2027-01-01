@@ -31,6 +31,7 @@ export interface AppSettings {
   theme: Theme;
   /** Show pictures. Off: lists, articles and clips show none, and the app fetches no picture from the web. */
   pictures: boolean;
+  /** Start at sign-in, with only the tray icon. */
   openAtStartup: boolean;
   /** Properties of a clip: open, closed, or as left last time. */
   propertiesDefault: "open" | "closed" | "left";

@@ -87,6 +87,7 @@ describe("settings act where they say", { concurrency: 3 }, () => {
     await page.waitForFunction(() => !document.querySelector("#work .card img, #work .card .pic"));
     assert.equal((await hub(page, "app_settings_get")).pictures, false);
     await section(page, "Appearance and start");
+    await page.getByText("Starts hidden in the tray when you sign in, so the browser button can save.").waitFor();
     await page.getByRole("switch", { name: "Open at startup" }).click();
     await page.waitForFunction(async () => (await window.__TAURI_INTERNALS__.invoke("app_settings_get", { request: {} })).openAtStartup === true);
   });

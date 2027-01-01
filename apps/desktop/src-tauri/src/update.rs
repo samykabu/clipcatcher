@@ -665,6 +665,7 @@ fn prepare<R: tauri::Runtime, W>(
     };
     // The next start says so if the setup file did not finish its work.
     let _ = catalog.keep(STARTED, Some(&found.version));
+    crate::login::show_next(&catalog);
     let mut inner = updates.lock();
     inner.phase = Phase::Installing;
     inner.leaving = Some((found.update, package));
