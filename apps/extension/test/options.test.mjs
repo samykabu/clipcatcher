@@ -39,7 +39,7 @@ async function open(t, options = {}, hash = "") {
       }
       assert.fail(`Waited in vain ${what}: ${page.text().slice(0, 400)}`);
     },
-    tested: () => page.until(() => /The app answered in \d+ ms|not answering|cannot find|not available|different versions/.test(page.text()), "for the test"),
+    tested: () => page.until(() => /The app answered in \d+ ms|not answering|not installed on this|not available|different versions/.test(page.text()), "for the test"),
   };
   return page;
 }
@@ -48,13 +48,15 @@ test("the page says whether the app answers, and Repair shows steps instead of a
   const page = await open(t);
   await page.tested();
   assert.match(page.text(), /Connected to ClipCatcher 0\.2\.2 on this computer.*There is no account and nothing in between/);
+  assert.equal(page.$("website").href, "https://samykabu.github.io/clipcatcher/");
+  assert.equal(page.$("get-app"), null);
   assert.equal(page.$("repair").getAttribute("aria-expanded"), "false");
   const before = page.state.native.length;
   assert.equal(page.$("repair").textContent, "Show repair steps");
   page.$("repair").click();
   assert.equal(page.$("repair").textContent, "Hide repair steps");
   assert.equal(page.$("repair").getAttribute("aria-expanded"), "true");
-  assert.match(page.text(), /To repair the connection.*Open ClipCatcher on this computer.*install ClipCatcher again.*these steps are yours to do/);
+  assert.match(page.text(), /To repair the connection.*If ClipCatcher is not on this computer, download it and install it.*Open ClipCatcher on this computer.*install ClipCatcher again.*these steps are yours to do/);
   assert.equal(page.state.native.length, before, "Repair sends nothing");
   page.state.online = false;
   page.$("test").click();
@@ -64,7 +66,8 @@ test("the page says whether the app answers, and Repair shows steps instead of a
 
   const missing = await open(t, { missingHost: true });
   await missing.tested();
-  assert.match(missing.text(), /This browser cannot find the ClipCatcher app/);
+  assert.match(missing.text(), /ClipCatcher is not installed on this computer.*install it and open it once/);
+  assert.equal(missing.$("get-app").href, "https://samykabu.github.io/clipcatcher/#windows");
   assert.match(missing.text(), /No vault is known yet/);
 });
 

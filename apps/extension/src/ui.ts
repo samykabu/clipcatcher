@@ -1,5 +1,9 @@
 /** DOM helpers for the popup and the settings page. Page text only ever becomes text nodes and values. */
 
+/** The website, and the part of it with the downloads for every system and how to install them. */
+export const WEBSITE = "https://samykabu.github.io/clipcatcher/";
+export const DOWNLOAD = `${WEBSITE}#windows`;
+
 const SVG = "http://www.w3.org/2000/svg";
 
 const ICONS = {
@@ -72,6 +76,11 @@ export function button(
   id: string, className: string, onClick: () => void, children: Child[], props: Props = {},
 ): HTMLButtonElement {
   return el("button", { id, type: "button", class: className, click: onClick, ...props }, ...children);
+}
+
+/** A link to the website. It opens in a tab of its own, so the page that is being clipped stays. */
+export function webLink(id: string, className: string, href: string, text: string, size = 14): HTMLAnchorElement {
+  return el("a", { id, class: className, href, target: "_blank", rel: "noopener noreferrer" }, text, icon("open", size));
 }
 
 /** Text of unknown direction, isolated so it cannot disturb what surrounds it. */

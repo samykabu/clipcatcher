@@ -233,6 +233,8 @@ test("offline keeps the draft, starts the app on request and reconnects", async 
   const popup = await open(t, { online: false });
   await popup.on("offline");
   assert.match(popup.text(), /App not running.*ClipCatcher is not running/);
+  assert.match(popup.text(), /Not installed yet\? Get ClipCatcher/);
+  assert.equal(popup.$("get-app").href, "https://samykabu.github.io/clipcatcher/#windows");
   assert.equal(popup.$("keep"), null, "no vault is known yet, so nothing can be kept for one");
   popup.$("start").click();
   await popup.until(() => /ClipCatcher is starting/.test(popup.text()));
@@ -257,7 +259,12 @@ test("offline explains what to do when the app cannot be started or is missing",
 
   const missing = await open(t, { missingHost: true });
   await missing.on("offline");
-  assert.match(missing.text(), /ClipCatcher is not installed/);
+  assert.match(missing.text(), /App not installed.*Get the ClipCatcher app.*It is not installed here yet/);
+  assert.equal(missing.$("start"), null, "there is nothing to open yet");
+  const link = missing.$("get-app");
+  assert.deepEqual([link.href, link.target, link.rel], ["https://samykabu.github.io/clipcatcher/#windows", "_blank", "noopener noreferrer"]);
+  assert.equal(missing.$("website").href, "https://samykabu.github.io/clipcatcher/");
+  assert.match(missing.text(), /Download the app for Windows, macOS or Linux.*It connects by itself/);
   missing.state.missingHost = false;
   await missing.on("clip");
 });

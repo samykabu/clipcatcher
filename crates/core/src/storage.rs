@@ -378,6 +378,11 @@ pub fn sealed_at(path: &Path) -> bool {
             .iter()
             .any(|s| path.starts_with(&s.root))
 }
+/// The key that a new file at `path` is sealed with now: its folder's, the vault's, or none in a plain
+/// vault. Refused while that key is locked away.
+pub fn key_at(path: &Path) -> Result<Option<Arc<Vault>>> {
+    key(path)
+}
 fn key(path: &Path) -> Result<Option<Arc<Vault>>> {
     if let Some(folder) = folder_of(&FOLDERS.read().unwrap(), path) {
         return folder.key.clone().map(Some).ok_or_else(denied);

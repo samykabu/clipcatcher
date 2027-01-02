@@ -4,7 +4,6 @@ body.options { background: var(--bg2); min-height: 100vh; font-size: 13.5px; }
 .ext-page.narrow { max-width: 760px; }
 .ext-h { display: flex; align-items: center; gap: 12px; height: 60px; }
 .ext-h .brand { display: flex; align-items: center; gap: 8px; font: 600 16px var(--display); }
-a.btn { text-decoration: none; }
 h1 { font: 650 22px/1.25 var(--display); margin: 8px 0 4px; }
 .lead { color: var(--text2); margin-bottom: 14px; }
 

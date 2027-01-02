@@ -189,10 +189,21 @@ fn file_names(row: &ClipRow) -> [&str; 2] {
     let path = path.strip_suffix(".md").unwrap_or(path);
     [path.rsplit('/').next().unwrap_or(path), path.strip_prefix("clips/").unwrap_or(path)]
 }
+/// The path of `target` from every folder that both lie in. A vault of Obsidian that was brought into a
+/// folder here has links that count from that folder.
+fn from_above<'a>(source: &ClipRow, target: &'a ClipRow) -> impl Iterator<Item = &'a str> {
+    let here = source.relative_path.strip_prefix("clips/").unwrap_or(&source.relative_path).to_owned();
+    let path = file_names(target)[1];
+    path.match_indices('/').filter(move |(at, _)| here.starts_with(&path[..=*at])).map(move |(at, _)| &path[at + 1..])
+}
+/// How many folders two files have in common, from the top.
+fn shared(a: &str, b: &str) -> usize {
+    a.split('/').zip(b.split('/')).take_while(|(a, b)| a == b).count()
+}
 fn points_to(source: &ClipRow, target: &ClipRow) -> bool {
     let relative = target.relative_path.strip_suffix(".age").unwrap_or(&target.relative_path);
     source.links.contains(&format!("wiki:{}", target.title))
-        || file_names(target).iter().any(|name| source.links.contains(&format!("wiki:{name}")))
+        || file_names(target).into_iter().chain(from_above(source, target)).any(|name| source.links.contains(&format!("wiki:{name}")))
         || source.links.contains(relative)
         || source.links.contains(&target.id)
         || relative
@@ -799,7 +810,7 @@ fn links(rows: &Rows, here: &ClipRow) -> Value {
         .collect();
     for row in rows.iter() {
         unresolved.remove(row.title.as_str());
-        file_names(row).iter().for_each(|name| { unresolved.remove(name); });
+        file_names(row).into_iter().chain(from_above(here, row)).for_each(|name| { unresolved.remove(name); });
         if row.id == here.id {
             continue;
         }
@@ -859,8 +870,11 @@ fn clip_command(s: &AppState, cmd: &str, r: &Value, marked: &mut bool, metadata:
                     stored == path
                 })
             } else {
-                rows.iter().find(|row| row.title == title)
-                    .or_else(|| rows.iter().find(|row| file_names(row)[0].to_lowercase() == title.to_lowercase()))
+                // Of several, the one nearest to the note that names it; else the first.
+                let from = r["from"].as_str().unwrap_or_default();
+                let far = |row: &ClipRow| std::cmp::Reverse(shared(from, &row.relative_path));
+                rows.iter().filter(|row| row.title == title).min_by_key(|row| far(row))
+                    .or_else(|| rows.iter().filter(|row| file_names(row)[0].to_lowercase() == title.to_lowercase()).min_by_key(|row| far(row)))
             };
             return Ok(hit.map_or(Value::Null, |row| reference(row)));
         }
@@ -1143,6 +1157,35 @@ mod tests {
         let shown: Vec<_> = start["attachments"].as_array().unwrap().iter().map(|item| item["target"].as_str().unwrap()).collect();
         assert_eq!(shown, ["Shot.png", "Files/deep.png"]);
         assert_eq!(clip(&state, "clip_by_title", &json!({"title":"plan b"})).unwrap()["id"], "3b241101-e2bb-4255-8caf-4136c566a962");
+    }
+
+    #[test]
+    fn notes_of_an_imported_folder_keep_to_each_other() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = crate::build_state(dir.path().join("vault.db"), Some(dir.path().join("config.json"))).unwrap();
+        let root = dir.path().join("notes");
+        state.vault.lock().unwrap().choose_vault(&root, None).unwrap();
+        let id = |n: u8| format!("3b241101-e2bb-4255-8caf-4136c566a96{n}");
+        let note = |n: u8, title: &str, body: &str| format!("---\nid: {}\ntitle: {title}\n---\n{body}", id(n)).into_bytes();
+        let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0";
+        for (path, data) in [
+            ("clips/A/Brain/Work/Start.md", note(1, "Start", "[[Home/List]] [[Other/List]] ![[pic.png]] ![[Files/deep.png]]")),
+            ("clips/A/Brain/Home/List.md", note(2, "Shopping", "x")),
+            ("clips/Plan.md", note(3, "Plan", "x")), ("clips/A/Brain/Plans/Plan.md", note(4, "Plan", "x")),
+            ("clips/0/pic.png", png.to_vec()), ("clips/A/Brain/Files/pic.png", png.to_vec()), ("clips/A/Brain/Files/deep.png", png.to_vec()),
+        ] {
+            std::fs::create_dir_all(root.join(path).parent().unwrap()).unwrap();
+            std::fs::write(root.join(path), data).unwrap();
+        }
+        let start = clip(&state, "clip_get", &json!({"id":id(1)})).unwrap();
+        let from: Vec<_> = start["links"]["from"].as_array().unwrap().iter().map(|link| link["title"].as_str().unwrap()).collect();
+        assert_eq!((from, &start["links"]["unresolved"]), (vec!["Shopping"], &json!(["Other/List"])), "{start}");
+        let shown: Vec<_> = start["attachments"].as_array().unwrap().iter().map(|item| item["path"].as_str().unwrap_or_default()).collect();
+        assert_eq!(shown.len(), 2, "{start}");
+        let pic = hub::embedded_picture(&state.vault.lock().unwrap(), "clips/A/Brain/Work", "pic.png").unwrap().0;
+        assert_eq!(pic, "clips/A/Brain/Files/pic.png");
+        let named = |from: Value| clip(&state, "clip_by_title", &json!({"title":"Plan","from":from})).unwrap()["id"].clone();
+        assert_eq!((named(json!("clips/A/Brain/Work/Start.md")), named(json!("clips/Plan.md"))), (json!(id(4)), json!(id(3))));
     }
 
     #[test]

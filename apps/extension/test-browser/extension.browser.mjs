@@ -235,7 +235,7 @@ for (const [browserName, channel] of browsers) {
       await page.reload();
       // No app accepts this extension's ID, so the real answer here is "no app".
       await page.waitForSelector(".x-note.warn");
-      assert.match(await page.locator("#conn-state").innerText(), /cannot find the ClipCatcher app|not answering/);
+      assert.match(await page.locator("#conn-state").innerText(), /not installed on this computer|not answering/);
       assert.match(await page.locator("#sec-vaults").locator("..").innerText(), /No vault is known yet/);
       assert.equal(await page.evaluate(() => chrome.runtime.getManifest().options_ui.open_in_tab), true);
       await page.click("#repair");

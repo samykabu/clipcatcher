@@ -79,6 +79,7 @@ bdi.cut { display: inline-block; max-width: 100%; vertical-align: bottom; }
 .btn.start { align-self: flex-start; }
 .btn.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
 .btn:disabled { opacity: .5; pointer-events: none; }
+a.btn { text-decoration: none; }
 .link { color: var(--accent-text); display: inline-flex; align-items: center; gap: 4px; min-height: 24px; text-decoration: underline; text-underline-offset: 3px; border-radius: 3px; }
 .link:hover { text-decoration-thickness: 2px; }
 .ib { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--r); color: var(--text2); flex: none; }

@@ -69,6 +69,11 @@ fn folders(s: &AppState, cmd: &str, r: &Value) -> Reply<Value> {
                 if let Some(c) = s.ui.current().and_then(|app| app.try_state::<Catalog>()) {
                     crate::migration::folder_job::guard_move(&c, key(r, "vaultId")?, path)?;
                 }
+                if let Some(app) = s.ui.current() {
+                    if let Some(import) = app.try_state::<crate::obsidian_import::Import>() {
+                        import.guard_move(key(r, "vaultId")?, path)?;
+                    }
+                }
                 let (parent, name) = path.rsplit_once('/').unwrap_or(("", path));
                 let join = |p: &str, n: &str| {
                     if p.is_empty() {
@@ -604,10 +609,12 @@ fn embedded(body: &str) -> impl Iterator<Item = (usize, &str)> {
     })
 }
 /// Obsidian finds such a picture beside the note, by its path from the top, or by its name alone
-/// wherever it is.
-fn embedded_picture(vault: &VaultService, folder: &str, target: &str) -> Option<(String, crate::library::Picture)> {
+/// wherever it is. The top may be any folder above the note, where a vault of Obsidian was brought to;
+/// the nearest picture wins.
+pub(super) fn embedded_picture(vault: &VaultService, folder: &str, target: &str) -> Option<(String, crate::library::Picture)> {
     clipperfeed_core::vault::picture_name(target).then_some(())?;
-    for path in [resolve_link(folder, target), resolve_link("clips", target), resolve_link("", target)].into_iter().flatten() {
+    let above = || std::iter::successors(Some(folder), |dir| dir.rsplit_once('/').map(|(dir, _)| dir));
+    for path in above().chain([""]).filter_map(|dir| resolve_link(dir, target)) {
         if let Some(pic) = vault_picture(vault, &path) {
             return Some((path, pic));
         }
@@ -616,25 +623,33 @@ fn embedded_picture(vault: &VaultService, folder: &str, target: &str) -> Option<
         return None;
     }
     let root = crate::services::vault_root(vault).ok()?;
-    let mut dirs = vec![root.join("clips")];
-    while let Some(dir) = dirs.pop() {
-        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-            let Ok(kind) = entry.file_type() else { continue };
-            if kind.is_dir() {
-                dirs.push(entry.path());
+    // From the folder of the note outwards. What was looked through is not looked through again.
+    let mut done = None;
+    for top in above().filter(|dir| *dir == "clips" || dir.starts_with("clips/")).map(|dir| root.join(dir)) {
+        let mut dirs = vec![top.clone()];
+        while let Some(dir) = dirs.pop() {
+            if done.as_ref() == Some(&dir) {
                 continue;
             }
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else { continue };
-            let name = name.strip_suffix(".age").unwrap_or(name);
-            if kind.is_file() && name.to_lowercase() == target.to_lowercase() {
-                let path = entry.path().with_file_name(name);
-                let path = path.strip_prefix(&root).ok()?.to_str()?.replace('\\', "/");
-                if let Some(pic) = vault_picture(vault, &path) {
-                    return Some((path, pic));
+            for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                let Ok(kind) = entry.file_type() else { continue };
+                if kind.is_dir() {
+                    dirs.push(entry.path());
+                    continue;
+                }
+                let name = entry.file_name();
+                let Some(name) = name.to_str() else { continue };
+                let name = name.strip_suffix(".age").unwrap_or(name);
+                if kind.is_file() && name.to_lowercase() == target.to_lowercase() {
+                    let path = entry.path().with_file_name(name);
+                    let path = path.strip_prefix(&root).ok()?.to_str()?.replace('\\', "/");
+                    if let Some(pic) = vault_picture(vault, &path) {
+                        return Some((path, pic));
+                    }
                 }
             }
         }
+        done = Some(top);
     }
     None
 }

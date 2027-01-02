@@ -8,7 +8,7 @@ import { initiallyClosed, label, leaf, newFolderPath, parentOf, treeRows, type F
 import { renderMarkdown } from "./markdown.js";
 import { readDraft, readVault, writeDraft, type Draft } from "./memory.js";
 import { applyStoredTheme, applyTheme, DEFAULTS, readSettings, vaultFor, writeSettings, type Settings } from "./settings.js";
-import { bdi, button, el, icon, type Icon } from "./ui.js";
+import { bdi, button, DOWNLOAD, el, icon, webLink, WEBSITE, type Icon } from "./ui.js";
 
 type Screen = "recover" | "loading" | "clip" | "folders" | "feeds" | "saved" | "repeat" | "offline" | "restricted";
 type Capture = Extract<CaptureResult, { ok: true }>;
@@ -38,8 +38,8 @@ let screen: Screen = "loading";
 let tab = { tabId: -1, url: "" };
 let notice: string | undefined;
 let busy = false;
-/** `retry` says why the app could not be started. */
-let offlineReason: { title: string; text: string; retry?: string } | undefined;
+/** `retry` says why the app could not be started. `missing`: the browser finds no app on this computer. */
+let offlineReason: { title: string; text: string; retry?: string; missing?: boolean } | undefined;
 let poll: ReturnType<typeof setTimeout> | undefined;
 
 /** The app's vaults, the one this clip goes to, and the one the settings gave. */
@@ -234,13 +234,13 @@ async function goOffline(reply: WorkerReply): Promise<void> {
   if (outstandingSave) notice = "The previous save will be checked when ClipCatcher reconnects.";
   const kind = reply.error?.kind;
   offlineReason ??= { title: "", text: "" };
-  Object.assign(offlineReason,
+  Object.assign(offlineReason, { missing: kind === "host_missing" },
     kind === "vault_unavailable"
       ? { title: "Choose your notes folder", text: "ClipCatcher is running but its notes folder is not available. Open the app and choose one." }
       : kind === "version_mismatch"
         ? { title: "Update ClipCatcher", text: "The desktop app and this extension are different versions. Update both, then try again." }
         : kind === "host_missing"
-          ? { title: "ClipCatcher is not installed", text: "This button hands pages to the ClipCatcher app on this computer. Install the app, then try again." }
+          ? { title: "Get the ClipCatcher app", text: "This button saves pages to the ClipCatcher app on your computer. It is not installed here yet." }
           : { title: "ClipCatcher is not running", text: "This button hands pages to the app on this computer, and the app writes them into your vault. This window connects by itself when the app opens." });
   waiting = (await ask<WaitingClip[]>("waiting")).result ?? [];
   if (screen !== "offline" && screen !== "feeds") show("offline", offlineReason.title);
@@ -1133,7 +1133,7 @@ function repeatScreen(): View {
 }
 
 function offlineScreen(): View {
-  const { title: heading, text, retry } = offlineReason!;
+  const { title: heading, text, retry, missing } = offlineReason!;
   const here = waiting.some((entry) => entry.url === tab.url);
   const full = waiting.length >= 5;
   const canKeep = !outstandingSave && capture !== undefined && vault !== undefined;
@@ -1142,7 +1142,8 @@ function offlineScreen(): View {
       okHead("offline", "warn", [heading], el("div", { class: "muted narrow" }, text)),
       retry !== undefined && el("p", { class: "x-why warn", role: "alert" }, icon("warn", 13), el("span", {}, retry)),
       el("div", { class: "row center" },
-        button("start", "btn pri", () => void startApp(), ["Open ClipCatcher"], { disabled: busy }),
+        missing ? webLink("get-app", "btn pri", DOWNLOAD, "Download ClipCatcher")
+          : button("start", "btn pri", () => void startApp(), ["Open ClipCatcher"], { disabled: busy }),
         button("retry", "btn", () => { offlineReason!.retry = undefined; void connect(Promise.resolve(), { folder: dest || undefined, vault }); }, [icon("refresh", 14), "Try again"])),
       notice !== undefined && el("p", { class: "x-why warn", role: "alert" }, icon("warn", 13), el("span", {}, notice)),
       waiting.length > 0 && note("clock", "warn",
@@ -1151,6 +1152,10 @@ function offlineScreen(): View {
         el("ul", { class: "x-wait" }, ...waiting.map((entry, i) => el("li", { class: "row" }, icon("clip", 13),
           el("span", { class: "cut grow" }, bdi(entry.title)),
           button(`drop-${i}`, "link", () => void dropWaiting(entry.opId), ["Remove"], { "aria-label": `Remove ${entry.title} from the waiting pages` }))))),
+      missing && el("ol", { class: "x-install" }, ...["Download the app for Windows, macOS or Linux, and install it.",
+        "Open ClipCatcher and choose where your clips are kept.", "Come back to this window. It connects by itself."].map((step) => el("li", {}, el("span", {}, step)))),
+      missing ? el("div", { class: "row center" }, webLink("website", "link", WEBSITE, "What is ClipCatcher?", 12))
+        : el("p", { class: "muted small center" }, "Not installed yet? ", webLink("get-app", "link", DOWNLOAD, "Get ClipCatcher", 12)),
     ],
     foot: canKeep ? el("div", { class: "x-f save" },
       button("keep", "btn lg grow", () => void keep(), [icon("clip", 14),
@@ -1203,7 +1208,7 @@ function render(): void {
   const offline = offlineReason !== undefined;
 
   connection.replaceChildren(...(screen === "loading" && !offline || screen === "restricted" ? []
-    : offline ? [icon("offline", 12), "App not running"] : [icon("check", 12), "Connected"]));
+    : offline ? [icon("offline", 12), offlineReason!.missing ? "App not installed" : "App not running"] : [icon("check", 12), "Connected"]));
   connection.className = `chip ${offline ? "warn" : "on"}`;
   connection.hidden = connection.childNodes.length === 0;
 

@@ -39,15 +39,18 @@ export async function resolveNote(vaultId: string, target: string, doc: ClipDocu
   }
   name = name.trim();
   if (!name) return null;
-  let hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath });
-  // Obsidian writes a path from the top of the vault, and a heading after the name.
+  const from = doc?.relativePath;
+  let hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath, from });
+  // Obsidian writes a path from the top of its vault, and a heading after the name. That top is the top of
+  // the clips, or a folder above the note when the vault was imported into one: the nearest that fits.
   if (!hit && relativePath && !/^\.{1,2}[\\/]/.test(target)) {
-    const top = "clips/" + decodeURIComponent(target.split("#")[0]!).replace(/\\/g, "/").replace(/(?:\.md(?:\.age)?)?$/i, ".md");
-    hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath: top });
+    const top = decodeURIComponent(target.split("#")[0]!).replace(/\\/g, "/").replace(/(?:\.md(?:\.age)?)?$/i, ".md");
+    const above = doc!.relativePath.split("/").slice(0, -2);
+    for (; !hit && above.length; above.pop()) hit = await linksApi.clipByTitle({ vaultId, title: name, relativePath: [...above, top].join("/") });
   }
   if (!hit && !relativePath && name.includes("#")) {
     const note = name.split("#")[0]!.trim();
-    if (note) hit = await linksApi.clipByTitle({ vaultId, title: note });
+    if (note) hit = await linksApi.clipByTitle({ vaultId, title: note, from });
   }
   if (hit || relativePath) return hit?.id ?? null;
   const slug = (text: string) => text.toLowerCase().replace(/^\d{4}-\d{2}-\d{2}-/, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");

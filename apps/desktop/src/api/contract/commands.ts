@@ -68,7 +68,7 @@ export interface CommandMap {
   obsidian_scan: Cmd<{ path: string; /** The folder the new vault is made in, for its free space. */ saveIn?: string }, ObsidianScan>;
   obsidian_import_state: Cmd<None, ObsidianImport | null>;
   /** The vault is a new, empty one, made with `vault_create`; an encrypted one needs its passphrase. */
-  obsidian_import_start: Cmd<V<{ path: string; passphrase?: string }>, ObsidianImport | null>;
+  obsidian_import_start: Cmd<V<{ path: string; passphrase?: string; /** A new or empty folder of the vault that is open, instead of a new vault. */ into?: string }>, ObsidianImport | null>;
   obsidian_import_pause: Cmd<None, ObsidianImport | null>;
   obsidian_import_resume: Cmd<{ passphrase?: string }, ObsidianImport | null>;
   obsidian_import_stop: Cmd<None, ObsidianImport | null>;
@@ -173,7 +173,7 @@ export interface CommandMap {
   // --- links ---
   clip_titles: Cmd<ClipTitlesRequest, LinkRef[]>;
   clip_links: Cmd<V<{ id: ClipId }>, ClipLinks>;
-  clip_by_title: Cmd<V<{ title: string; relativePath?: string }>, LinkRef | null>;
+  clip_by_title: Cmd<V<{ title: string; relativePath?: string; /** Path of the note that names it: of several clips with this title the nearest one is meant. */ from?: string }>, LinkRef | null>;
 
   // --- views ---
   views_list: Cmd<V<{ kind: ViewKind }>, SavedView[]>;
@@ -356,10 +356,10 @@ export const COMMANDS: Record<CommandName, CommandMeta> = {
   obsidian_vaults: m("vaults", "app", "vaults", "", "", "The vaults Obsidian knows on this computer, with their number of notes"),
   obsidian_scan: m("vaults", "app", "vaults", "", "vault_unavailable", "What an import from Obsidian would bring over, before anything is written"),
   obsidian_import_state: m("vaults", "app", "vaults", "", "", "The import that runs, waits or has just finished; null when there is none"),
-  obsidian_import_start: m("vaults", "named", "vaults", "", "not_found, vault_busy, vault_unavailable, wrong_secret", "Copy a vault of Obsidian into a new, empty vault. Answers at once; progress follows as `obsidian-import`"),
+  obsidian_import_start: m("vaults", "named", "vaults", "", "already_exists, folder_locked, not_found, vault_busy, vault_locked, vault_read_only, vault_unavailable, wrong_secret", "Copy a vault of Obsidian into a new, empty vault, or with `into` into a new folder of the open one. Answers at once; progress follows as `obsidian-import`"),
   obsidian_import_pause: m("vaults", "app", "vaults", "", "", "Pause between two files"),
   obsidian_import_resume: m("vaults", "app", "vaults", "", "not_found, wrong_secret", "Go on, also after a restart of the app. An encrypted vault then needs its passphrase"),
-  obsidian_import_stop: m("vaults", "app", "vaults", "", "", "Stop, and remove the unfinished copy. Obsidian's vault is never touched"),
+  obsidian_import_stop: m("vaults", "app", "vaults", "", "", "Stop, and remove the unfinished copy. In a folder of a vault in use, files that were changed since stay. Obsidian's vault is never touched"),
   obsidian_import_retry: m("vaults", "app", "vaults", "", "not_found, wrong_secret", "Try the files again that were not copied"),
   obsidian_import_dismiss: m("vaults", "app", "vaults", "", "", "The result was read: forget it"),
   obsidian_import_report: m("vaults", "app", "vaults", "", "not_found", "Save the result as a text file, outside encrypted vaults"),

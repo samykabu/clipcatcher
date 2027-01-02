@@ -4,7 +4,7 @@
   "version": "0.2.3",
   "minimum_chrome_version": "112",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA83JC1+p4VxWyV16RO2FoCxm9QaKTGpArO0lovUP/kIDQzRncllXsu2S/UBS24nXU1MjuTxhdnB7+5+6hs+Lj6t5UJgHryxDXTlgpDyxEhlL50UMknK8ECb+ACw4s37XqAJdVur6My+Pv55Nl3dbaLnU9Wv01R64sVftnAA+6CloGCwaob56UkZ/704oCOe2sJXO5s5t5sAtBprTdOX1hZGxOJW50KStnIGlwRE1wLsTpGUI1I9TMmguPni+8BTg1aoJsqOj8PvULRrs3oCpuJ00lMoqMsP1BUohg49UIL1PUwRNopxRXrNMhz1YgB5BDE5VBHumMCwCdeuqwXAFVFQIDAQAB",
-  "description": "Save articles as Markdown files on your own PC and follow the feeds a page offers. Needs the ClipCatcher desktop app for Windows.",
+  "description": "Save articles as Markdown files on your own PC and follow the feeds a page offers. Needs the ClipCatcher desktop app.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

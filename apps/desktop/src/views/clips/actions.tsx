@@ -1,6 +1,7 @@
 // What can be done to clips and folders, from wherever it is asked: a card, the tree, a menu, the keyboard.
 // Each action says what happened in a short message and, where the hub can take it back, offers Undo.
 import { isLocked, unlockFirst } from "./Protection";
+import { folderHeld } from "../obsidian/store";
 import { onReset, sealedRoot, locationOf } from "../../api/session";
 import { app, canvas, clips, errorText, folders, toCommandError } from "../../api/index";
 import type { ClipCard, FolderTree } from "../../api/index";
@@ -140,6 +141,7 @@ export async function renameFolder(vaultId: string, path: string, name: string) 
   const clean = name.trim();
   if (!clean || clean === leaf(path)) return;
   if (/[\\/]/.test(clean)) { toast("A folder name cannot hold a slash.", { bad: true }); return; }
+  if (folderHeld(vaultId, path)) return;
   try {
     await folders.folderRename({ vaultId, path, name: clean });
     touch("folders", "clips", "home");
@@ -150,6 +152,7 @@ export async function moveFolder(vaultId: string, path: string, parent: string) 
   if (parentOf(path) === parent) return;
   if (sealedRoot(parentOf(path)) !== sealedRoot(parent)) { toast("Move the clips instead.", { bad: true }); return; }
   if (parent === path || parent.startsWith(path + "/")) { toast("A folder cannot move into itself."); return; }
+  if (folderHeld(vaultId, path)) return;
   try {
     await folders.folderMove({ vaultId, path, parent });
     touch("folders", "clips", "home");
@@ -158,6 +161,7 @@ export async function moveFolder(vaultId: string, path: string, parent: string) 
   } catch (error) { failed(error); }
 }
 export async function removeFolder(vaultId: string, path: string, clipsInside: number) {
+  if (folderHeld(vaultId, path)) return;
   const yes = await confirm({ title: `Remove the folder ${leaf(path)}?`, action: "Remove folder", danger: true,
     body: clipsInside ? `Its ${count(clipsInside, "clip")} move to Inbox. No file is deleted.` : "The folder is empty. No file is deleted." });
   if (!yes) return;

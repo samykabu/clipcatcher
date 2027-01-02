@@ -4,6 +4,7 @@ import { keysOf, listCommands, pages, pretty, setTheme, shell } from "../../shel
 import { Button, Chip, confirm, Dialog, Field, Icon, IconButton, Keys, Segmented, Switch, toast, type IconName } from "../../ui/index";
 import { state, type VaultActions } from "../vaults";
 import { Migration, type Operation } from "../vaults/Migration";
+import { ObsidianButton } from "../obsidian";
 import { PluginsPanel } from "../plugins";
 import { lookOf, patchLib, setLook, useLib } from "../feeds/data.ts";
 import { Agents, Categories } from "./Access";
@@ -13,7 +14,7 @@ import { AboutUpdates } from "../update";
 import { problem, Row, useEvent, useLoad } from "./shared";
 
 const sections = {
-  general: ["Vault and files","folder","folder path other notes export plain markdown pdf"],
+  general: ["Vault and files","folder","folder path other notes export plain markdown pdf import obsidian"],
   security: ["Encryption and lock","shield","passphrase password recovery key windows hello timer waiting decrypt"],
   clipping: ["Clipping","clip","folder article page selection pictures unread"],
   reading: ["Feeds and reading","feed","unread layout magazine articles"],
@@ -124,6 +125,7 @@ export function Settings({ initial, catalog, vault, info, listed, features, open
         {features.vaults && <Button onClick={manage}>Switch or manage vaults</Button>}</Row>
       <Row title="What is in it" hint={t.clips + " clips in " + t.folders.length + " folders" + (followed.value ? ", " + followed.value.length + " feeds." : ".")}><Chip icon="vault">{state(vault)}</Chip></Row>
       <Row title="Other notes" hint={t.otherNotes + " Markdown files made outside ClipCatcher. They are never changed or encrypted."}><Switch label="Show other notes" on={v.showOtherNotes} onChange={showOtherNotes => save({ showOtherNotes })}/></Row>
+      {features.vaults && <Row title="Import from Obsidian" hint="Copies an Obsidian vault into a folder of this vault, or into a new vault. Its folders stay as they are in Obsidian."><ObsidianButton before={close}/></Row>}
       {features.migration && <Row title="Export as plain Markdown" hint="A plain copy of everything in a folder you choose. The copy is not encrypted."><Button onClick={() => launch("export_plain")}>Export</Button></Row>}
       <Row title="PDFs and exports" hint={v.exportFolder ? <bdi>{v.exportFolder}</bdi> : "No folder chosen yet. Clip to PDF shows where a file goes before it makes it."}><Button onClick={() => void app.appPickFolder({ title: "Choose a folder for plain files outside the vault" }).then(({ path }) => { if (path) save({ exportFolder: path }); }, problem)}>Choose folder</Button></Row></>;
   }
