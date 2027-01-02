@@ -6,11 +6,15 @@
 //! copied is recognised when it goes on: every clip gets an id made from the vault and its path.
 //! Until the first round is over, the new vault cannot be opened, so "Stop import" can take away
 //! what was copied without touching anything of the person.
+//!
+//! With `into`, the copy goes into a new folder of the vault that is open instead. That vault is in use
+//! meanwhile: every file is sealed with the key its place has at that moment, the import waits when the
+//! vault is locked or left, and a stop removes only the files that are as the import made them.
 use crate::{
     catalog::{changed, directory, failed, field, Catalog, Entry},
     services::ClipError,
 };
-use clipperfeed_core::{migrate, obsidian};
+use clipperfeed_core::{migrate, obsidian, storage};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -45,6 +49,35 @@ struct Record {
     source: PathBuf,
     vault: String,
     sealed: bool,
+    /// The folder below the clips that it goes into, in a vault that was there before.
+    #[serde(default)]
+    into: Option<String>,
+    /// The import made that folder.
+    #[serde(default)]
+    made: bool,
+}
+impl Record {
+    /// A file of the old vault by its path below the clips.
+    fn at(&self, path: &str) -> String {
+        self.into.as_ref().map_or_else(|| path.to_owned(), |into| format!("{into}/{path}"))
+    }
+    /// Where it goes. Folders keep their names and nesting.
+    fn place(&self, path: &str) -> String {
+        format!("clips/{}", self.at(path))
+    }
+    fn token(&self, path: &str) -> Uuid {
+        hashed(&self.vault, "stage", &self.at(path))
+    }
+}
+/// The vaults that files are being brought into, with the folder. No other work may change the keys or
+/// the places of their files meanwhile.
+static INTO: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
+fn into_now() -> MutexGuard<'static, Vec<(String, String)>> {
+    INTO.lock().unwrap_or_else(|e| e.into_inner())
+}
+/// The folder of `vault` that files are being brought into now.
+pub(crate) fn filling(vault: &str) -> Option<String> {
+    into_now().iter().find(|(id, _)| id == vault).map(|(_, into)| into.clone())
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Phase {
@@ -93,9 +126,19 @@ impl Import {
     pub(crate) fn running(&self) -> bool {
         self.busy.load(Ordering::Acquire)
     }
+    /// A folder that files still go into keeps its place, and so does what is above and below it.
+    pub(crate) fn guard_move(&self, vault: &str, path: &str) -> Result<()> {
+        let path = path.to_lowercase();
+        let held = self.work().as_ref().filter(|w| w.record.vault == vault && (w.first && w.phase != Phase::Done || self.running()))
+            .and_then(|w| w.record.into.as_ref().map(|into| into.to_lowercase()));
+        if held.is_some_and(|into| crate::library::within(&into, &path) || crate::library::within(&path, &into)) {
+            return Err(refused("vault_busy", "Files are being imported into this folder. Move it when the import is finished."));
+        }
+        Ok(())
+    }
     /// The vault is not complete: it is neither opened nor taken off the list.
     pub(crate) fn holds(&self, vault: &str) -> bool {
-        self.work().as_ref().is_some_and(|w| w.record.vault == vault && (w.first && w.phase != Phase::Done || self.running()))
+        self.work().as_ref().is_some_and(|w| w.record.vault == vault && w.record.into.is_none() && (w.first && w.phase != Phase::Done || self.running()))
     }
     fn view(&self) -> Value {
         self.work().as_mut().map_or(Value::Null, |w| {
@@ -111,10 +154,10 @@ impl Import {
                 Phase::Done => "done",
                 Phase::Interrupted => "interrupted",
             };
-            json!({"phase":phase,"vaultId":w.record.vault,"name":w.name,"encrypted":w.record.sealed,"again":!w.first,
+            json!({"phase":phase,"vaultId":w.record.vault,"name":w.name,"into":w.record.into,"encrypted":w.record.sealed,"again":!w.first,
                 "done":w.done,"total":w.total,"notes":w.notes,"attachments":w.files,
                 "missed":missed,"missedCount":w.missed.len(),"brokenLinks":broken,"brokenCount":w.broken.len(),
-                "problem":w.problem,"needsPassphrase":w.record.sealed && w.key.is_none()})
+                "problem":w.problem,"needsPassphrase":w.record.into.is_none() && w.record.sealed && w.key.is_none()})
         })
     }
     fn change(&self, with: impl FnOnce(&mut Work)) {
@@ -147,10 +190,6 @@ fn hashed(vault: &str, what: &str, path: &str) -> Uuid {
     let digest = Sha256::new().chain_update(vault).chain_update([0]).chain_update(what).chain_update([0]).chain_update(path).finalize();
     uuid::Builder::from_random_bytes(digest[..16].try_into().unwrap()).into_uuid()
 }
-/// Where a file of the old vault goes. Folders keep their names and nesting below the clips.
-fn place(path: &str) -> String {
-    format!("clips/{path}")
-}
 fn refused(code: &'static str, words: &str) -> ClipError {
     ClipError::new(code, words)
 }
@@ -181,13 +220,33 @@ fn take(path: &Path, max: u64) -> std::result::Result<(Vec<u8>, fs::Metadata), A
     Err("changed".into())
 }
 
+/// The open vault can take a file in the folder of the import: with this key, or none in a plain place.
+/// Asked before every file, because the person can lock or leave the vault, or move the folder, meanwhile.
+fn ready(c: &Catalog, record: &Record, root: &Path) -> std::result::Result<Option<Arc<Vault>>, &'static str> {
+    if c.active().as_deref() != Some(&record.vault) || c.locked() {
+        return Err("not_open");
+    }
+    let dir = root.join("clips").join(record.into.as_deref().unwrap_or_default());
+    if !dir.is_dir() {
+        return Err("folder_gone");
+    }
+    match storage::key_at(&dir) {
+        Ok(Some(key)) => Ok(Some(key)),
+        // Never plain where it was sealed when the import began.
+        Ok(None) if record.sealed => Err("not_open"),
+        Ok(None) => Ok(None),
+        Err(_) if storage::folder_root(&dir).is_some() => Err("folder_locked"),
+        Err(_) => Err("not_open"),
+    }
+}
+
 /// Copy one file. For a note, what its links name.
-fn copy(source: &Path, root: &Path, vault: &str, file: &obsidian::File, key: Option<&Vault>) -> std::result::Result<Vec<String>, &'static str> {
+fn copy(record: &Record, root: &Path, file: &obsidian::File, key: Option<&Vault>) -> std::result::Result<Vec<String>, &'static str> {
     if file.online {
         return Err("online_only");
     }
-    let from = source.join(&file.path);
-    let (to, token) = (place(&file.path), hashed(vault, "stage", &file.path));
+    let from = record.source.join(&file.path);
+    let (to, token) = (record.place(&file.path), record.token(&file.path));
     let why = |error: Anyhow| match error.downcast_ref::<io::Error>() {
         Some(e) if e.kind() == io::ErrorKind::AlreadyExists => "taken",
         Some(e) if e.kind() == io::ErrorKind::StorageFull => "no_space",
@@ -212,17 +271,18 @@ fn copy(source: &Path, root: &Path, vault: &str, file: &obsidian::File, key: Opt
     let name = &name[..name.len() - 3];
     let date = chrono::DateTime::<chrono::Utc>::from(made(&meta).unwrap_or_else(SystemTime::now))
         .to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
-    let clip = obsidian::clip(text, name, &date, &hashed(vault, "clip", &file.path).to_string());
+    let convert = if record.into.is_some() { obsidian::clip_among_others } else { obsidian::clip };
+    let clip = convert(text, name, &date, &hashed(&record.vault, "clip", &record.at(&file.path)).to_string());
     migrate::bring::bring(root, &to, clip.as_bytes(), modified, key, token).map_err(why)?;
     Ok(obsidian::links(text).into_iter().collect())
 }
 
 /// The work of one round, on its own thread. `only`: the files of an earlier round to try again.
 fn round(c: &Catalog, import: &Import, root: &Path, only: Option<HashSet<String>>, tell: &dyn Fn()) {
-    let Some((record, key)) = import.work().as_ref().map(|w| (w.record.clone(), w.key.clone())) else { return };
+    let Some((record, mut key)) = import.work().as_ref().map(|w| (w.record.clone(), w.key.clone())) else { return };
     let survey = match obsidian::survey(&record.source, || import.goes(tell)) {
         Ok(survey) => survey,
-        Err(_) if import.stop.load(Ordering::Acquire) => return stopped(c, import, root, None, only.is_some()),
+        Err(_) if import.stop.load(Ordering::Acquire) => return stopped(c, import, root, None, only.as_ref()),
         Err(_) => {
             return import.change(|w| {
                 w.phase = if only.is_some() { Phase::Done } else { Phase::Interrupted };
@@ -244,9 +304,22 @@ fn round(c: &Catalog, import: &Import, root: &Path, only: Option<HashSet<String>
         }
     });
     tell();
+    // The vault was closed or the folder is gone: what is left waits for the person.
+    let waits = |why: &'static str| {
+        if only.is_some() {
+            stopped(c, import, root, Some(&survey), only.as_ref());
+        } else {
+            import.change(|w| { w.phase = Phase::Interrupted; w.problem = Some(why) });
+        }
+    };
     if only.is_none() {
+        if record.into.is_some() {
+            if let Err(why) = ready(c, &record, root) {
+                return waits(why);
+            }
+        }
         for folder in &survey.folders {
-            if let Err(error) = migrate::bring::folder(root, &place(folder)) {
+            if let Err(error) = migrate::bring::folder(root, &record.place(folder)) {
                 let why = migrate::reason(error.as_ref());
                 import.change(|w| w.missed.push(Missed { path: folder.clone(), why, note: false }));
             }
@@ -255,9 +328,15 @@ fn round(c: &Catalog, import: &Import, root: &Path, only: Option<HashSet<String>
     let mut said = Instant::now();
     for file in files {
         if !import.goes(tell) {
-            return stopped(c, import, root, Some(&survey), only.is_some());
+            return stopped(c, import, root, Some(&survey), only.as_ref());
         }
-        let found = copy(&record.source, root, &record.vault, file, key.as_deref());
+        if record.into.is_some() {
+            key = match ready(c, &record, root) {
+                Ok(key) => key,
+                Err(why) => return waits(why),
+            };
+        }
+        let found = copy(&record, root, file, key.as_deref());
         let full = matches!(found, Err("no_space"));
         import.change(|w| {
             w.done += 1;
@@ -293,29 +372,66 @@ fn round(c: &Catalog, import: &Import, root: &Path, only: Option<HashSet<String>
 }
 
 /// "Stop import". A first round leaves nothing behind; a later one only ends.
-fn stopped(c: &Catalog, import: &Import, root: &Path, survey: Option<&obsidian::Survey>, again: bool) {
-    if again {
+/// `only`: the files of a later round.
+fn stopped(c: &Catalog, import: &Import, root: &Path, survey: Option<&obsidian::Survey>, only: Option<&HashSet<String>>) {
+    if let Some(only) = only {
         // The files that were not reached are still missed.
-        let named: HashSet<String> = import.work().as_ref().map(|w| w.missed.iter().map(|m| m.path.clone()).collect()).unwrap_or_default();
+        let Some((record, named)) = import.work().as_ref().map(|w| (w.record.clone(), w.missed.iter().map(|m| m.path.clone()).collect::<HashSet<_>>())) else { return };
         let rest: Vec<_> = survey.map(|s| &s.files[..]).unwrap_or_default().iter()
-            .filter(|file| !named.contains(&file.path) && !root.join(place(&file.path)).exists() && !root.join(place(&file.path) + ".age").exists()).collect();
+            .filter(|file| only.contains(&file.path) && !named.contains(&file.path))
+            .filter(|file| !root.join(record.place(&file.path)).exists() && !root.join(record.place(&file.path) + ".age").exists()).collect();
         return import.change(|w| {
             w.missed.extend(rest.into_iter().map(|file| Missed { path: file.path.clone(), why: "stopped", note: file.note }));
             w.phase = Phase::Done;
         });
     }
     import.change(|w| w.phase = Phase::Stopping);
-    let Some(record) = import.work().as_ref().map(|w| w.record.clone()) else { return };
-    match take_away(c, &record, root, survey) {
-        Ok(()) => {
-            forget_record(c);
-            *import.work() = None;
-        }
+    let Some((record, said)) = import.work().as_ref().map(|w| (w.record.clone(), w.problem)) else { return };
+    let end = || {
+        forget_record(c);
+        *import.work() = None;
+    };
+    match if record.into.is_some() { take_out(c, &record, root, survey) } else { take_away(c, &record, root, survey).map(|()| true) } {
+        Ok(true) => end(),
+        // Told once that the files stay, the person stopped again.
+        Ok(false) if said == Some("kept") => end(),
+        Ok(false) => import.change(|w| {
+            w.phase = Phase::Interrupted;
+            w.problem = Some("kept");
+        }),
         Err(_) => import.change(|w| {
             w.phase = Phase::Interrupted;
             w.problem = Some("not_removed");
         }),
     }
+}
+
+/// Remove what was brought into a folder of a vault in use: the files that are as the import made them,
+/// and the folders that are empty then. What the person changed or added stays. False: without the old
+/// vault nobody can say which files those are, and nothing was removed.
+fn take_out(c: &Catalog, record: &Record, root: &Path, survey: Option<&obsidian::Survey>) -> Result<bool> {
+    let found;
+    let survey = match survey {
+        Some(survey) => survey,
+        None => match obsidian::survey(&record.source, || true) {
+            Ok(survey) => { found = survey; &found }
+            Err(_) => return Ok(false),
+        },
+    };
+    let _serial = c.privacy.wait_turn();
+    c.entry(&record.vault)?;
+    for file in &survey.files {
+        let modified = fs::metadata(record.source.join(&file.path)).ok().and_then(|meta| meta.modified().ok());
+        migrate::bring::take_back_unchanged(root, &record.place(&file.path), modified, record.token(&file.path)).map_err(failed)?;
+    }
+    for folder in survey.folders.iter().rev() {
+        // Refused by the system when something is in it.
+        let _ = fs::remove_dir(root.join(record.place(folder)));
+    }
+    if let Some(into) = record.into.as_ref().filter(|_| record.made) {
+        let _ = fs::remove_dir(root.join("clips").join(into));
+    }
+    Ok(true)
 }
 
 /// Remove the unfinished copy: the files it made, its folders when nothing else is in them, and the
@@ -337,11 +453,11 @@ fn take_away(c: &Catalog, record: &Record, root: &Path, survey: Option<&obsidian
     }
     let Some(survey) = survey else { return Err(refused("vault_unavailable", "The Obsidian vault cannot be found.")) };
     for file in &survey.files {
-        migrate::bring::take_back(root, &place(&file.path), record.sealed, hashed(&record.vault, "stage", &file.path)).map_err(failed)?;
+        migrate::bring::take_back(root, &record.place(&file.path), record.sealed, record.token(&file.path)).map_err(failed)?;
     }
     for folder in survey.folders.iter().rev() {
         // Refused by the system when something is in it.
-        let _ = fs::remove_dir(root.join(place(folder)));
+        let _ = fs::remove_dir(root.join(record.place(folder)));
     }
     // The two folders that every new vault has.
     for name in ["clips", "feeds"] {
@@ -381,25 +497,19 @@ fn launch(app: &tauri::AppHandle, root: PathBuf, only: Option<HashSet<String>>) 
         w.ended = None;
     });
     let handle = app.clone();
+    let vault = import.work().as_ref().map(|w| w.record.vault.clone()).unwrap_or_default();
+    let id = vault.clone();
     let started = std::thread::Builder::new().name("obsidian-import".into()).spawn(move || {
         let (c, import) = (handle.state::<Catalog>(), handle.state::<Import>());
         let tell = || { let _ = handle.emit("obsidian-import", import.view()); };
         round(&c, &import, &root, only, &tell);
+        release(&id);
         import.busy.store(false, Ordering::Release);
+        refresh(&handle, &c, &id);
         tell();
-        if let Ok(vaults) = crate::catalog::summaries(&c) {
-            let _ = handle.emit("vaults-changed", json!({"vaults":vaults}));
-        }
-        // A retry can bring notes into the vault that is open.
-        let open = import.work().as_ref().is_some_and(|w| c.active().as_deref() == Some(&w.record.vault));
-        if open {
-            if let Ok(state) = handle.state::<crate::AppStateHandle>().clone_state() {
-                state.library.vault_changed();
-                crate::library::documents::hub::changed(&handle, &["clips", "folders", "tags"]);
-            }
-        }
     });
     if started.is_err() {
+        release(&vault);
         import.busy.store(false, Ordering::Release);
         import.change(|w| w.phase = Phase::Interrupted);
         return Err(failed("thread"));
@@ -407,19 +517,49 @@ fn launch(app: &tauri::AppHandle, root: PathBuf, only: Option<HashSet<String>>) 
     Ok(())
 }
 
+fn release(vault: &str) {
+    into_now().retain(|(id, _)| id != vault);
+}
+/// The window reads the vaults again, and the clips when it is the open vault that got or lost some.
+fn refresh(app: &tauri::AppHandle, c: &Catalog, vault: &str) {
+    if c.active().as_deref() == Some(vault) && !c.locked() {
+        if let Ok(state) = app.state::<crate::AppStateHandle>().clone_state() {
+            state.library.vault_changed();
+            crate::library::documents::hub::changed(app, &["clips", "folders", "tags"]);
+        }
+    }
+    if let Ok(vaults) = crate::catalog::summaries(c) {
+        let _ = app.emit("vaults-changed", json!({"vaults":vaults}));
+    }
+}
+
 /// At the start of the app: an import that was cut off goes on. An encrypted one waits for its passphrase.
 pub(crate) fn resume(app: &tauri::AppHandle) {
     let c = app.state::<Catalog>();
     let Some(record) = fs::read(record_path(&c)).ok().and_then(|data| serde_json::from_slice::<Record>(&data).ok()) else { return };
     let Ok(entry) = c.entry(&record.vault) else { return forget_record(&c) };
-    let sealed = record.sealed;
-    *app.state::<Import>().work() = Some(fresh(record, &entry, None, Phase::Interrupted));
-    if !sealed {
+    let (sealed, into) = (record.sealed, record.into.is_some());
+    let mut work = fresh(record, &entry, None, Phase::Interrupted);
+    if into {
+        // It goes on by itself only when its vault is open again already.
+        let _serial = c.privacy.wait_turn();
+        match hold(&c, &mut work.record, &entry) {
+            Ok(()) => {}
+            Err(_) => {
+                work.problem = Some("not_open");
+                *app.state::<Import>().work() = Some(work);
+                return;
+            }
+        }
+    }
+    *app.state::<Import>().work() = Some(work);
+    if into || !sealed {
         let _ = launch(app, entry.path, None);
     }
 }
 fn fresh(record: Record, entry: &Entry, key: Option<Arc<Vault>>, phase: Phase) -> Work {
-    Work { record, name: entry.name.clone(), phase, first: true, done: 0, total: 0, notes: 0, files: 0, missed: vec![], broken: vec![], problem: None, key, ended: None }
+    let name = record.into.as_ref().map_or(entry.name.as_str(), |into| into.rsplit('/').next().unwrap_or(into)).to_owned();
+    Work { record, name, phase, first: true, done: 0, total: 0, notes: 0, files: 0, missed: vec![], broken: vec![], problem: None, key, ended: None }
 }
 
 /// The folder where Obsidian keeps its settings on this computer.
@@ -488,7 +628,8 @@ fn scan(c: &Catalog, settings: Option<&Path>, r: &Value) -> Result<Value> {
         return Err(refused("invalid_input", "Save the new vault outside the Obsidian vault."));
     }
     let free = standing(&save).and_then(|path| migrate::space(path).ok());
-    Ok(json!({"path":path,"name":base_name(path),"isObsidian":path.join(".obsidian").is_dir(),
+    let top: Vec<_> = survey.folders.iter().filter(|folder| !folder.contains('/')).take(4).collect();
+    Ok(json!({"path":path,"name":base_name(path),"topFolders":top,"isObsidian":path.join(".obsidian").is_dir(),
         "openNow":known(settings).iter().any(|vault| vault.open && same_folder(&vault.path, path)),
         "notes":survey.notes(),"attachments":survey.files.len() - survey.notes(),"folders":survey.folders.len(),"canvases":survey.canvases(),
         "onlineOnly":survey.files.iter().filter(|file| file.online).count(),"sizeBytes":survey.bytes(),
@@ -503,6 +644,65 @@ fn key_for(c: &Catalog, entry: &Entry, r: &Value) -> Result<Option<Arc<Vault>>> 
     Ok(Some(Arc::new(c.authenticate(entry, &json!({"kind":"passphrase","passphrase":phrase}))?)))
 }
 
+/// The open vault can take the files of `record` now. From here until [`release`] no other work changes
+/// the keys or places of its files. The turn of the session is the caller's.
+fn hold(c: &Catalog, record: &mut Record, entry: &Entry) -> Result<()> {
+    if c.active().as_deref() != Some(&entry.vault_id) {
+        return Err(refused("vault_locked", "Open the vault first."));
+    }
+    if c.locked() {
+        return Err(c.refusal());
+    }
+    if clipperfeed_core::vault::folder_read_only(&entry.path) {
+        return Err(refused("vault_read_only", "This vault is read-only. Nothing can be imported into it."));
+    }
+    if crate::migration::running() {
+        return Err(refused("vault_busy", "The files of this vault are being changed. Import when that is finished."));
+    }
+    crate::migration::folder_job::allow_folder(c, entry)?;
+    let into = record.into.clone().unwrap_or_default();
+    migrate::bring::guard(&entry.path, &into).map_err(|_| refused("folder_locked", "Unlock the folder first."))?;
+    // What it is now: the vault may have been encrypted or made plain since the import was cut off.
+    let dir = entry.path.join("clips").join(&into);
+    record.sealed = storage::key_at(&dir).map_err(|_| refused("folder_locked", "Unlock the folder first."))?.is_some();
+    if c.protected(entry) && !record.sealed {
+        return Err(changed());
+    }
+    let mut all = into_now();
+    all.retain(|(id, _)| *id != entry.vault_id);
+    all.push((entry.vault_id.clone(), into));
+    Ok(())
+}
+fn keep_record(c: &Catalog, record: &Record) -> Result<()> {
+    let path = record_path(c);
+    let stage = path.with_extension("new");
+    fs::write(&stage, serde_json::to_vec(record).map_err(failed)?).and_then(|()| fs::rename(&stage, &path)).map_err(failed)
+}
+/// As [`prepare`], for a new folder of the open vault.
+fn prepare_into(c: &Catalog, import: &Import, source: PathBuf, entry: Entry, into: &str) -> Result<PathBuf> {
+    if !migrate::bring::valid_folder(into) {
+        return Err(refused("invalid_input", "Choose another name for the folder."));
+    }
+    let _serial = c.privacy.wait_turn();
+    if import.running() || import.work().as_ref().is_some_and(|w| w.first && w.phase != Phase::Done) {
+        return Err(refused("vault_busy", "Another import is not finished yet."));
+    }
+    let dir = entry.path.join("clips").join(into);
+    let made = !dir.exists();
+    if !made && !fs::read_dir(&dir).is_ok_and(|mut files| files.next().is_none()) {
+        return Err(refused("already_exists", "A folder with that name is already there, with files in it. Nothing is mixed into it, so choose another name."));
+    }
+    let mut record = Record { source, vault: entry.vault_id.clone(), sealed: false, into: Some(into.into()), made };
+    hold(c, &mut record, &entry)?;
+    let begun = migrate::bring::folder(&entry.path, &format!("clips/{into}")).map_err(failed).and_then(|()| keep_record(c, &record));
+    if let Err(error) = begun {
+        release(&entry.vault_id);
+        return Err(error);
+    }
+    *import.work() = Some(fresh(record, &entry, None, Phase::Copying));
+    Ok(entry.path)
+}
+
 /// The checks of a start, and its record. What comes back is where the copy goes.
 fn prepare(c: &Catalog, import: &Import, r: &Value) -> Result<PathBuf> {
     let source = Path::new(field(r, "path")?);
@@ -513,6 +713,9 @@ fn prepare(c: &Catalog, import: &Import, r: &Value) -> Result<PathBuf> {
     if root.starts_with(&source) || source.starts_with(&root) {
         return Err(refused("invalid_input", "Choose a folder outside the Obsidian vault."));
     }
+    if !r["into"].is_null() {
+        return prepare_into(c, import, source, entry, field(r, "into")?);
+    }
     let clips = root.join("clips");
     if c.active().as_deref() == Some(&entry.vault_id) || clips.exists() && fs::read_dir(&clips).map_err(failed)?.next().is_some() {
         return Err(refused("invalid_input", "An import needs a new, empty vault."));
@@ -521,17 +724,16 @@ fn prepare(c: &Catalog, import: &Import, r: &Value) -> Result<PathBuf> {
         return Err(refused("vault_busy", "Another import is not finished yet."));
     }
     let key = key_for(c, &entry, r)?;
-    let record = Record { source, vault: entry.vault_id.clone(), sealed: key.is_some() };
-    let path = record_path(c);
-    let stage = path.with_extension("new");
-    fs::write(&stage, serde_json::to_vec(&record).map_err(failed)?).and_then(|()| fs::rename(&stage, &path)).map_err(failed)?;
+    let record = Record { source, vault: entry.vault_id.clone(), sealed: key.is_some(), into: None, made: false };
+    keep_record(c, &record)?;
     *import.work() = Some(fresh(record, &entry, key, Phase::Copying));
     Ok(entry.path)
 }
 
 /// Everything that was left out or is broken, as text.
 fn report(w: &Work) -> String {
-    let mut text = format!("Import from Obsidian: {}\r\nFrom {}\r\n\r\n{} notes and {} attachments imported{}.\r\n", w.name, w.record.source.display(),
+    let into = w.record.into.as_ref().map(|into| format!("Into the folder {into}\r\n")).unwrap_or_default();
+    let mut text = format!("Import from Obsidian: {}\r\nFrom {}\r\n{into}\r\n{} notes and {} attachments imported{}.\r\n", w.name, w.record.source.display(),
         w.notes, w.files, if w.record.sealed { ", encrypted" } else { "" });
     if !w.missed.is_empty() {
         text += &format!("\r\nNot copied: {}\r\n", w.missed.len());
@@ -577,16 +779,25 @@ fn run(app: &tauri::AppHandle, cmd: &str, r: &Value) -> Result<Value> {
         "obsidian_import_resume" | "obsidian_import_retry" if import.running() => import.pause.store(false, Ordering::Release),
         "obsidian_import_resume" | "obsidian_import_retry" => {
             let now = import.work().as_ref().map(|w| (w.record.clone(), w.key.clone(), w.phase, w.missed.iter().map(|m| m.path.clone()).collect::<HashSet<_>>()));
-            let (record, key, phase, missed) = now.ok_or_else(|| refused("not_found", "There is no import to go on with."))?;
+            let (mut record, key, phase, missed) = now.ok_or_else(|| refused("not_found", "There is no import to go on with."))?;
             let entry = c.entry(&record.vault)?;
-            let key = match key {
-                None if record.sealed => key_for(&c, &entry, r)?,
-                key => key,
-            };
-            if record.sealed && key.is_none() {
-                return Err(changed());
+            if let Some(into) = &record.into {
+                if !entry.path.join("clips").join(into).is_dir() {
+                    return Err(refused("not_found", "The folder of the import is not there any more. Put it back, or stop the import."));
+                }
+                let _serial = c.privacy.wait_turn();
+                hold(&c, &mut record, &entry)?;
+                import.change(|w| w.record = record);
+            } else {
+                let key = match key {
+                    None if record.sealed => key_for(&c, &entry, r)?,
+                    key => key,
+                };
+                if record.sealed && key.is_none() {
+                    return Err(changed());
+                }
+                import.change(|w| w.key = key);
             }
-            import.change(|w| w.key = key);
             launch(app, entry.path, (phase == Phase::Done).then_some(missed))?;
         }
         "obsidian_import_stop" => {
@@ -594,14 +805,16 @@ fn run(app: &tauri::AppHandle, cmd: &str, r: &Value) -> Result<Value> {
             // One that waits for the person has no thread that would hear it.
             if !import.busy.swap(true, Ordering::AcqRel) {
                 let pending = import.work().as_ref().filter(|w| w.phase == Phase::Interrupted).map(|w| (w.record.vault.clone(), !w.first));
-                if let Some((vault, again)) = pending {
-                    match c.entry(&vault) {
-                        Ok(entry) => stopped(&c, &import, &entry.path, None, again),
+                if let Some((vault, again)) = &pending {
+                    match c.entry(vault) {
+                        Ok(entry) => stopped(&c, &import, &entry.path, None, again.then(HashSet::new).as_ref()),
                         Err(_) => { forget_record(&c); *import.work() = None; }
                     }
                 }
+                let vault = pending.map(|(vault, _)| vault).unwrap_or_default();
+                release(&vault);
                 import.busy.store(false, Ordering::Release);
-                let _ = app.emit("vaults-changed", json!({"vaults":crate::catalog::summaries(&c)?}));
+                refresh(app, &c, &vault);
             }
         }
         "obsidian_import_dismiss" => {
@@ -722,7 +935,8 @@ mod tests {
             let survey = obsidian::survey(&s.source, || true).unwrap();
             let key = s.import.work().as_ref().unwrap().key.clone();
             let note = survey.files.iter().find(|file| file.path == "Welcome.md").unwrap();
-            copy(&s.source, &root, &e.vault_id, note, key.as_deref()).unwrap();
+            let record = s.import.work().as_ref().unwrap().record.clone();
+            copy(&record, &root, note, key.as_deref()).unwrap();
             assert!(record_path(&s.c).exists());
             assert!(start(&s, &e).is_err());
             round(&s.c, &s.import, &root, None, &|| ());
@@ -732,7 +946,7 @@ mod tests {
             let root = start(&s, &e).unwrap();
             round(&s.c, &s.import, &root, None, &|| ());
             s.import.change(|w| { w.first = true; w.phase = Phase::Copying });
-            stopped(&s.c, &s.import, &root, Some(&survey), false);
+            stopped(&s.c, &s.import, &root, Some(&survey), None);
             assert!(s.import.view().is_null(), "{}", s.import.view());
             assert!(!root.exists(), "{:?}", std::process::Command::new("find").arg(&root).output());
             assert!(s.c.list().unwrap().is_empty());
@@ -751,6 +965,145 @@ mod tests {
         round(&s.c, &s.import, &root, None, &|| ());
         assert_eq!(files(&root), [("clips/Work/mine.md".to_owned(), b"mine".to_vec())]);
         assert_eq!(s.c.list().unwrap().len(), 1);
+    }
+
+    /// The vault is the open one, with a note of the person in it.
+    fn opened(sealed: bool) -> (Set, Entry, Option<Arc<Vault>>) {
+        let (s, e) = set(sealed);
+        let key = key_for(&s.c, &e, &json!({"passphrase":PHRASE})).unwrap();
+        *s.c.active.lock().unwrap() = Some(e.vault_id.clone());
+        s.c.privacy.locked.store(false, Ordering::Release);
+        unlock(&s, &e, key.clone());
+        migrate::bring::bring(&e.path, "clips/Research/mine.md", b"mine", None, key.as_deref(), Uuid::new_v4()).unwrap();
+        fs::write(s.source.join("Work/Own.md"), "---\nid: 7b0c5c3e-4f0e-4d59-9c5a-2f6a4f0f1a11\n---\nOwn\n").unwrap();
+        (s, e, key)
+    }
+    fn unlock(s: &Set, e: &Entry, key: Option<Arc<Vault>>) {
+        if s.c.protected(e) {
+            storage::bind(&e.path, &s.c.base.join("vaults").join(&e.vault_id).join("vault.db"), key);
+        }
+    }
+    fn into(s: &Set, e: &Entry, folder: &str) -> Result<PathBuf> {
+        prepare(&s.c, &s.import, &json!({"path":s.source,"vaultId":e.vault_id,"into":folder}))
+    }
+    const DEST: &str = "Research/Second brain";
+    fn clip_names(e: &Entry) -> Vec<String> {
+        files(&e.path).into_iter().map(|(path, _)| path.trim_end_matches(".age").to_owned()).filter(|path| path.starts_with("clips/")).collect()
+    }
+
+    #[test]
+    fn a_vault_comes_into_a_folder_of_the_open_one_with_its_folders() {
+        for sealed in [false, true] {
+            let (s, e, key) = opened(sealed);
+            let before = files(&s.source);
+            let root = into(&s, &e, DEST).unwrap();
+            // In use meanwhile, but its files stay where they are and keep their keys.
+            assert!(!s.import.holds(&e.vault_id));
+            for path in ["Research", "research/second brain", "Research/Second brain/Work"] {
+                assert!(s.import.guard_move(&e.vault_id, path).is_err(), "{path}");
+            }
+            s.import.guard_move(&e.vault_id, "Research/Second").unwrap();
+            s.import.guard_move("other", "Research").unwrap();
+            assert_eq!(filling(&e.vault_id).as_deref(), Some(DEST));
+            assert!(crate::migration::folder_job::allow_folder(&s.c, &e).is_err());
+            round(&s.c, &s.import, &root, None, &|| ());
+            release(&e.vault_id);
+            let view = s.import.view();
+            assert_eq!((&view["phase"], &view["notes"], &view["attachments"], &view["missedCount"]), (&json!("done"), &json!(3), &json!(2), &json!(1)), "{view}");
+            assert_eq!((&view["name"], &view["into"], &view["encrypted"], &view["needsPassphrase"]), (&json!("Second brain"), &json!(DEST), &json!(sealed), &json!(false)));
+            assert_eq!(files(&s.source), before);
+            assert_eq!(clip_names(&e), ["Research/Second brain/Files/doc.pdf", "Research/Second brain/Files/pic.png", "Research/Second brain/Welcome.md",
+                "Research/Second brain/Work/Own.md", "Research/Second brain/Work/Plan.md", "Research/mine.md"].map(|path| format!("clips/{path}")));
+            assert!(e.path.join("clips").join(DEST).join("Empty").is_dir());
+            let end = if sealed { ".age" } else { "" };
+            let data = fs::read(e.path.join(format!("clips/{DEST}/Work/Own.md{end}"))).unwrap();
+            assert_eq!(data.starts_with(b"---"), !sealed);
+            let text = match key { Some(key) => match key.open(&data).unwrap() { vault_crypto::Opened::Verified(text) => text.to_vec(), _ => panic!("not verified") }, None => data };
+            let text = String::from_utf8(text).unwrap();
+            assert!(text.contains("obsidian_id: 7b0c5c3e") && !text.contains("\nid: 7b0c5c3e"), "{text}");
+            s.import.guard_move(&e.vault_id, "Research").unwrap();
+            crate::migration::folder_job::allow_folder(&s.c, &e).unwrap();
+            assert!(report(s.import.work().as_ref().unwrap()).contains(DEST));
+            assert_eq!(json!(into(&s, &e, DEST).unwrap_err())["code"], "already_exists");
+        }
+    }
+
+    #[test]
+    fn a_locked_vault_gets_nothing_and_the_import_goes_on_later() {
+        let (s, e, key) = opened(true);
+        let root = into(&s, &e, DEST).unwrap();
+        unlock(&s, &e, None);
+        round(&s.c, &s.import, &root, None, &|| ());
+        assert_eq!((&s.import.view()["phase"], &s.import.view()["problem"]), (&json!("interrupted"), &json!("not_open")));
+        assert_eq!(clip_names(&e), ["clips/Research/mine.md"]);
+        unlock(&s, &e, key);
+        *s.c.active.lock().unwrap() = None;
+        round(&s.c, &s.import, &root, None, &|| ());
+        assert_eq!(s.import.view()["problem"], "not_open");
+        *s.c.active.lock().unwrap() = Some(e.vault_id.clone());
+        // The record of an import that was cut off is enough to go on.
+        release(&e.vault_id);
+        let mut record: Record = serde_json::from_slice(&fs::read(record_path(&s.c)).unwrap()).unwrap();
+        hold(&s.c, &mut record, &e).unwrap();
+        *s.import.work() = Some(fresh(record, &e, None, Phase::Copying));
+        round(&s.c, &s.import, &root, None, &|| ());
+        assert_eq!((&s.import.view()["phase"], clip_names(&e).len()), (&json!("done"), 6));
+        assert!(files(&e.path).iter().all(|(path, _)| !path.starts_with("clips/") || path.ends_with(".age")));
+        // The folder that is gone is not made again.
+        fs::remove_dir_all(e.path.join("clips").join(DEST)).unwrap();
+        s.import.change(|w| w.first = true);
+        round(&s.c, &s.import, &root, None, &|| ());
+        assert_eq!(s.import.view()["problem"], "folder_gone");
+        release(&e.vault_id);
+    }
+
+    #[test]
+    fn a_stop_takes_back_only_what_the_import_brought() {
+        for sealed in [false, true] {
+            let (s, e, _) = opened(sealed);
+            let root = into(&s, &e, DEST).unwrap();
+            round(&s.c, &s.import, &root, None, &|| ());
+            let end = if sealed { ".age" } else { "" };
+            fs::write(e.path.join(format!("clips/{DEST}/Work/Plan.md{end}")), "changed by me").unwrap();
+            fs::write(e.path.join(format!("clips/{DEST}/Files/new.md{end}")), "new").unwrap();
+            s.import.change(|w| { w.first = true; w.phase = Phase::Copying });
+            // Without the old vault nothing is removed; the second stop ends it.
+            let away = s.source.with_file_name("away");
+            fs::rename(&s.source, &away).unwrap();
+            stopped(&s.c, &s.import, &root, None, None);
+            assert_eq!((s.import.view()["problem"].as_str(), clip_names(&e).len()), (Some("kept"), 7));
+            fs::rename(&away, &s.source).unwrap();
+            stopped(&s.c, &s.import, &root, None, None);
+            assert!(s.import.view().is_null() && !record_path(&s.c).exists());
+            assert_eq!(clip_names(&e), ["Research/Second brain/Files/new.md", "Research/Second brain/Work/Plan.md", "Research/mine.md"].map(|path| format!("clips/{path}")));
+            assert_eq!(s.c.list().unwrap().len(), 1);
+            release(&e.vault_id);
+
+            // Nothing of it was touched: the folder goes too, and the one above it stays.
+            let root = into(&s, &e, "Research/Again").unwrap();
+            round(&s.c, &s.import, &root, None, &|| ());
+            s.import.change(|w| { w.first = true; w.phase = Phase::Copying });
+            stopped(&s.c, &s.import, &root, None, None);
+            assert!(!e.path.join("clips/Research/Again").exists() && e.path.join("clips/Research").is_dir());
+            release(&e.vault_id);
+        }
+    }
+
+    #[test]
+    fn a_folder_that_cannot_take_an_import_is_refused() {
+        let (s, e, _) = opened(false);
+        let ask = |folder: &str| into(&s, &e, folder).map(|_| ()).map_err(|e| json!(e)["code"].as_str().unwrap().to_owned()).unwrap_err();
+        for name in ["", "../out", "A/.hidden", "CON", "a?"] {
+            assert_eq!(ask(name), "invalid_input", "{name}");
+        }
+        assert_eq!(ask("Research"), "already_exists");
+        s.c.privacy.locked.store(true, Ordering::Release);
+        assert_eq!(ask(DEST), "vault_locked");
+        s.c.privacy.locked.store(false, Ordering::Release);
+        *s.c.active.lock().unwrap() = None;
+        assert_eq!(ask(DEST), "vault_locked");
+        assert!(!record_path(&s.c).exists() && s.import.view().is_null() && filling(&e.vault_id).is_none());
+        assert!(!e.path.join("clips").join(DEST).exists());
     }
 
     #[test]
@@ -780,6 +1133,7 @@ mod tests {
         fs::write(settings.join("lockfile"), "").unwrap();
         let found = scan(&s.c, Some(&settings), &json!({"path":s.source})).unwrap();
         assert_eq!((&found["openNow"], &found["isObsidian"], &found["folders"], &found["canvases"], &found["fits"]), (&json!(true), &json!(true), &json!(3), &json!(0), &json!(true)));
+        assert_eq!(found["topFolders"], json!(["Empty", "Files", "Work"]));
         assert!(scan(&s.c, None, &json!({"path":s.source.parent().unwrap().join("New")})).is_err());
         // The folder of the first vault is proposed, written as people write it.
         assert!(!found["saveIn"].as_str().unwrap().starts_with(r"\\?\"), "{found}");

@@ -120,6 +120,8 @@ export interface ObsidianScan {
   /** Of the attachments. */
   canvases: number;
   onlineOnly: number;
+  /** The first folders at its top, at most 4. */
+  topFolders: string[];
   sizeBytes: number;
   saveIn: string;
   freeBytes: number | null;
@@ -130,7 +132,10 @@ export interface ObsidianImport {
   /** "interrupted": the app ended, or `problem` stands in the way; it goes on with `obsidian_import_resume`. */
   phase: "copying" | "paused" | "stopping" | "done" | "interrupted";
   vaultId: VaultId;
+  /** Of the new vault, or of the new folder. */
   name: string;
+  /** The new folder below the clips, when it goes into a vault that was there before. Else null. */
+  into: string | null;
   encrypted: boolean;
   /** A later round that only brings what was missed. */
   again: boolean;
@@ -144,7 +149,11 @@ export interface ObsidianImport {
   /** Links that led nowhere in Obsidian either. At most 200. */
   brokenLinks: { note: string; link: string }[];
   brokenCount: number;
-  problem: "source_gone" | "no_space" | "not_removed" | null;
+  /**
+   * With `into` also: "not_open" (the vault was locked or left), "folder_locked", "folder_gone", and "kept":
+   * it was stopped without the Obsidian vault, so the copied files stay; a second stop ends it.
+   */
+  problem: "source_gone" | "no_space" | "not_removed" | "not_open" | "folder_locked" | "folder_gone" | "kept" | null;
   /** To go on or try again the passphrase of the new vault is needed. */
   needsPassphrase: boolean;
 }

@@ -9,7 +9,7 @@ import { appTitle, feedTitle, PLAIN_TITLE } from "./icon.js";
 import {
   applyStoredTheme, applyTheme, DEFAULTS, MAX_RULES, normalSite, readSettings, writeSettings, type Settings,
 } from "./settings.js";
-import { bdi, button, el, icon } from "./ui.js";
+import { bdi, button, DOWNLOAD, el, icon, webLink, WEBSITE } from "./ui.js";
 
 type Child = Node | string | false | undefined;
 type Look = "idle" | "feed" | "saved" | "locked" | "off";
@@ -72,7 +72,7 @@ async function test(): Promise<void> {
 }
 
 const linkTrouble: Record<string, [string, string]> = {
-  host_missing: ["This browser cannot find the ClipCatcher app", "The app is not installed on this computer, or it was installed before this browser. Install ClipCatcher again, then test."],
+  host_missing: ["ClipCatcher is not installed on this computer", "Download the app, install it and open it once. Then test the connection."],
   version_mismatch: ["The app and this extension are different versions", "Update both, then test again."],
   vault_unavailable: ["ClipCatcher is running, but its notes folder is not available", "Open the app and choose a folder, then test again."],
 };
@@ -88,10 +88,12 @@ function connection(): HTMLElement {
     el("div", { class: `x-note${link.state === "off" ? " warn" : ""}` }, icon(ok ? "check" : link.state === "off" ? "offline" : "pc", 16),
       el("div", { class: "grow" }, el("b", { id: "conn-state" }, heading), el("div", {}, text),
         ok && el("div", { class: "okline", role: "status" }, icon("check", 14), `The app answered in ${link.ms} ms.`)),
+      link.state === "off" && link.kind === "host_missing" && webLink("get-app", "btn pri", DOWNLOAD, "Download ClipCatcher"),
       button("test", "btn", () => void test(), ["Test connection"], { disabled: link.state === "asking" }),
       button("repair", "btn", () => { repair = !repair; render(); }, [repair ? "Hide repair steps" : "Show repair steps"], { "aria-expanded": String(repair), "aria-controls": "repair-steps" })),
     repair && el("div", { id: "repair-steps", class: "panel" }, el("b", {}, "To repair the connection"),
       el("ol", { class: "steps" },
+        el("li", {}, "If ClipCatcher is not on this computer, ", webLink("repair-get", "link", DOWNLOAD, "download it", 12), " and install it. The page shows the steps for Windows, macOS and Linux."),
         el("li", {}, "Open ClipCatcher on this computer. Look for it in the Start menu."),
         el("li", {}, "If it is open and still does not answer, close the browser completely and open it again."),
         el("li", {}, "If that does not help, install ClipCatcher again. The installer connects the app to this browser."),
@@ -248,7 +250,7 @@ function setting(heading: string, text: string | undefined, control: HTMLElement
 
 function head(sub: string, other: HTMLElement): HTMLElement {
   return el("header", { class: "ext-h" }, el("div", { class: "brand" }, el("img", { src: "icons/mark-small.svg", width: 24, height: 24, alt: "" }), "ClipCatcher"),
-    el("span", { class: "muted" }, sub), el("span", { class: "grow" }), other);
+    el("span", { class: "muted" }, sub), el("span", { class: "grow" }), webLink("website", "btn sm", WEBSITE, "ClipCatcher website", 12), other);
 }
 
 function settingsView(): HTMLElement[] {

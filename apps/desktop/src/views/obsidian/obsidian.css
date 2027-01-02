@@ -31,4 +31,22 @@
 .obs-file .mono{display:block;color:var(--text)}
 .obs-det>.btn{margin:4px 0 4px 16px}
 .obs-unlock{margin-top:12px;max-width:420px}
-@media(max-width:640px){.obs-cols{grid-template-columns:minmax(0,1fr)}}
+/* Into the open vault: where it goes, and how it looks there. */
+.obs-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
+.obs-form .obs-two .lab{max-width:none;margin:0}
+.obs-folder{display:flex;align-items:center;gap:8px;width:100%;text-align:start;cursor:pointer;font-weight:400}
+.obs-folder bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.obs-two [aria-invalid]{border-color:var(--danger)}
+.obs-wrong{display:flex;align-items:center;gap:8px;color:var(--danger)}
+.obs-wrong svg{flex:none}
+.obs-map{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--bg2);overflow:hidden}
+.obs-level{display:flex;align-items:center;gap:7px;min-height:23px;color:var(--text2)}
+.obs-level svg{flex:none;color:var(--text3)}
+.obs-level bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:60px}
+.obs-level>span{margin-inline-start:auto;font-size:12px;color:var(--text3);text-align:end}
+.obs-level[data-new]{color:var(--accent-text);font-weight:600}
+.obs-level[data-new] svg{color:inherit}
+.obs-level[data-new]>span{font-weight:400}
+.obs-dest{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:8px 12px;margin-bottom:10px;border-radius:8px;background:var(--accent-soft)}
+.obs-dest svg{flex:none;color:var(--accent-text)}
+@media(max-width:640px){.obs-two{grid-template-columns:minmax(0,1fr)}.obs-cols{grid-template-columns:minmax(0,1fr)}}

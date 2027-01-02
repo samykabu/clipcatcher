@@ -148,6 +148,9 @@ textarea.x-md { font: 12px/1.5 var(--mono); resize: none; white-space: pre-wrap;
 .x-ok > * { max-width: 100%; }
 .x-ok .okic { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; margin-bottom: 6px; flex: none; }
 .x-ok .okic.warn { background: var(--warn-soft); color: var(--warn); }
+.x-install { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; display: grid; gap: 9px; list-style: none; counter-reset: step; }
+.x-install li { display: flex; gap: 9px; counter-increment: step; }
+.x-install li::before { content: counter(step); width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; font-size: 12px; display: grid; place-items: center; flex: none; }
 .x-ok h2 { font: 600 17px var(--display); overflow-wrap: anywhere; }
 .narrow { max-width: 300px; }
 .x-wait { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }

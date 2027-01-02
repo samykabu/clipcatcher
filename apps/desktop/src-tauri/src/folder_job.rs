@@ -113,9 +113,12 @@ pub(super) fn allow_vault(c: &Catalog, e: &Entry) -> Result<()> {
     if lookup(c, &e.vault_id, None)?.is_some() {
         return Err(busy());
     }
+    if crate::obsidian_import::filling(&e.vault_id).is_some() {
+        return Err(ClipError::new("vault_busy", "Files are being imported into this vault. Wait until the import is finished."));
+    }
     Ok(())
 }
-fn allow_folder(c: &Catalog, e: &Entry) -> Result<()> {
+pub(crate) fn allow_folder(c: &Catalog, e: &Entry) -> Result<()> {
     allow_vault(c, e)?;
     let file = c.base.join("vaults").join(&e.vault_id).join("migration.db");
     if file.try_exists().map_err(failed)?
@@ -218,7 +221,7 @@ fn check(c: &Catalog, e: &Entry, path: &str, include: &[String]) -> Result<(migr
         if json!(error)["code"] != "vault_busy" {
             return Err(error);
         }
-        blockers.push(json!({"path":lookup(c,&e.vault_id,None)?.map(|t|t.path).unwrap_or_default(),"reason":"job_running"}));
+        blockers.push(json!({"path":lookup(c,&e.vault_id,None)?.map(|t|t.path).or_else(||crate::obsidian_import::filling(&e.vault_id)).unwrap_or_default(),"reason":"job_running"}));
     }
     if blockers.is_empty() {
         plan = protection_plan(e, path, c.protected(e), include)?;

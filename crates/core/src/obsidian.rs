@@ -155,6 +155,14 @@ fn tags(value: &Value) -> Vec<String> {
 ///
 /// `name` is the file's name without its ending, which is what Obsidian shows as the title.
 pub fn clip(text: &str, name: &str, date: &str, id: &str) -> String {
+    convert(text, name, date, id, true)
+}
+/// The same for a vault that has clips already: the note always gets `id`. One it brought along may be
+/// the id of a clip that is there, so it is only kept as `obsidian_id`.
+pub fn clip_among_others(text: &str, name: &str, date: &str, id: &str) -> String {
+    convert(text, name, date, id, false)
+}
+fn convert(text: &str, name: &str, date: &str, id: &str, keep_id: bool) -> String {
     let (yaml, body) = match split(text) {
         Some((yaml, body)) => (yaml, body),
         None => ("", text.trim_start_matches('\u{feff}')),
@@ -169,7 +177,7 @@ pub fn clip(text: &str, name: &str, date: &str, id: &str) -> String {
     let Some(mut map) = parsed else { return above(text, name, date, id, end) };
     let mut changed = false;
     let mut aside: Vec<(String, Value)> = Vec::new();
-    if let Some(value) = map.get("id").filter(|value| !value.as_str().is_some_and(own_id)).cloned() {
+    if let Some(value) = map.get("id").filter(|value| !keep_id || !value.as_str().is_some_and(own_id)).cloned() {
         aside.push(("id".into(), value));
     }
     for key in ["title", "url", "date", "category", "feed_source"] {

@@ -138,10 +138,10 @@ Feeds do not travel with the folder: copying a vault folder to another PC brings
 | `obsidian_vaults` | app | nothing | `ObsidianVault[]` | - | vaults | new | The vaults Obsidian knows on this computer, with their number of notes |
 | `obsidian_scan` | app | `{ path: string; /** The folder the new vault is made in, for its free space. */ saveIn?: string }` | `ObsidianScan` | vault_unavailable | vaults | new | What an import from Obsidian would bring over, before anything is written |
 | `obsidian_import_state` | app | nothing | `ObsidianImport \| null` | - | vaults | new | The import that runs, waits or has just finished; null when there is none |
-| `obsidian_import_start` | any listed vault | `{ vaultId } & { path: string; passphrase?: string }` | `ObsidianImport \| null` | not_found, vault_busy, vault_unavailable, wrong_secret | vaults | new | Copy a vault of Obsidian into a new, empty vault. Answers at once; progress follows as `obsidian-import` |
+| `obsidian_import_start` | any listed vault | `{ vaultId } & { path: string; passphrase?: string; /** A new or empty folder of the vault that is open, instead of a new vault. */ into?: string }` | `ObsidianImport \| null` | already_exists, folder_locked, not_found, vault_busy, vault_locked, vault_read_only, vault_unavailable, wrong_secret | vaults | new | Copy a vault of Obsidian into a new, empty vault, or with `into` into a new folder of the open one. Answers at once; progress follows as `obsidian-import` |
 | `obsidian_import_pause` | app | nothing | `ObsidianImport \| null` | - | vaults | new | Pause between two files |
 | `obsidian_import_resume` | app | `{ passphrase?: string }` | `ObsidianImport \| null` | not_found, wrong_secret | vaults | new | Go on, also after a restart of the app. An encrypted vault then needs its passphrase |
-| `obsidian_import_stop` | app | nothing | `ObsidianImport \| null` | - | vaults | new | Stop, and remove the unfinished copy. Obsidian's vault is never touched |
+| `obsidian_import_stop` | app | nothing | `ObsidianImport \| null` | - | vaults | new | Stop, and remove the unfinished copy. In a folder of a vault in use, files that were changed since stay. Obsidian's vault is never touched |
 | `obsidian_import_retry` | app | `{ passphrase?: string }` | `ObsidianImport \| null` | not_found, wrong_secret | vaults | new | Try the files again that were not copied |
 | `obsidian_import_dismiss` | app | nothing | `ObsidianImport \| null` | - | vaults | new | The result was read: forget it |
 | `obsidian_import_report` | app | `{ path: string }` | `null` | not_found | vaults | new | Save the result as a text file, outside encrypted vaults |
@@ -254,7 +254,7 @@ Feeds do not travel with the folder: copying a vault folder to another PC brings
 |---|---|---|---|---|---|---|---|
 | `clip_titles` | open vault | `ClipTitlesRequest` | `LinkRef[]` | - | vaults | new | Clips whose title fits the typed text, for the link dialog |
 | `clip_links` | open vault | `{ vaultId } & { id: ClipId }` | `ClipLinks` | not_found | vaults | new | Links to and from a clip |
-| `clip_by_title` | open vault | `{ vaultId } & { title: string; relativePath?: string }` | `LinkRef \| null` | - | vaults | new | Match the logical Markdown path if given, otherwise the exact title, or null |
+| `clip_by_title` | open vault | `{ vaultId } & { title: string; relativePath?: string; /** Path of the note that names it: of several clips with this title the nearest one is meant. */ from?: string }` | `LinkRef \| null` | - | vaults | new | Match the logical Markdown path if given, otherwise the exact title, or null |
 
 ### Saved views
 

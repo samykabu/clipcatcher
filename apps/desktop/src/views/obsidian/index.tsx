@@ -1,27 +1,21 @@
 // "Import from Obsidian": choose a vault, say how it comes over, look at what will happen, and follow the
 // work. The app does the work by itself, so the window can be closed: the status bar and "Manage vaults"
 // lead back to it. `<ObsidianHost/>` is mounted once beside the vault window, also in first run.
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { app, vaults, type Features, type ObsidianImport, type ObsidianScan, type VaultSummary } from "../../api/index";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { app, folders, vaults, type Features, type ObsidianImport, type ObsidianScan, type VaultSummary } from "../../api/index";
 import { statusItems } from "../../shell/index";
 import { Button, Chip, Dialog, Icon, Labeled, Switch, toast, VaultSymbol, type IconName } from "../../ui/index";
 import { formatSize } from "../../format";
 import { problem, useAction, useEvent, useLoad } from "../settings/shared";
 import { Password, Recovery, Secret } from "../vaults/Secrets";
-import { brief, drive, folderFor, many, missedTitle, num, percent, problems, reasons, summary, vaultLine } from "./words";
+import { useVaultWork } from "../vaults/work";
+import { openLibrary } from "../clips/actions";
+import { IntoForm } from "./Into";
+import { active, now, set, showObsidian, useStore } from "./store";
+import { blockedWords, brief, cleanName, closedWords, drive, folderFor, joined, leafOf, many, missedTitle, nameProblem, num, parentOf, problems, reasons, sealedBy, summary, takenBy, vaultLine } from "./words";
 import "./obsidian.css";
 
-interface Store { open: null | "new" | "work"; work: ObsidianImport | null }
-let store: Store = { open: null, work: null };
-const listeners = new Set<() => void>();
-const set = (patch: Partial<Store>) => { store = { ...store, ...patch }; listeners.forEach((fn) => fn()); };
-const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
-const now = () => store;
-const useStore = () => useSyncExternalStore(subscribe, now, now);
-
-const active = (work: ObsidianImport | null) => !!work && work.phase !== "done";
-/** Opens the import that runs, or a new one. */
-export function showObsidian() { set({ open: active(store.work) ? "work" : "new" }); }
+export { showObsidian };
 export function ObsidianButton({ before }: { /** Closes the window the button is in: the import has its own. */ before?: () => void }) {
   const { work } = useStore();
   return <Button icon="down" onClick={() => { before?.(); showObsidian(); }}>{active(work) ? "Show the import" : "Import from Obsidian"}</Button>;
@@ -42,12 +36,14 @@ export function ObsidianHost(props: HostProps) {
   openVault.current = props.open;
   useEffect(() => { void vaults.obsidianImportState().then((state) => set({ work: state }), () => {}); }, []);
   useEvent("obsidian-import", (next) => {
-    const before = store.work;
-    set({ work: next, open: store.open === "work" && !next ? null : store.open });
-    if (next?.phase !== "done" || !active(before) || store.open) return;
+    const { work: before, open: shown } = now();
+    set({ work: next, open: shown === "work" && !next ? null : shown });
+    if (next?.phase !== "done" || !active(before) || shown) return;
     // Nobody is looking: say that it is over.
     const vault = () => listed.current.find((v) => v.id === next.vaultId);
+    const into = next.into;
     if (next.missedCount) toast(<><bdi>{next.name}</bdi> is ready. {missedTitle(next)}.</>, { action: ["Show", () => set({ open: "work" })] });
+    else if (into) toast(<><bdi>{next.name}</bdi> is in <bdi>{leafOf(parentOf(into)) || vault()?.name}</bdi>. {summary(next)}</>, { action: ["Show folder", () => { if (vault()?.open) openLibrary({ folder: into }); }] });
     else toast(<><bdi>{next.name}</bdi> is ready. {summary(next)}</>, { action: ["Open vault", () => { const v = vault(); if (v) void openVault.current(v).catch(problem); }] });
   });
   if (!open) return null;
@@ -67,19 +63,47 @@ function Line({ icon, title, hint, count }: { icon: IconName; title: string; hin
   return <div className="obs-line"><Icon name={icon}/><div className="grow"><b>{title}</b><small>{hint}</small></div>{count && <span>{count}</span>}</div>;
 }
 
+/** Something to put right first, and then to look at again. */
+const needsLook = (scan: ObsidianScan) => scan.openNow || scan.onlineOnly > 0 || !scan.fits;
+/** What comes over, what stays, and what stands in the way. */
+function Look({ scan, into }: { scan: ObsidianScan; into?: boolean }) {
+  return <><div className="obs-cols"><section><h3>Comes over</h3>
+    <Line icon="file" title="Notes" hint={into ? "Text and properties kept. Each gets a clip ID." : "Text and properties kept. A clip ID is added to each."} count={num(scan.notes)}/>
+    <Line icon="image" title="Attachments" hint="Pictures, PDFs and other files" count={num(scan.attachments)}/>
+    <Line icon="folder" title="Folders" hint="Same names and nesting" count={num(scan.folders)}/>
+    <Line icon="tag" title="Tags" hint="From properties" count="Yes"/>
+    <Line icon="link" title="Links between notes" hint="Kept as written, then checked" count="Yes"/></section>
+    <section><h3>Stays in Obsidian</h3>
+      <Line icon="puzzle" title="Plugins and themes" hint="ClipCatcher has its own"/>
+      <Line icon="settings" title="Settings and hotkeys" hint="The .obsidian folder"/>
+      <Line icon="trash" title="Obsidian’s trash" hint="The .trash folder"/>
+      {scan.canvases > 0 && <Line icon="canvas" title="Canvas files" hint="Copied as files, not opened as canvases" count={num(scan.canvases)}/>}</section></div>
+    {scan.openNow && <div className="pref-note warn" role="alert"><Icon name="warn"/><span>This vault is open in Obsidian. Close it first, so a note that is being saved is not missed.</span></div>}
+    {scan.onlineOnly > 0 && <div className="pref-note warn"><Icon name="warn"/><span>{many(scan.onlineOnly, "file is", "files are")} only online and will not be copied. Download {scan.onlineOnly === 1 ? "it" : "them"} in OneDrive first.</span></div>}
+    <div className={"pref-note" + (scan.fits ? "" : " warn")} role={scan.fits ? undefined : "alert"}><Icon name={scan.fits ? "info" : "warn"}/><span>Needs {formatSize(scan.sizeBytes, "up")}.
+      {scan.freeBytes !== null && ` ${formatSize(scan.freeBytes, "down")} free on ${drive(scan.saveIn)}.`}{!scan.fits && (into ? " Free some space first." : " Free some space, or save the vault on another disk.")}</span></div></>;
+}
+
 type Step = "choose" | "how" | "review" | "passphrase" | "recovery";
-function New({ features, open, close }: HostProps & { close: () => void }) {
+function New({ features, listed, open, close }: HostProps & { close: () => void }) {
   const list = useLoad(() => vaults.obsidianVaults());
   const [step, go] = useState<Step>("choose");
   const [path, pick] = useState("");
   const [other, add] = useState<string[]>([]);
   const [scan, scanned] = useState<ObsidianScan>();
-  const [mode, choose] = useState<"copy" | "place">("copy");
+  const [mode, choose] = useState<"copy" | "into" | "place">("copy");
   const [name, rename] = useState("");
   const [encrypt, seal] = useState(features.encryption);
   const [secret, show] = useState("");
   // Made once, also when the copy could not start the first time. The passphrase is kept only until it starts.
   const made = useRef<VaultSummary>(undefined), typed = useRef("");
+  // Into the open vault: the folder, and the same look at the source for the disk of that vault.
+  const here = listed.find((v) => v.open && !v.locked && !v.missing), held = useVaultWork();
+  const tree = useLoad(() => here ? folders.foldersTree({ vaultId: here.id }) : Promise.resolve(undefined), here?.id);
+  const [parent, put] = useState(""), [folderName, call] = useState("");
+  const [there, measured] = useState<ObsidianScan>();
+  const blocked = here && blockedWords(here, held?.vault.id === here.id && held.job?.kind === "decrypt");
+  const inside = mode === "into" && here && !blocked ? here : undefined, into = joined(parent, folderName);
   const { run, busy } = useAction();
   const known = list.value ?? [], first = known.find((v) => !v.missing);
   const chosen = path || first?.path || "";
@@ -118,7 +142,7 @@ function New({ features, open, close }: HostProps & { close: () => void }) {
     })}>Choose another folder</Button><span className="muted">For a vault from a backup, a USB drive or another computer.</span></div></>,
   <><Button onClick={close}>Cancel</Button><span className="grow"/><Button kind="primary" disabled={busy || !chosen} onClick={() => run(async () => {
     const found = await look(chosen, scan?.saveIn);
-    if (!scan || scan.path !== found.path) rename(found.name.slice(0, 60));
+    if (!scan || scan.path !== found.path) { rename(found.name.slice(0, 60)); call(cleanName(found.name).replace(/^\.+/, "").slice(0, 100)); }
     go("how");
   })}>Continue</Button></>);
 
@@ -126,36 +150,39 @@ function New({ features, open, close }: HostProps & { close: () => void }) {
     <div role="radiogroup" aria-label="How it comes over">
       <Pick name="obs-mode" checked={mode === "copy"} pick={() => choose("copy")}><b>Copy into a new vault</b> <Chip on>Recommended</Chip>
         <div className="pref-state">Notes become clips you can edit, tag and encrypt. The Obsidian vault stays exactly as it is.</div></Pick>
+      {here && <Pick name="obs-mode" checked={!!inside} disabled={!!blocked} pick={() => choose("into")}><b>Copy into the open vault</b>
+        <div className="pref-state">{blocked ?? <>A new folder in <b><bdi>{here.name}</bdi></b>, with the same folders inside. The Obsidian vault stays as it is.</>}</div></Pick>}
       <Pick name="obs-mode" checked={mode === "place"} pick={() => choose("place")}><b>Use the same folder</b>
         <div className="pref-state">Keep writing in Obsidian and read the notes here under “Other notes”. They cannot be edited here. The folder is not encrypted, because Obsidian could no longer read it.</div></Pick></div>
+    {inside && (tree.value ? <IntoForm vault={inside} tree={tree.value} scan={scan} parent={parent} name={folderName} reload={tree.reload}
+      change={(next) => { if (next.parent !== undefined) put(next.parent); if (next.name !== undefined) call(next.name); }}/> : tree.pending)}
     {mode === "copy" && <div className="obs-form"><Labeled label="Name of the vault"><input className="input" dir="auto" maxLength={60} value={name} onChange={(e) => rename(e.target.value)}/></Labeled>
       <div className="lab">Save in<div className="row"><code className="mono obs-path" dir="auto">{folderFor(scan.saveIn, name)}</code>
         <Button disabled={busy} onClick={() => folder("Save the new vault in", (at) => look(scan.path, at))}>Change</Button></div></div>
       {features.encryption && <Switch label="Encrypt the new vault" on={encrypt} onChange={seal}><div className="grow">Encrypt the new vault<small>You set a passphrase and save a recovery key before anything is copied.</small></div></Switch>}</div>}</>,
   <><Button onClick={() => go("choose")}>Back</Button><span className="grow"/>{mode === "copy" ? <Button kind="primary" disabled={busy || !name.trim()} onClick={() => go("review")}>Continue</Button>
+    : mode === "into" ? <Button kind="primary" disabled={busy || !inside || !tree.value || !!nameProblem(folderName) || takenBy(tree.value, parent, folderName)}
+      onClick={() => run(async () => { measured(await vaults.obsidianScan({ path: scan.path, saveIn: inside!.path })); go("review"); })}>Continue</Button>
     : <Button kind="primary" disabled={busy} onClick={() => run(async () => {
       const vault = await vaults.vaultAdd({ name: scan.name.slice(0, 60), path: scan.path });
       toast(<><bdi>{vault.name}</bdi> is in your vault list.</>, { action: ["Open vault", () => void open(vault).catch(problem)] });
       close();
     })}>Add vault</Button>}</>);
 
-  if (step === "review") return dialog(<><Steps at={2}/><div className="obs-cols"><section><h3>Comes over</h3>
-    <Line icon="file" title="Notes" hint="Text and properties kept. A clip ID is added to each." count={num(scan.notes)}/>
-    <Line icon="image" title="Attachments" hint="Pictures, PDFs and other files" count={num(scan.attachments)}/>
-    <Line icon="folder" title="Folders" hint="Same names and nesting" count={num(scan.folders)}/>
-    <Line icon="tag" title="Tags" hint="From properties" count="Yes"/>
-    <Line icon="link" title="Links between notes" hint="Kept as written, then checked" count="Yes"/></section>
-    <section><h3>Stays in Obsidian</h3>
-      <Line icon="puzzle" title="Plugins and themes" hint="ClipCatcher has its own"/>
-      <Line icon="settings" title="Settings and hotkeys" hint="The .obsidian folder"/>
-      <Line icon="trash" title="Obsidian’s trash" hint="The .trash folder"/>
-      {scan.canvases > 0 && <Line icon="canvas" title="Canvas files" hint="Copied as files, not opened as canvases" count={num(scan.canvases)}/>}</section></div>
-    {scan.openNow && <div className="pref-note warn" role="alert"><Icon name="warn"/><span>This vault is open in Obsidian. Close it first, so a note that is being saved is not missed.</span></div>}
-    {scan.onlineOnly > 0 && <div className="pref-note warn"><Icon name="warn"/><span>{many(scan.onlineOnly, "file is", "files are")} only online and will not be copied. Download {scan.onlineOnly === 1 ? "it" : "them"} in OneDrive first.</span></div>}
-    <div className={"pref-note" + (scan.fits ? "" : " warn")} role={scan.fits ? undefined : "alert"}><Icon name={scan.fits ? "info" : "warn"}/><span>Needs {formatSize(scan.sizeBytes, "up")}.
-      {scan.freeBytes !== null && ` ${formatSize(scan.freeBytes, "down")} free on ${drive(scan.saveIn)}.`}{!scan.fits && " Free some space, or save the vault on another disk."}</span></div></>,
+  if (step === "review" && mode === "into") {
+    if (!there || !inside) return dialog(<><Steps at={2}/><p>The vault was closed. Open it, then start again.</p></>, <Button onClick={() => go("how")}>Back</Button>);
+    const sealed = inside.encryption === "full" || !!(tree.value && sealedBy(tree.value, parent));
+    return dialog(<><Steps at={2}/><div className="obs-dest"><Icon name="folder"/><span>Goes into <b><bdi>{[inside.name, ...into.split("/")].join(" / ")}</bdi></b></span>{sealed && <><Icon name="shield"/><span>Encrypted</span></>}</div>
+      <Look scan={there} into/></>,
+    <><Button disabled={busy} onClick={() => go("how")}>Back</Button><span className="grow"/>
+      {needsLook(there) && <Button disabled={busy} onClick={() => run(() => vaults.obsidianScan({ path: there.path, saveIn: inside.path }).then(measured))}>Check again</Button>}
+      <Button kind="primary" disabled={busy || !there.fits} onClick={() => run(async () => {
+        set({ work: await vaults.obsidianImportStart({ path: there.path, vaultId: inside.id, into }), open: "work" });
+      })}>Import</Button></>);
+  }
+  if (step === "review") return dialog(<><Steps at={2}/><Look scan={scan}/></>,
   <><Button disabled={busy} onClick={() => go("how")}>Back</Button><span className="grow"/>
-    {(scan.openNow || scan.onlineOnly > 0 || !scan.fits) && <Button disabled={busy} onClick={() => run(() => look(scan.path, scan.saveIn))}>Check again</Button>}
+    {needsLook(scan) && <Button disabled={busy} onClick={() => run(() => look(scan.path, scan.saveIn))}>Check again</Button>}
     <Button kind="primary" disabled={busy || !scan.fits} onClick={() => {
       if (encrypt && !made.current) return go("passphrase");
       run(async () => copy(made.current ?? (await create()).vault));
@@ -176,6 +203,8 @@ function New({ features, open, close }: HostProps & { close: () => void }) {
 function Work({ work, close, listed, open }: HostProps & { work: ObsidianImport; close: () => void }) {
   const { run, busy } = useAction();
   const [asks, ask] = useState<"resume" | "retry">();
+  // "Stop the import?" for a vault in use. The work waits for the answer: 0 no question, 1 it ran, 2 it waited before.
+  const [stopping, askStop] = useState<0 | 1 | 2>(0);
   const field = useRef<HTMLFormElement>(null);
   const go = (what: "resume" | "retry", passphrase?: string) => run(async () => {
     const next = await (what === "resume" ? vaults.obsidianImportResume : vaults.obsidianImportRetry)({ passphrase });
@@ -184,6 +213,13 @@ function Work({ work, close, listed, open }: HostProps & { work: ObsidianImport;
   });
   const need = (what: "resume" | "retry") => work.needsPassphrase ? ask(what) : go(what);
   const name = <b><bdi>{work.name}</bdi></b>;
+  const vault = listed.find((v) => v.id === work.vaultId), ready = !!vault?.open && !vault.locked;
+  const target = work.into === null ? null : <b><bdi>{leafOf(parentOf(work.into)) || vault?.name}</bdi></b>;
+  const stop = () => run(async () => {
+    const next = await vaults.obsidianImportStop();
+    askStop(0);
+    set({ work: next, open: next ? "work" : null });
+  });
   const gone = work.phase === "done" ? undefined : work.problem;
   const unlock = asks && <form ref={field} className="pref-stack obs-unlock" autoComplete="off" onSubmit={(event) => {
     event.preventDefault();
@@ -194,26 +230,33 @@ function Work({ work, close, listed, open }: HostProps & { work: ObsidianImport;
     <div className="pref-actions"><Button disabled={busy} onClick={() => ask(undefined)}>Cancel</Button><Button kind="primary" submit disabled={busy}>{asks === "resume" ? "Continue the import" : "Retry"}</Button></div></form>;
 
   if (work.phase !== "done") {
-    const paused = work.phase === "paused", cut = work.phase === "interrupted", stopping = work.phase === "stopping";
+    const paused = work.phase === "paused", cut = work.phase === "interrupted", ending = work.phase === "stopping";
+    const keep = () => { const ran = stopping === 1; askStop(0); if (ran) go("resume"); };
+    if (stopping && !ending && work.into !== null) return <Dialog title="Stop the import?" icon="warn" width={480} onClose={keep} footer={<><span className="grow"/>
+      <Button disabled={busy} onClick={keep}>Keep importing</Button><Button kind="danger" disabled={busy} onClick={stop}>Stop and remove</Button></>}>
+      <p>{work.total ? `${num(work.done)} of ${many(work.total, "file is", "files are")}` : "Some files may be"} in <b><bdi>{work.into.split("/").join(" / ")}</bdi></b>. Stopping removes them again.</p>
+      <div className="pref-note"><Icon name="info"/><span>Notes you changed since then stay, and so does everything else in <bdi>{vault?.name ?? "the vault"}</bdi>. The Obsidian vault is not touched.</span></div></Dialog>;
     return <Dialog title="Import from Obsidian" icon="down" width={560} onClose={close} footer={asks ? undefined : <>
-      <Button disabled={busy || stopping} onClick={() => run(async () => {
-        const next = await vaults.obsidianImportStop();
-        set({ work: next, open: next ? "work" : null });
-      })}>{work.again ? "Stop" : "Stop import"}</Button><span className="grow"/>
-      {cut ? <Button kind="primary" disabled={busy} onClick={() => need("resume")}>Continue</Button>
+      <Button disabled={busy || ending} onClick={() => {
+        if (work.into === null || work.again || gone === "kept") return stop();
+        if (work.phase !== "copying") return askStop(2);
+        run(async () => { await vaults.obsidianImportPause(); askStop(1); });
+      }}>{gone === "kept" ? "End the import" : work.again ? "Stop" : "Stop import"}</Button><span className="grow"/>
+      {cut ? <Button kind="primary" disabled={busy || work.into !== null && !ready} onClick={() => need("resume")}>Continue</Button>
         : paused ? <Button disabled={busy} onClick={() => go("resume")}>Resume</Button>
-          : <Button disabled={busy || stopping} onClick={() => run(() => vaults.obsidianImportPause())}>Pause</Button>}</>}>
+          : <Button disabled={busy || ending} onClick={() => run(() => vaults.obsidianImportPause())}>Pause</Button>}</>}>
       <Steps at={3}/><div className="pref-stack" role="status">
-        <div>{stopping ? "Removing the unfinished copy of " : cut ? "Not finished: " : paused ? "Paused: " : "Importing "}{name}</div>
+        <div>{ending ? "Removing the unfinished copy of " : cut ? "Not finished: " : paused ? "Paused: " : "Importing "}{name}{target && !ending && !cut && !paused && <> into {target}</>}</div>
         <progress value={work.done} max={Math.max(1, work.total)} aria-label="Import progress"/>
         <p>{work.total ? `${num(work.done)} of ${many(work.total, "file", "files")}` : cut ? "Some files may be copied already. They are not copied twice." : "Looking through the vault…"}</p></div>
-      {gone && <div className="pref-note warn" role="alert"><Icon name="warn"/><span>{problems[gone]}</span></div>}
+      {gone && <div className="pref-note warn" role="alert"><Icon name="warn"/><span>{gone === "not_open" ? closedWords(vault, ready) : problems[gone]}</span></div>}
       {unlock ?? <p className="muted">{cut ? "Continue when you are ready. Stopping removes the unfinished copy; the Obsidian vault stays as it is."
+        : work.into !== null ? `You can close this window and keep using ${vault?.name ?? "the vault"}. The import goes on, and the status bar shows how far it is.`
         : "You can close this window. The import goes on, and the status bar shows how far it is."}</p>}
     </Dialog>;
   }
 
-  const vault = listed.find((v) => v.id === work.vaultId), retry = work.missed.filter((file) => file.reason !== "link").length > 0;
+  const retry = work.missed.filter((file) => file.reason !== "link").length > 0;
   return <Dialog title="Import finished" icon="check" width={600} onClose={close} footer={asks ? undefined : <>
     <Button disabled={busy} onClick={() => run(async () => {
       const { path } = await app.appPickFile({ title: "Save the report", save: true, suggestedName: `Import of ${work.name}.txt`.replace(/[<>:"/\\|?*]/g, " "), extensions: ["txt"] });
@@ -222,8 +265,9 @@ function Work({ work, close, listed, open }: HostProps & { work: ObsidianImport;
       toast("Saved the report.");
     })}>Save report</Button><span className="grow"/>
     <Button disabled={busy} onClick={() => { close(); if (!work.missedCount) void vaults.obsidianImportDismiss().then((next) => set({ work: next }), problem); }}>Later</Button>
-    <Button kind="primary" disabled={busy || !vault} onClick={() => { close(); if (!vault?.open) void open(vault!).catch(problem); }}>Open vault</Button></>}>
-    <div className="obs-ok"><VaultSymbol tile kind="open"/><div>{name} is ready<div className="pref-state">{summary(work)}</div></div></div>
+    {work.into !== null ? <Button kind="primary" disabled={busy || !ready} onClick={() => { close(); openLibrary({ folder: work.into }); }}>Show folder</Button>
+      : <Button kind="primary" disabled={busy || !vault} onClick={() => { close(); if (!vault?.open) void open(vault!).catch(problem); }}>Open vault</Button>}</>}>
+    <div className="obs-ok"><VaultSymbol tile kind="open"/><div>{name} is {target ? <>in {target}</> : "ready"}<div className="pref-state">{summary(work)}</div></div></div>
     {(work.missedCount > 0 || work.brokenCount > 0) && <h3 className="obs-h">Needs a look</h3>}
     {work.missedCount > 0 && <details className="obs-det" open><summary>{missedTitle(work)}</summary>
       <div className="obs-list">{work.missed.map((file) => <div className="obs-file" key={file.path}><bdi className="mono">{file.path}</bdi>{reasons[file.reason]}</div>)}
